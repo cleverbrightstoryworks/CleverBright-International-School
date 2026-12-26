@@ -63,3 +63,78 @@ export async function createDemoPackage(_previousState: DemoProvisionState, form
   revalidatePath("/control");
   return { status: "success", message: "Copy this code now; it will not be shown again.", code: rawCode, schoolName: prospect.school_name, expiresAt };
 }
+
+export type DemoRenewState = {
+  status: "idle" | "error" | "success";
+  message?: string;
+  code?: string;
+  schoolName?: string;
+  expiresAt?: string;
+};
+
+export async function renewDemoPackage(_previous: DemoRenewState, formData: FormData): Promise<DemoRenewState> {
+  const packageId = String(formData.get("package_id") ?? "").trim();
+  const label = String(formData.get("package_label") ?? "School platform access").trim();
+  const days = Number(formData.get("duration_days"));
+  const activations = Number(formData.get("max_activations"));
+  const concurrent = Number(formData.get("max_concurrent_sessions"));
+  if (!packageId || label.length < 2 || label.length > 100 ||
+      !Number.isInteger(days) || days < 1 || days > 90 ||
+      !Number.isInteger(activations) || activations < 1 || activations > 100 ||
+      !Number.isInteger(concurrent) || concurrent < 1 || concurrent > 50) {
+    return { status: "error", message: "Check the package settings. Duration must be 1–90 days." };
+  }
+
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { status: "error", message: "Your session has expired. Sign in again." };
+  const { data: owner } = await supabase.from("platform_owners").select("id")
+    .eq("auth_user_id", user.id).eq("status", "active").maybeSingle();
+  if (!owner) return { status: "error", message: "You are not authorised to renew demo access." };
+
+  const { data: packages } = await supabase.rpc("list_demo_access_packages");
+  const current = (packages ?? []).find((item: { package_id: string }) => item.package_id === packageId);
+  if (!current || current.revoked_at) return { status: "error", message: "This access package is unavailable or has already been revoked." };
+
+  const rawCode = randomBytes(18).toString("base64url").toUpperCase();
+  const codeHash = createHash("sha256").update(rawCode).digest("hex");
+  const expiresAt = new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
+  const { error } = await supabase.rpc("renew_demo_access_package", {
+    p_package_id: packageId,
+    p_new_code_hash: codeHash,
+    p_package_label: label,
+    p_expires_at: expiresAt,
+    p_max_activations: activations,
+    p_max_concurrent_sessions: concurrent,
+  });
+  if (error) {
+    const message = error.message.includes("activation_limit_below_current_usage")
+      ? "The account limit cannot be lower than the number of currently active participants."
+      : "The package could not be renewed. Refresh the page and try again.";
+    return { status: "error", message };
+  }
+
+  revalidatePath("/control");
+  return {
+    status: "success",
+    message: "The previous code has been disabled. Existing participants retain access; share this new code with additional participants. Copy it now—it will not be shown again.",
+    code: rawCode,
+    schoolName: current.school_name,
+    expiresAt,
+  };
+}
+
+export async function revokeDemoPackage(formData: FormData) {
+  const packageId = String(formData.get("package_id") ?? "").trim();
+  if (!packageId) redirect("/control?error=invalid_package");
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+  const { data: owner } = await supabase.from("platform_owners").select("id")
+    .eq("auth_user_id", user.id).eq("status", "active").maybeSingle();
+  if (!owner) redirect("/portal");
+  const { error } = await supabase.rpc("revoke_demo_access_package", { p_package_id: packageId });
+  if (error) redirect("/control?error=revoke_failed");
+  revalidatePath("/control");
+  redirect("/control?revoked=1");
+}
