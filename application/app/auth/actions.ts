@@ -19,6 +19,8 @@ export async function signIn(formData: FormData) {
       .eq("status", "active")
       .maybeSingle();
     if (owner) redirect("/control");
+    const { data: demoWorkspaces } = await supabase.rpc("get_my_demo_workspaces");
+    if (demoWorkspaces?.length) redirect("/demo");
   }
 
   redirect("/portal");
