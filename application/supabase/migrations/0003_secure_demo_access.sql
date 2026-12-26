@@ -388,7 +388,7 @@ language plpgsql
 security definer
 set search_path = public, auth, pg_temp
 set row_security = off
-as $
+as $$
 declare
   owner_id uuid;
   package_row public.demo_access_packages%rowtype;
@@ -459,7 +459,7 @@ begin
     jsonb_build_object('workspace_id', package_row.demo_workspace_id)
   );
 end;
-$;
+$$;
 
 revoke all on function public.revoke_demo_access_package(uuid) from public, anon;
 grant execute on function public.revoke_demo_access_package(uuid) to authenticated;
@@ -481,7 +481,7 @@ language plpgsql
 security definer
 set search_path = public, auth, pg_temp
 set row_security = off
-as $
+as $$
 declare
   current_user_id uuid := (select auth.uid());
   session_row public.demo_sessions%rowtype;
@@ -526,7 +526,7 @@ begin
     session_row.demo_application_id, 'session_ended'
   );
 end;
-$;
+$$;
 
 revoke all on function public.start_demo_session(uuid, text) from public, anon;
 revoke all on function public.record_demo_heartbeat(uuid, text) from public, anon;
