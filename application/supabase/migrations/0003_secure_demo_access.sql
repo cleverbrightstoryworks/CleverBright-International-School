@@ -381,6 +381,89 @@ begin
 end;
 $$;
 
+
+create or replace function public.revoke_demo_access_package(p_package_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = public, auth, pg_temp
+set row_security = off
+as $
+declare
+  owner_id uuid;
+  package_row public.demo_access_packages%rowtype;
+begin
+  select po.id into owner_id
+  from public.platform_owners po
+  where po.auth_user_id = (select auth.uid())
+    and po.status = 'active'
+  limit 1;
+
+  if owner_id is null then
+    raise exception 'not_authorized' using errcode = '42501';
+  end if;
+
+  select dap.* into package_row
+  from public.demo_access_packages dap
+  where dap.id = p_package_id
+  for update;
+
+  if not found then
+    raise exception 'package_not_found' using errcode = 'P0002';
+  end if;
+
+  if package_row.revoked_at is not null then
+    return;
+  end if;
+
+  update public.demo_access_packages
+  set revoked_at = now()
+  where id = p_package_id;
+
+  update public.demo_participants dp
+  set status = 'revoked'
+  where exists (
+    select 1 from public.demo_account_links dal
+    where dal.package_id = p_package_id
+      and dal.participant_id = dp.id
+  )
+  and not exists (
+    select 1
+    from public.demo_account_links other_link
+    join public.demo_access_packages other_package on other_package.id = other_link.package_id
+    where other_link.participant_id = dp.id
+      and other_link.package_id <> p_package_id
+      and other_package.revoked_at is null
+      and other_package.expires_at > now()
+  );
+
+  update public.demo_sessions ds
+  set status = 'revoked',
+      ended_at = coalesce(ended_at, now())
+  where ds.status = 'active'
+    and ds.ended_at is null
+    and exists (
+      select 1 from public.demo_account_links dal
+      where dal.package_id = p_package_id
+        and dal.participant_id = ds.participant_id
+    )
+    and exists (
+      select 1 from public.demo_participants dp
+      where dp.id = ds.participant_id and dp.status = 'revoked'
+    );
+
+  insert into public.platform_audit_events (
+    actor_owner_id, action, target_type, target_id, metadata
+  ) values (
+    owner_id, 'demo.access_revoked', 'demo_access_package', p_package_id,
+    jsonb_build_object('workspace_id', package_row.demo_workspace_id)
+  );
+end;
+$;
+
+revoke all on function public.revoke_demo_access_package(uuid) from public, anon;
+grant execute on function public.revoke_demo_access_package(uuid) to authenticated;
+
 revoke all on function public.provision_demo_workspace(uuid, text, text, text, timestamptz, integer, integer) from public, anon;
 revoke all on function public.redeem_demo_access_code(text, text, text) from public, anon;
 grant execute on function public.provision_demo_workspace(uuid, text, text, text, timestamptz, integer, integer) to authenticated;
