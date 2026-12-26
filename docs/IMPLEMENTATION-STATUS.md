@@ -25,14 +25,15 @@
 
 ## Not yet implemented
 
-- [ ] Install dependencies and run a clean production build.
+- [ ] Install dependencies and run a clean production build (CI workflow added; result pending).
 - [ ] Provision Supabase development project.
-- [ ] Configure authentication and secure server/client helpers.
-- [ ] Create versioned database migrations.
-- [ ] Implement institution, campus, division, membership and role-assignment tables.
-- [ ] Implement and test row-level security policies.
-- [ ] Implement owner-only control plane and audit trail.
-- [ ] Implement prospect/demo workspace provisioning and expiry enforcement.
+- [x] Add public-environment validation and browser/server Supabase client factories.
+- [x] Add first versioned database migration for institutions, owner registry, prospects, demo workspaces/packages, demo participants, sessions, usage events, audit events, campuses, divisions, academic years, terms, profiles and role assignments.
+- [x] Add initial RLS policies and minimal browser grants; owner provisioning and demo-control mutations remain server-only.
+- [ ] Apply the migration to a Supabase development project and validate it against PostgreSQL.
+- [ ] Add automated tenant-isolation and owner-boundary tests.
+- [ ] Implement owner-only API routes and audit trail operations.
+- [ ] Implement prospect/demo workspace provisioning, access-code redemption and expiry enforcement.
 - [ ] Implement role-specific school portals and school workflows.
 - [ ] Configure server-capable hosting and production environment.
 - [ ] Complete security, privacy, backup and restore testing.
