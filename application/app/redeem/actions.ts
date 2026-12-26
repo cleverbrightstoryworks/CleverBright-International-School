@@ -63,7 +63,7 @@ export async function requestDemoAccess(_previous: RedeemState, formData: FormDa
     return { status: "error", message: "Demo email verification is not configured for this site yet." };
   }
   const nextPath = `/demo/complete?intent=${encodeURIComponent(intentToken)}`;
-  const emailRedirectTo = `${configuredOrigin.replace(/\\/$/, "")}/auth/callback?next=${encodeURIComponent(nextPath)}`;
+  const emailRedirectTo = `${configuredOrigin.replace(/\/$/, "")}/auth/callback?next=${encodeURIComponent(nextPath)}`;
 
   const { error: emailError } = await supabase.auth.signInWithOtp({
     email,
