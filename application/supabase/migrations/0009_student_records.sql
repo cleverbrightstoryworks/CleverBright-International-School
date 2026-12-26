@@ -27,7 +27,7 @@ create table public.students (
   foreign key (institution_id, division_id)
     references public.divisions(institution_id, id) on delete restrict,
   foreign key (institution_id, admission_enquiry_id)
-    references public.admission_enquiries(institution_id, id) on delete set null,
+    references public.admission_enquiries(institution_id, id) on delete restrict,
   check (length(trim(first_name)) between 1 and 80),
   check (length(trim(last_name)) between 1 and 80),
   check (notes is null or length(notes) <= 2000)
