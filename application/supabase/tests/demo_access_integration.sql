@@ -1,4 +1,4 @@
--- Database integration test for migrations 0001–0008.
+-- Database integration test for migrations 0001–0009.
 -- Runs against PostgreSQL with a minimal Supabase Auth compatibility schema.
 
 do $$
@@ -15,6 +15,7 @@ declare
   v_session_id uuid;
   v_institution_id uuid;
   v_admission_id uuid;
+  v_student_id uuid;
   v_visible_count integer;
 begin
   insert into auth.users (id, email, email_confirmed_at)
@@ -90,6 +91,21 @@ begin
     where id = v_admission_id and institution_id = v_institution_id and status = 'new'
   ) then
     raise exception 'admissions enquiry was not stored in its school tenant';
+  end if;
+
+  insert into public.students (
+    institution_id, admission_enquiry_id, first_name, last_name,
+    enrollment_date, created_by
+  ) values (
+    v_institution_id, v_admission_id, 'Sample', 'Learner', current_date, v_participant_id
+  ) returning id into v_student_id;
+
+  if not exists (
+    select 1 from public.students
+    where id = v_student_id and institution_id = v_institution_id
+      and admission_enquiry_id = v_admission_id and status = 'active'
+  ) then
+    raise exception 'student record was not linked to the correct admissions enquiry';
   end if;
 
   v_session_id := public.start_demo_session(v_workspace_id, 'school-platform');
