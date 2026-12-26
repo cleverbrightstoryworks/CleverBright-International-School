@@ -21,6 +21,9 @@ async function getDemoContext(workspaceId: string) {
   const { data, error } = await supabase.rpc("get_my_demo_workspace_context", { p_workspace_id: workspaceId });
   const context = (data ?? [])[0] as DemoContext | undefined;
   if (error || !context) redirect("/demo");
+  if (!["proprietor", "school_administrator", "principal", "admissions_officer"].includes(context.participant_role)) {
+    redirect(modulePath(workspaceId, "?error=not_authorized"));
+  }
   return { supabase, user, context };
 }
 
