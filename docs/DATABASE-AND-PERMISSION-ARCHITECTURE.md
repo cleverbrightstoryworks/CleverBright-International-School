@@ -295,6 +295,45 @@ Mandatory safeguards for this choice:
 
 This decision is the initial operating model, not a claim that shared tenancy is inherently risk-free. If a future client contract or compliance requirement demands physical separation, that institution can be evaluated for a separate database/project.
 
+## 14.2 Confirmed initial technology baseline
+
+**Decision: Supabase + PostgreSQL + Next.js.**
+
+The initial implementation baseline is:
+
+| Layer | Selected technology | Responsibility |
+|---|---|---|
+| Database | Supabase Postgres | Tenant-scoped school and control-plane data |
+| Authentication | Supabase Auth | User identity, sessions, invitations and password recovery |
+| Database authorisation | PostgreSQL Row-Level Security (RLS) | Enforce tenant and record access boundaries |
+| Backend operations | Next.js server-side route handlers/server actions, with narrowly scoped Supabase Edge Functions where appropriate | Trusted provisioning, owner operations, workflows and integrations |
+| Frontend | Next.js with TypeScript | Public school website, login and role-specific portal interfaces |
+| Source control | GitHub | Versioned application source, documentation and review history |
+| Deployment | A server-capable Next.js hosting platform, connected to GitHub | Host the application and server-side routes; GitHub Pages remains suitable only for static public content |
+
+### Implementation constraints
+
+1. Browser clients use only the public/anonymous Supabase key. The Supabase service-role key and all other privileged secrets stay in server-side environment variables and must never be committed to GitHub or shipped to the browser.
+2. RLS is enabled on every exposed tenant-owned table before application features rely on it. Policies must validate authenticated membership, institution, role and assigned scope.
+3. Owner-only actions use a server-verified owner identity and a separate privileged service boundary. A hidden page or client-side role flag is not an access control.
+4. Database migrations, RLS policies, seed data and automated tests are version-controlled. Schema changes are reviewed and tested before production deployment.
+5. Demo seed data is fictional. Demo payment flows are simulated and cannot call live payment providers.
+6. The existing GitHub Pages school website can remain a static marketing/demo front end during development, but the integrated authenticated portal and owner dashboard require server-capable hosting. Do not attempt to put secrets or privileged backend logic in static HTML/JavaScript.
+7. Before production, configure separate development and production environments, secrets, backups, restore testing, logging, rate limits and privacy notices.
+
+### Build sequence
+
+1. Create the Next.js/TypeScript application structure and connect its GitHub repository.
+2. Create the Supabase project and configure authentication providers, environment variables and local development.
+3. Implement database migrations for institutions, memberships, role assignments and tenant-scoped core records.
+4. Implement and test RLS policies before building sensitive screens.
+5. Implement the isolated CleverBright owner control plane and audit events.
+6. Implement demo workspace provisioning, fictional seed data and role-specific access packages.
+7. Implement tenant login and the first school roles, then add school modules incrementally.
+8. Run the acceptance/security tests in Section 13 before any real school data is introduced.
+
+This is the selected baseline for the first build. Hosting provider, region, production domain, email delivery and payment provider remain deployment/integration choices to confirm before launch.
+
 ## 14. Decisions required before implementation
 
 The architecture is intentionally technology-neutral. Before building migrations or backend code, confirm:
