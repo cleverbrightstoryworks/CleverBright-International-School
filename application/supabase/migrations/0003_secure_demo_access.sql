@@ -1,0 +1,240 @@
+-- Migration 0003: secure demo provisioning and access-code redemption.
+-- Codes are generated and hashed by the trusted server. Raw codes are never stored.
+-- Both RPCs execute atomically and are callable only by authenticated users.
+
+create or replace function public.provision_demo_workspace(
+  p_prospect_id uuid,
+  p_institution_slug text,
+  p_code_hash text,
+  p_package_label text,
+  p_expires_at timestamptz,
+  p_max_activations integer,
+  p_max_concurrent_sessions integer
+)
+returns table (workspace_id uuid, package_id uuid, institution_id uuid)
+language plpgsql
+security definer
+set search_path = public, auth, pg_temp
+set row_security = off
+as $$
+declare
+  owner_id uuid;
+  prospect_row public.prospects%rowtype;
+  new_institution_id uuid;
+  new_workspace_id uuid;
+  new_package_id uuid;
+  clean_slug text;
+begin
+  select po.id into owner_id
+  from public.platform_owners po
+  where po.auth_user_id = (select auth.uid())
+    and po.status = 'active'
+  limit 1;
+
+  if owner_id is null then
+    raise exception 'not_authorized' using errcode = '42501';
+  end if;
+
+  if p_code_hash !~ '^[a-f0-9]{64}$' then
+    raise exception 'invalid_code_hash' using errcode = '22023';
+  end if;
+  if p_package_label is null or length(trim(p_package_label)) not between 2 and 100 then
+    raise exception 'invalid_package_label' using errcode = '22023';
+  end if;
+  if p_expires_at <= now() or p_expires_at > now() + interval '90 days' then
+    raise exception 'invalid_expiry' using errcode = '22023';
+  end if;
+  if p_max_activations not between 1 and 100 or p_max_concurrent_sessions not between 1 and 50 then
+    raise exception 'invalid_limits' using errcode = '22023';
+  end if;
+
+  clean_slug := lower(regexp_replace(coalesce(p_institution_slug, ''), '[^a-z0-9-]+', '-', 'g'));
+  clean_slug := trim(both '-' from clean_slug);
+  if length(clean_slug) < 3 or length(clean_slug) > 60 then
+    raise exception 'invalid_slug' using errcode = '22023';
+  end if;
+
+  select * into prospect_row
+  from public.prospects
+  where id = p_prospect_id
+  for update;
+
+  if not found then
+    raise exception 'prospect_not_found' using errcode = 'P0002';
+  end if;
+
+  if exists (select 1 from public.demo_workspaces where prospect_id = p_prospect_id and status not in ('revoked', 'archived')) then
+    raise exception 'prospect_already_has_workspace' using errcode = '23505';
+  end if;
+
+  insert into public.institutions (name, slug, environment, status)
+  values (prospect_row.school_name, clean_slug, 'demo', 'active')
+  returning id into new_institution_id;
+
+  insert into public.divisions (institution_id, name, code)
+  values
+    (new_institution_id, 'Nursery', 'NURSERY'),
+    (new_institution_id, 'Primary', 'PRIMARY'),
+    (new_institution_id, 'Secondary', 'SECONDARY');
+
+  insert into public.campuses (institution_id, name, code)
+  values (new_institution_id, 'Main Campus', 'MAIN');
+
+  insert into public.demo_workspaces (
+    institution_id, prospect_id, status, starts_at, expires_at,
+    max_activations, created_by
+  )
+  values (
+    new_institution_id, p_prospect_id, 'active', now(), p_expires_at,
+    p_max_activations, owner_id
+  )
+  returning id into new_workspace_id;
+
+  insert into public.demo_access_packages (
+    demo_workspace_id, label, code_hash, starts_at, expires_at,
+    max_activations, max_concurrent_sessions, created_by
+  )
+  values (
+    new_workspace_id, trim(p_package_label), p_code_hash, now(), p_expires_at,
+    p_max_activations, p_max_concurrent_sessions, owner_id
+  )
+  returning id into new_package_id;
+
+  update public.prospects set status = 'demo_issued' where id = p_prospect_id;
+
+  insert into public.platform_audit_events (
+    actor_owner_id, action, target_type, target_id, metadata
+  ) values (
+    owner_id, 'demo.workspace_provisioned', 'demo_workspace', new_workspace_id,
+    jsonb_build_object(
+      'prospect_id', p_prospect_id,
+      'package_id', new_package_id,
+      'expires_at', p_expires_at,
+      'max_activations', p_max_activations,
+      'max_concurrent_sessions', p_max_concurrent_sessions
+    )
+  );
+
+  return query select new_workspace_id, new_package_id, new_institution_id;
+end;
+$$;
+
+create or replace function public.redeem_demo_access_code(
+  p_code_hash text,
+  p_display_label text,
+  p_demo_role text
+)
+returns table (workspace_id uuid, participant_id uuid)
+language plpgsql
+security definer
+set search_path = public, auth, pg_temp
+set row_security = off
+as $$
+declare
+  current_user_id uuid := (select auth.uid());
+  package_row public.demo_access_packages%rowtype;
+  workspace_row public.demo_workspaces%rowtype;
+  participant_row_id uuid;
+  active_sessions integer;
+begin
+  if current_user_id is null then
+    raise exception 'authentication_required' using errcode = '42501';
+  end if;
+  if p_code_hash !~ '^[a-f0-9]{64}$' then
+    raise exception 'invalid_access_code' using errcode = '22023';
+  end if;
+  if p_display_label is null or length(trim(p_display_label)) not between 2 and 100 then
+    raise exception 'invalid_display_label' using errcode = '22023';
+  end if;
+  if p_demo_role not in ('proprietor','school_administrator','principal','teacher','accountant','admissions_officer','parent','student','librarian') then
+    raise exception 'invalid_demo_role' using errcode = '22023';
+  end if;
+
+  select dap.* into package_row
+  from public.demo_access_packages dap
+  where dap.code_hash = p_code_hash
+  for update;
+
+  if not found or package_row.revoked_at is not null
+     or package_row.starts_at > now() or package_row.expires_at <= now() then
+    raise exception 'access_code_unavailable' using errcode = '42501';
+  end if;
+
+  select dw.* into workspace_row
+  from public.demo_workspaces dw
+  where dw.id = package_row.demo_workspace_id
+  for update;
+
+  if not found or workspace_row.status <> 'active'
+     or workspace_row.starts_at > now() or workspace_row.expires_at <= now() then
+    raise exception 'demo_workspace_unavailable' using errcode = '42501';
+  end if;
+
+  if exists (
+    select 1 from public.demo_participants dp
+    where dp.demo_workspace_id = workspace_row.id
+      and dp.auth_user_id = current_user_id
+      and dp.status = 'active'
+  ) then
+    raise exception 'already_enrolled' using errcode = '23505';
+  end if;
+
+  if package_row.max_activations is not null
+     and package_row.activation_count >= package_row.max_activations then
+    raise exception 'activation_limit_reached' using errcode = '42501';
+  end if;
+
+  if workspace_row.max_activations is not null
+     and workspace_row.activation_count >= workspace_row.max_activations then
+    raise exception 'workspace_activation_limit_reached' using errcode = '42501';
+  end if;
+
+  select count(*) into active_sessions
+  from public.demo_sessions ds
+  where ds.demo_workspace_id = workspace_row.id
+    and ds.status = 'active'
+    and ds.ended_at is null;
+
+  if package_row.max_concurrent_sessions is not null
+     and active_sessions >= package_row.max_concurrent_sessions then
+    raise exception 'concurrent_session_limit_reached' using errcode = '42501';
+  end if;
+
+  insert into public.demo_participants (
+    demo_workspace_id, auth_user_id, display_label, demo_role
+  ) values (
+    workspace_row.id, current_user_id, trim(p_display_label), p_demo_role
+  )
+  returning id into participant_row_id;
+
+  insert into public.demo_account_links (package_id, participant_id)
+  values (package_row.id, participant_row_id);
+
+  update public.demo_access_packages
+  set activation_count = activation_count + 1
+  where id = package_row.id;
+
+  update public.demo_workspaces
+  set activation_count = activation_count + 1
+  where id = workspace_row.id;
+
+  insert into public.platform_audit_events (
+    action, target_type, target_id, metadata
+  ) values (
+    'demo.access_redeemed', 'demo_participant', participant_row_id,
+    jsonb_build_object('workspace_id', workspace_row.id, 'role', p_demo_role)
+  );
+
+  return query select workspace_row.id, participant_row_id;
+end;
+$$;
+
+revoke all on function public.provision_demo_workspace(uuid, text, text, text, timestamptz, integer, integer) from public, anon;
+revoke all on function public.redeem_demo_access_code(text, text, text) from public, anon;
+grant execute on function public.provision_demo_workspace(uuid, text, text, text, timestamptz, integer, integer) to authenticated;
+grant execute on function public.redeem_demo_access_code(text, text, text) to authenticated;
+
+comment on function public.provision_demo_workspace(uuid, text, text, text, timestamptz, integer, integer) is
+  'Atomically creates an isolated prospect demo tenant, default school divisions/campus, and hashed access package. Platform-owner only.';
+comment on function public.redeem_demo_access_code(text, text, text) is
+  'Atomically redeems a hashed demo access code for the signed-in user, enforcing expiry, activation and concurrent-session limits.';
