@@ -3,7 +3,7 @@ import { createProspect } from "./actions";
 import DemoProvisionForm from "./demo-provision-form";
 import DemoPackageManager from "./demo-package-manager";
 
-type ControlPageProps = { searchParams: Promise<{ created?: string; error?: string }> };
+type ControlPageProps = { searchParams: Promise<{ created?: string; revoked?: string; error?: string }> };
 
 export default async function ControlPage({ searchParams }: ControlPageProps) {
   const params = await searchParams;
@@ -18,7 +18,9 @@ export default async function ControlPage({ searchParams }: ControlPageProps) {
   const errorMessage = params.error === "invalid_email" ? "Enter a valid email address." :
     params.error === "invalid_school_name" ? "Enter a school name between 2 and 160 characters." :
     params.error === "invalid_input" ? "One or more fields are too long." :
-    params.error === "save_failed" ? "The prospect could not be saved. Please try again." : null;
+    params.error === "save_failed" ? "The prospect could not be saved. Please try again." :
+    params.error === "revoke_failed" ? "The access package could not be revoked." :
+    params.error === "invalid_package" ? "The selected access package is invalid." : null;
 
   return (
     <section className="workspace-content">
@@ -61,7 +63,7 @@ export default async function ControlPage({ searchParams }: ControlPageProps) {
       <div className="demo-provision-wrap">
         <DemoProvisionForm prospects={(prospects ?? []).map((prospect) => ({ id: prospect.id, school_name: prospect.school_name }))} />
       </div>
-      <div className="notice"><strong>Private control plane</strong><p>Owner access is verified server-side against the platform owner registry. Prospect creation and demo provisioning are checked server-side and enforced in PostgreSQL. Every demo receives its own tenant. School users cannot access this area by changing a URL.</p></div>
+      <div className="demo-provision-wrap">\n        <DemoPackageManager packages={(demoPackages ?? [])} />\n      </div>\n      <div className="notice"><strong>Private control plane</strong><p>Owner access is verified server-side against the platform owner registry. Prospect creation and demo provisioning are checked server-side and enforced in PostgreSQL. Every demo receives its own tenant. School users cannot access this area by changing a URL.</p></div>
     </section>
   );
 }
