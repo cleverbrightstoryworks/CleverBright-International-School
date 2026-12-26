@@ -63,7 +63,10 @@ export default async function ControlPage({ searchParams }: ControlPageProps) {
       <div className="demo-provision-wrap">
         <DemoProvisionForm prospects={(prospects ?? []).map((prospect) => ({ id: prospect.id, school_name: prospect.school_name }))} />
       </div>
-      <div className="demo-provision-wrap">\n        <DemoPackageManager packages={(demoPackages ?? [])} />\n      </div>\n      <div className="notice"><strong>Private control plane</strong><p>Owner access is verified server-side against the platform owner registry. Prospect creation and demo provisioning are checked server-side and enforced in PostgreSQL. Every demo receives its own tenant. School users cannot access this area by changing a URL.</p></div>
+      <div className="demo-provision-wrap">
+        <DemoPackageManager packages={(demoPackages ?? [])} />
+      </div>
+      <div className="notice"><strong>Private control plane</strong><p>Owner access is verified server-side against the platform owner registry. Prospect creation and demo provisioning are checked server-side and enforced in PostgreSQL. Every demo receives its own tenant. School users cannot access this area by changing a URL.</p></div>
     </section>
   );
 }
