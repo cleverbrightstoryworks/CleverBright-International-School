@@ -33,8 +33,8 @@
 - [ ] Install dependencies and run a clean production build (GitHub Actions verification currently running; result pending).
 - [ ] Provision Supabase development project.
 - [x] Add public-environment validation and browser/server Supabase client factories.
-- [x] Add versioned database migrations for institutions, owner registry, prospects, demo workspaces/packages, demo participants, sessions, usage events, audit events, campuses, divisions, academic years, terms, profiles and role assignments.
-- [x] Add initial RLS policies and minimal browser grants; owner provisioning and demo-control mutations remain server-only.
+- [x] Add versioned database migrations for institutions, owner registry, prospects, demo workspaces/packages, demo participants, sessions, usage events, audit events, campuses, divisions, academic years, terms, profiles, role assignments and explicit control-plane privileges.
+- [x] Add initial RLS policies and explicit control-plane table privileges; access-code hashes, participants, account links and session records have no direct browser table grants.
 - [ ] Apply the migration to a Supabase development project and validate it against PostgreSQL.
 - [ ] Add automated tenant-isolation and owner-boundary tests.
 - [x] Add server-checked database RPCs for owner-only provisioning, access-code redemption and participant session telemetry (migration 0003).\n- [ ] Add automated tenant-isolation and owner-boundary tests.
