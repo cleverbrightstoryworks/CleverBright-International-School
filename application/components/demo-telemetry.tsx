@@ -11,7 +11,7 @@ export default function DemoTelemetry({ workspaceId }: { workspaceId: string }) 
     let sessionId: string | null = null;
     let disposed = false;
     let starting = false;
-    const interval = window.setInterval(() => void heartbeat(), 45_000);
+    let interval: number | undefined;
 
     const startSession = async () => {
       if (starting || disposed) return;
@@ -51,6 +51,8 @@ export default function DemoTelemetry({ workspaceId }: { workspaceId: string }) 
       }
     };
 
+    interval = window.setInterval(() => void heartbeat(), 45_000);
+
     const endSession = async () => {
       if (!sessionId) return;
       const endingId = sessionId;
@@ -64,7 +66,7 @@ export default function DemoTelemetry({ workspaceId }: { workspaceId: string }) 
 
     return () => {
       disposed = true;
-      if (interval) window.clearInterval(interval);
+      if (interval !== undefined) window.clearInterval(interval);
       window.removeEventListener("pagehide", endSession);
       void endSession();
     };
