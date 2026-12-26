@@ -227,7 +227,7 @@ language plpgsql
 security definer
 set search_path = public, auth, pg_temp
 set row_security = off
-as $
+as $$
 declare
   current_user_id uuid := (select auth.uid());
   participant_row public.demo_participants%rowtype;
@@ -308,7 +308,7 @@ begin
 
   return session_id;
 end;
-$;
+$$;
 
 create or replace function public.record_demo_heartbeat(
   p_session_id uuid,
@@ -319,7 +319,7 @@ language plpgsql
 security definer
 set search_path = public, auth, pg_temp
 set row_security = off
-as $
+as $$
 declare
   current_user_id uuid := (select auth.uid());
   session_row public.demo_sessions%rowtype;
@@ -364,7 +364,7 @@ begin
 
   return added_seconds;
 end;
-$;
+$$;
 
 revoke all on function public.provision_demo_workspace(uuid, text, text, text, timestamptz, integer, integer) from public, anon;
 revoke all on function public.redeem_demo_access_code(text, text, text) from public, anon;
