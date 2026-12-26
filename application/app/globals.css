@@ -232,3 +232,24 @@ a { color: inherit; text-decoration: none; }
   .demo-overview-strip strong { font-size: 14px; }
   .module-preview-panel { grid-template-columns: 1fr; padding: 20px; }
 }
+
+.demo-package-manager { margin-top: 0; }
+.demo-package-list { display: grid; gap: 14px; margin-top: 20px; }
+.demo-package-card { min-width: 0; padding: 20px; border: 1px solid var(--line); background: #fff; }
+.demo-package-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.demo-package-heading h3 { margin: 8px 0 0; font-family: "Playfair Display", Georgia, serif; font-size: 22px; font-weight: 500; }
+.package-state { padding: 5px 8px; border-radius: 2px; background: var(--green-soft); color: var(--green); font-size: 9px; text-transform: uppercase; }
+.package-state.is-revoked { background: #f4e9e6; color: #8b4033; }
+.package-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 18px 0; }
+.package-metrics > div { min-width: 0; padding: 10px; background: var(--paper); }
+.package-metrics span, .package-metrics strong { display: block; }
+.package-metrics span { color: var(--muted); font-size: 8px; letter-spacing: .08em; }
+.package-metrics strong { margin-top: 6px; font-size: 13px; overflow-wrap: anywhere; }
+.package-last-active { color: var(--muted); font-size: 9px; }
+.package-renew-form { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+.package-renew-form label { display: grid; gap: 6px; color: var(--muted); font-size: 9px; font-weight: 700; }
+.package-renew-form input { min-width: 0; width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 3px; font: inherit; font-size: 11px; }
+.package-renew-form button { grid-column: 1 / -1; min-height: 42px; border: 0; border-radius: 3px; background: var(--green); color: #fff; font: inherit; font-size: 10px; font-weight: 700; cursor: pointer; }
+.package-revoke-form { margin-top: 10px; }
+.package-revoke-form button { padding: 9px 0; border: 0; background: transparent; color: #8b4033; font: inherit; font-size: 10px; font-weight: 700; cursor: pointer; }
+@media (max-width: 650px) { .package-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } .package-renew-form { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
