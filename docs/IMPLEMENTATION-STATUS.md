@@ -17,15 +17,17 @@
 ## Current implementation milestone
 
 - [x] Create isolated Next.js application directory.
-- [x] Add package manifest and development scripts.
+- [x] Add package manifest and development scripts (Next.js 16.5.3, React 19.3.1).
 - [x] Add TypeScript and Next.js configuration.
 - [x] Add application root layout and responsive foundation screen.
 - [x] Add environment-variable example without real credentials.
+- [x] Add Supabase browser/server client factories using only public client configuration.
+- [x] Add initial Supabase local project configuration and core tenancy/demo SQL migration.
 - [x] Document local setup and security boundaries.
 
 ## Not yet implemented
 
-- [ ] Install dependencies and run a clean production build (CI workflow added; result pending).
+- [ ] Install dependencies and run a clean production build (GitHub Actions verification currently running; result pending).
 - [ ] Provision Supabase development project.
 - [x] Add public-environment validation and browser/server Supabase client factories.
 - [x] Add first versioned database migration for institutions, owner registry, prospects, demo workspaces/packages, demo participants, sessions, usage events, audit events, campuses, divisions, academic years, terms, profiles and role assignments.
