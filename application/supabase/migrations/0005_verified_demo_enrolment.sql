@@ -47,7 +47,8 @@ declare
   pending_count integer;
   intent_expiry timestamptz := now() + interval '15 minutes';
 begin
-  if coalesce(p_code_hash, '') !~ '^[a-f0-9]{64}
+  if length(coalesce(p_code_hash, '')) <> 64 or coalesce(p_code_hash, '') ~ '[^a-f0-9]' or
+     length(coalesce(p_intent_hash, '')) <> 64 or coalesce(p_intent_hash, '') ~ '[^a-f0-9]' then
     raise exception 'invalid_access_request' using errcode = '22023';
   end if;
   if clean_email !~ '^[^[:space:]@]+@[^[:space:]@]+[.][^[:space:]@]+$'
