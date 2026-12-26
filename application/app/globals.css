@@ -165,3 +165,17 @@ a { color: inherit; text-decoration: none; }
 .prospect-row > div > span { margin-top: 5px; color: var(--muted); font-size: 10px; }
 .prospect-status { flex: 0 0 auto; padding: 5px 7px; border-radius: 2px; background: #f3f0e9; color: #6d6558; font-size: 9px; text-transform: capitalize; }
 @media (max-width: 800px) { .control-grid { grid-template-columns: 1fr; } }
+
+.demo-provision-wrap { margin-top: 16px; }
+.demo-issue-panel .prospect-form { max-width: 700px; }
+.prospect-form select { width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 3px; background: #fff; color: var(--ink); font: inherit; font-size: 12px; }
+.demo-limit-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.demo-limit-grid > div { min-width: 0; display: grid; gap: 8px; }
+.demo-limit-grid input { min-width: 0; }
+.issued-code { display: grid; gap: 10px; margin-top: 22px; padding: 18px; border: 1px solid #d5e2d9; background: var(--green-soft); }
+.issued-code strong { font-size: 12px; }
+.issued-code code { display: block; overflow-wrap: anywhere; padding: 13px; background: #fff; border: 1px dashed #9bb7a6; font-size: 17px; letter-spacing: .06em; }
+.issued-code button { width: fit-content; padding: 10px 13px; border: 0; border-radius: 3px; background: var(--green); color: #fff; font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
+.issued-code p, .issued-code small { margin: 0; color: #50645a; font-size: 11px; line-height: 1.6; }
+.prospect-form button:disabled { opacity: .65; cursor: wait; }
+@media (max-width: 560px) { .demo-limit-grid { grid-template-columns: 1fr; } }
