@@ -277,6 +277,24 @@ The architecture is not accepted until tests demonstrate:
 13. A payment webhook replay cannot create duplicate payment entries or receipts.
 14. Every sensitive owner action is recorded in the platform audit trail.
 
+## 14.1 Confirmed database arrangement
+
+**Decision: Option A — shared database with institution-level isolation.**
+
+The initial implementation will use one managed database/project for the application, with every school and demo workspace isolated by tenant-aware data design and database-enforced access policies.
+
+Mandatory safeguards for this choice:
+
+- Every tenant-owned record carries and is checked against its institution boundary.
+- Row-level security (RLS), or an equivalent database-enforced policy layer, is enabled for tenant data.
+- Authenticated tenant context is derived from verified server-side membership; the browser cannot choose or override its effective institution or role.
+- Privileged provisioning and owner-control operations run only through trusted server-side functions.
+- Automated tests attempt cross-institution reads, writes, relationship links and identifier substitution.
+- Demo and production environments remain logically separated, with separate credentials and carefully restricted service access.
+- No real school data is imported until tenant-isolation and owner-boundary tests pass.
+
+This decision is the initial operating model, not a claim that shared tenancy is inherently risk-free. If a future client contract or compliance requirement demands physical separation, that institution can be evaluated for a separate database/project.
+
 ## 14. Decisions required before implementation
 
 The architecture is intentionally technology-neutral. Before building migrations or backend code, confirm:
