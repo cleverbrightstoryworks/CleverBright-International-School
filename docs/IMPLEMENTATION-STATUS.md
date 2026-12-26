@@ -30,14 +30,15 @@
 
 ## Current verification and remaining work
 
-- [x] Install dependencies, type-check, lint and run a production build in GitHub Actions on commit `65b6211` (the preceding verified baseline).
-- [ ] Re-run GitHub Actions against the current participant-enrolment and owner-management changes.
+- [x] Install dependencies, type-check, lint and run a production build in GitHub Actions on commit `6ef7243`.
+- [x] Apply migrations 0001–0007 to PostgreSQL 15 in CI and run the demo-access lifecycle integration test.
 - [ ] Provision Supabase development project.
 - [x] Add public-environment validation and browser/server Supabase client factories.
 - [x] Add versioned database migrations for institutions, owner registry, prospects, demo workspaces/packages, demo participants, sessions, usage events, audit events, campuses, divisions, academic years, terms, profiles, role assignments and explicit control-plane privileges.
 - [x] Add initial RLS policies and explicit control-plane table privileges; access-code hashes, participants, account links and session records have no direct browser table grants.
-- [ ] Apply migrations 0001–0007 to a Supabase development project and validate them against PostgreSQL.
-- [ ] Add automated tenant-isolation and owner-boundary tests.
+- [ ] Apply migrations 0001–0007 to the actual Supabase development project and verify Supabase Auth/redirect configuration.
+- [x] Add PostgreSQL integration coverage for isolated prospect workspaces, verified enrolment, session telemetry, code renewal/revocation and sensitive-table privilege boundaries.
+- [ ] Extend automated tests to exercise Supabase JWT/RLS policies using real authenticated and anon database roles.
 - [x] Add server-checked database RPCs for owner-only provisioning, access-code redemption and participant session telemetry (migrations 0003, 0005–0007).
 - [x] Add atomic owner-only demo workspace provisioning, hashed access-code redemption and revocation RPCs (migrations 0003 and 0005).
 - [x] Enforce code expiry, activation caps, workspace isolation and concurrent-session limits in database functions.
