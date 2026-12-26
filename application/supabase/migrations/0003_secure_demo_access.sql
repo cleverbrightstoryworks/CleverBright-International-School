@@ -391,7 +391,64 @@ comment on function public.provision_demo_workspace(uuid, text, text, text, time
 comment on function public.redeem_demo_access_code(text, text, text) is
   'Atomically redeems a hashed demo access code for the signed-in user, enforcing expiry, activation and concurrent-session limits.';
 
+
+create or replace function public.end_demo_session(p_session_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = public, auth, pg_temp
+set row_security = off
+as $
+declare
+  current_user_id uuid := (select auth.uid());
+  session_row public.demo_sessions%rowtype;
+  participant_auth_id uuid;
+  added_seconds integer;
+begin
+  select ds.* into session_row
+  from public.demo_sessions ds
+  where ds.id = p_session_id
+    and ds.status = 'active'
+    and ds.ended_at is null
+  for update;
+
+  if not found then
+    return;
+  end if;
+
+  select dp.auth_user_id into participant_auth_id
+  from public.demo_participants dp
+  where dp.id = session_row.participant_id
+    and dp.demo_workspace_id = session_row.demo_workspace_id
+    and dp.status = 'active';
+
+  if participant_auth_id is distinct from current_user_id then
+    raise exception 'session_not_authorized' using errcode = '42501';
+  end if;
+
+  added_seconds := greatest(0, least(90, floor(extract(epoch from (now() - session_row.last_activity_at)))::integer));
+
+  update public.demo_sessions
+  set last_activity_at = now(),
+      active_seconds = active_seconds + added_seconds,
+      ended_at = now(),
+      status = 'ended'
+  where id = p_session_id;
+
+  insert into public.demo_usage_events (
+    demo_workspace_id, session_id, participant_id,
+    demo_application_id, event_type
+  ) values (
+    session_row.demo_workspace_id, session_row.id, session_row.participant_id,
+    session_row.demo_application_id, 'session_ended'
+  );
+end;
+$;
+
 revoke all on function public.start_demo_session(uuid, text) from public, anon;
 revoke all on function public.record_demo_heartbeat(uuid, text) from public, anon;
 grant execute on function public.start_demo_session(uuid, text) to authenticated;
 grant execute on function public.record_demo_heartbeat(uuid, text) to authenticated;
+
+revoke all on function public.end_demo_session(uuid) from public, anon;
+grant execute on function public.end_demo_session(uuid) to authenticated;
