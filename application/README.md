@@ -8,32 +8,61 @@ This directory contains the server-capable Next.js application. The existing roo
 - npm
 - A Supabase project for authentication and database operations
 
-## Local setup
+## Connect your Supabase project
+
+1. In the Supabase dashboard, open your project and go to **Project Settings → API** (or **API Keys**, depending on the dashboard layout).
+2. Copy the **Project URL** and the **public anon/publishable key**. Never use or share the service-role/secret key in browser configuration.
+3. Copy this file to `.env.local` in this directory.
+4. Set:
+   - `NEXT_PUBLIC_SUPABASE_URL` = your Project URL
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY` = your public anon key
+   - `NEXT_PUBLIC_SITE_URL` = `http://localhost:3000` for local development
+5. Keep `.env.local` private. It is git-ignored and must never be committed.
+
+## Apply the database migrations
+
+In the Supabase dashboard, open **SQL Editor** and run the SQL migration files in `supabase/migrations/` in numeric order, from `0001` through `0009`. Run each file once, in order. Do not skip migrations.
+
+The migrations create the school tenant structure, secure prospect demo access, verified enrolment, owner management, session telemetry, admissions enquiries and student records.
+
+## Configure Supabase Auth
+
+1. Open **Authentication → URL Configuration**.
+2. Set the local Site URL to `http://localhost:3000`.
+3. Add `http://localhost:3000/auth/callback` to the allowed redirect URLs (a wildcard such as `http://localhost:3000/**` is also suitable if supported by your project settings).
+4. Configure email OTP/magic-link delivery. Demo participants must verify their email before enrolment is completed.
+5. Before deployment, add the production app origin and its `/auth/callback` URL.
+
+Do not enable unrestricted public sign-up. The intended demo registration flow is access-code gated and email verified.
+
+## Run locally
 
 1. Open a terminal in this directory.
 2. Install dependencies: `npm install`.
-3. Copy `.env.example` to `.env.local`.
-4. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` using the project's public URL and anon/publishable key.
-5. Set `NEXT_PUBLIC_SITE_URL` to the canonical app origin (for local development, `http://localhost:3000`).
-6. Apply every SQL migration in `supabase/migrations/` in numeric order (currently 0001–0007).
-7. In Supabase Authentication URL Configuration, set the Site URL and add the app's `/auth/callback` URL as an allowed redirect. For local development, allow `http://localhost:3000/**`; add the production origin before deployment.
-8. Configure Supabase email/OTP delivery. Demo participants join only after supplying a valid code and verifying their email.
-9. Follow `../docs/OWNER-BOOTSTRAP.md` to create the first platform owner.
-10. Start the app with `npm run dev` and open http://localhost:3000.
+3. Start the app: `npm run dev`.
+4. Open `http://localhost:3000`.
 
 ## Implemented flows
 
-- Owner-only control centre with prospect creation.
+- Owner-only Control Centre with prospect creation and demo-package management.
 - Per-prospect isolated workspace provisioning with Nursery, Primary and Secondary divisions.
 - One-time raw access-code display; only SHA-256 hashes are stored.
 - Code-gated, email-verified participant enrolment.
 - Participant workspace list and module navigation.
 - Server-side session start, heartbeat and end telemetry, including route/module feature keys.
 - Owner package inventory, usage summary, code rotation/renewal and revocation.
+- Admissions enquiry capture and status pipeline.
+- Student register, generated student numbers and optional linkage to admissions enquiries.
 
-The module pages currently describe the intended school workflows. Student, admissions, academic, fee and staff record CRUD workflows are not yet connected to production tables.
+Other school modules are being built in staged vertical slices. A module should not be treated as production-ready merely because its preview route is visible.
 
-## Database verification\n\nGitHub Actions applies all SQL migrations to a PostgreSQL 15 test database and runs `supabase/tests/demo_access_integration.sql`. This verifies the database-side demo lifecycle without requiring a live Supabase project. A real Supabase development project is still required to validate hosted Auth email delivery, redirect allowlists, environment variables and end-to-end browser sessions.\n\n## Commands
+## Verification and production readiness
+
+GitHub Actions applies all nine SQL migrations to a PostgreSQL 15 test database and runs `supabase/tests/demo_access_integration.sql`. This verifies key database workflows in CI, but it is not a substitute for testing against a real hosted Supabase project with actual Auth users, JWT claims, email delivery, redirect allowlists and browser sessions.
+
+Before using real school information, complete hosted Supabase end-to-end testing and a security review of all Row Level Security policies. Use synthetic data only in prospect demonstrations; do not import real student, family, staff or financial records into a prospect demo.
+
+## Commands
 
 - `npm run dev` — local development
 - `npm run build` — production build
@@ -44,8 +73,7 @@ The module pages currently describe the intended school workflows. Student, admi
 ## Security
 
 - Never commit `.env.local`, Supabase service-role keys, database passwords or other secrets.
-- Browser code may use only the Supabase public anonymous key.
-- Do not enable unrestricted public sign-up. Demo sign-up is code-gated and requires email verification.
-- Owner and participant operations use server-side authorization and narrowly scoped database functions.
+- Browser code may use only the Supabase public anonymous/publishable key.
+- Keep service-role/secret keys server-side only; the current browser setup does not need one.
+- Owner and participant operations must be authorized server-side and through narrowly scoped database functions.
 - Apply and test all RLS policies before introducing real school data.
-- Use synthetic data only in demonstrations; never import real student, family, staff or financial records.
