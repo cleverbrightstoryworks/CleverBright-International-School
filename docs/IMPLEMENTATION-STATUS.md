@@ -20,6 +20,8 @@
 - [x] Add package manifest and development scripts (Next.js 16.5.3, React 19.3.1).
 - [x] Add TypeScript and Next.js configuration.
 - [x] Add application root layout and responsive foundation screen.
+- [x] Add portal sign-in/sign-out server actions and Supabase session-refresh proxy.
+- [x] Add server-protected school portal and owner-only control centre route foundations.
 - [x] Add environment-variable example without real credentials.
 - [x] Add Supabase browser/server client factories using only public client configuration.
 - [x] Add initial Supabase local project configuration and core tenancy/demo SQL migration.
@@ -34,9 +36,9 @@
 - [x] Add initial RLS policies and minimal browser grants; owner provisioning and demo-control mutations remain server-only.
 - [ ] Apply the migration to a Supabase development project and validate it against PostgreSQL.
 - [ ] Add automated tenant-isolation and owner-boundary tests.
-- [ ] Implement owner-only API routes and audit trail operations.
+- [ ] Implement owner-only API routes and audit trail operations (owner dashboard route foundation now exists).
 - [ ] Implement prospect/demo workspace provisioning, access-code redemption and expiry enforcement.
-- [ ] Implement role-specific school portals and school workflows.
+- [ ] Implement role-specific school portals and school workflows (membership landing page now exists).
 - [ ] Configure server-capable hosting and production environment.
 - [ ] Complete security, privacy, backup and restore testing.
 
