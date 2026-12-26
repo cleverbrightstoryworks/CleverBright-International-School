@@ -30,15 +30,22 @@
 
 ## Current verification and remaining work
 
-- [x] Install dependencies, type-check, lint and run a production build in GitHub Actions on commit `65b6211` (the preceding verified baseline).\n- [ ] Re-run GitHub Actions against the current participant-enrolment and owner-management changes.
+- [x] Install dependencies, type-check, lint and run a production build in GitHub Actions on commit `65b6211` (the preceding verified baseline).
+- [ ] Re-run GitHub Actions against the current participant-enrolment and owner-management changes.
 - [ ] Provision Supabase development project.
 - [x] Add public-environment validation and browser/server Supabase client factories.
 - [x] Add versioned database migrations for institutions, owner registry, prospects, demo workspaces/packages, demo participants, sessions, usage events, audit events, campuses, divisions, academic years, terms, profiles, role assignments and explicit control-plane privileges.
 - [x] Add initial RLS policies and explicit control-plane table privileges; access-code hashes, participants, account links and session records have no direct browser table grants.
 - [ ] Apply migrations 0001–0007 to a Supabase development project and validate them against PostgreSQL.
 - [ ] Add automated tenant-isolation and owner-boundary tests.
-- [x] Add server-checked database RPCs for owner-only provisioning, access-code redemption and participant session telemetry (migration 0003).\n- [ ] Add automated tenant-isolation and owner-boundary tests.
-- [x] Add atomic owner-only demo workspace provisioning, hashed access-code redemption and revocation RPCs (migration 0003).\n- [x] Enforce code expiry, activation caps, workspace isolation and concurrent-session limits in database functions.\n- [x] Add authenticated session-start, heartbeat and end-session telemetry functions with bounded active-time increments.\n- [x] Add owner UI for issuing, listing, renewing/rotating and revoking demo packages; raw codes are displayed once and never persisted.\n- [x] Add owner usage summaries for activations, participants, active minutes and last activity (migration 0006).\n- [x] Build code-gated, email-verified participant enrolment, callback and workspace access flow (migration 0005).\n- [x] Connect workspace/module route telemetry to authenticated session start, heartbeat and end functions.
+- [x] Add server-checked database RPCs for owner-only provisioning, access-code redemption and participant session telemetry (migrations 0003, 0005–0007).
+- [x] Add atomic owner-only demo workspace provisioning, hashed access-code redemption and revocation RPCs (migration 0003).
+- [x] Enforce code expiry, activation caps, workspace isolation and concurrent-session limits in database functions.
+- [x] Add authenticated session-start, heartbeat and end-session telemetry functions with bounded active-time increments.
+- [x] Add owner UI for issuing, listing, renewing/rotating and revoking demo packages; raw codes are displayed once and never persisted.
+- [x] Add owner usage summaries for activations, participants, active minutes and last activity (migration 0006).
+- [x] Build code-gated, email-verified participant enrolment, callback and workspace access flow (migration 0005).
+- [x] Connect workspace/module route telemetry to authenticated session start, heartbeat and end functions.
 - [ ] Implement role-specific school portals and live admissions, student, academic, finance, staff and communications CRUD workflows.
 - [ ] Configure server-capable hosting and production environment.
 - [ ] Complete security, privacy, backup and restore testing.
