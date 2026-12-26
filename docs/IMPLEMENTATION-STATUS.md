@@ -30,14 +30,14 @@
 
 ## Current verification and remaining work
 
-- [x] Install dependencies, type-check, lint and run a production build in GitHub Actions on commit `6ef7243`.
-- [x] Apply migrations 0001–0007 to PostgreSQL 15 in CI and run the demo-access lifecycle integration test.
+- [x] Install dependencies, type-check, lint and run a production build in GitHub Actions on commit `6cc2f1d`.
+- [x] Apply migrations 0001–0009 to PostgreSQL 15 in CI and run the demo-access, admissions and student-record integration tests.
 - [ ] Provision Supabase development project.
 - [x] Add public-environment validation and browser/server Supabase client factories.
 - [x] Add versioned database migrations for institutions, owner registry, prospects, demo workspaces/packages, demo participants, sessions, usage events, audit events, campuses, divisions, academic years, terms, profiles, role assignments and explicit control-plane privileges.
 - [x] Add initial RLS policies and explicit control-plane table privileges; access-code hashes, participants, account links and session records have no direct browser table grants.
-- [ ] Apply migrations 0001–0007 to the actual Supabase development project and verify Supabase Auth/redirect configuration.
-- [x] Add PostgreSQL integration coverage for isolated prospect workspaces, verified enrolment, session telemetry, code renewal/revocation and sensitive-table privilege boundaries.
+- [ ] Apply migrations 0001–0009 to the actual Supabase development project and verify Supabase Auth/redirect configuration.
+- [x] Add PostgreSQL integration coverage for isolated prospect workspaces, verified enrolment, session telemetry, code renewal/revocation, admissions and student creation.
 - [ ] Extend automated tests to exercise Supabase JWT/RLS policies using real authenticated and anon database roles.
 - [x] Add server-checked database RPCs for owner-only provisioning, access-code redemption and participant session telemetry (migrations 0003, 0005–0007).
 - [x] Add atomic owner-only demo workspace provisioning, hashed access-code redemption and revocation RPCs (migrations 0003 and 0005).
@@ -47,7 +47,8 @@
 - [x] Add owner usage summaries for activations, participants, active minutes and last activity (migration 0006).
 - [x] Build code-gated, email-verified participant enrolment, callback and workspace access flow (migration 0005).
 - [x] Connect workspace/module route telemetry to authenticated session start, heartbeat and end functions.
-- [ ] Implement role-specific school portals and live admissions, student, academic, finance, staff and communications CRUD workflows.
+- [x] Implement the first role-aware admissions enquiry pipeline and student register with campus/division assignment and tenant-scoped database policies.
+- [ ] Implement academic, finance, staff and communications workflows and extend RLS tests using real Supabase JWT roles.
 - [ ] Configure server-capable hosting and production environment.
 - [ ] Complete security, privacy, backup and restore testing.
 
