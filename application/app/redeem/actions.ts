@@ -1,7 +1,6 @@
 "use server";
 
 import { createHash, randomBytes } from "node:crypto";
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
@@ -59,13 +58,12 @@ export async function requestDemoAccess(_previous: RedeemState, formData: FormDa
     return { status: "error", message: "Your account could not be linked. Request a fresh verification link or contact the person who issued the code." };
   }
 
-  const requestHeaders = await headers();
   const configuredOrigin = process.env.NEXT_PUBLIC_SITE_URL;
-  const forwardedHost = requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host");
-  const forwardedProto = requestHeaders.get("x-forwarded-proto") ?? "https";
-  const origin = configuredOrigin || (forwardedHost ? `${forwardedProto}://${forwardedHost}` : "http://localhost:3000");
+  if (!configuredOrigin) {
+    return { status: "error", message: "Demo email verification is not configured for this site yet." };
+  }
   const nextPath = `/demo/complete?intent=${encodeURIComponent(intentToken)}`;
-  const emailRedirectTo = `${origin.replace(/\/$/, "")}/auth/callback?next=${encodeURIComponent(nextPath)}`;
+  const emailRedirectTo = `${configuredOrigin.replace(/\\/$/, "")}/auth/callback?next=${encodeURIComponent(nextPath)}`;
 
   const { error: emailError } = await supabase.auth.signInWithOtp({
     email,
