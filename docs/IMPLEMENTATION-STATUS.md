@@ -1,0 +1,54 @@
+# CleverBright International School — Implementation Status
+
+**Status date:** 2026-12-26  
+**Working branch:** `build/nextjs-foundation`
+
+## Confirmed baseline
+
+- [x] Dedicated repository exists.
+- [x] Existing public school demonstration is present at repository root.
+- [x] Product requirements document is present.
+- [x] Database and permission architecture document is present.
+- [x] Demo access and usage analytics requirements are present.
+- [x] Shared PostgreSQL database with tenant isolation selected as the initial model.
+- [x] Next.js + TypeScript + Supabase baseline selected in the requirements.
+- [x] Preserve the static root website while building the application separately.
+
+## Current implementation milestone
+
+- [x] Create isolated Next.js application directory.
+- [x] Add package manifest and development scripts.
+- [x] Add TypeScript and Next.js configuration.
+- [x] Add application root layout and responsive foundation screen.
+- [x] Add environment-variable example without real credentials.
+- [x] Document local setup and security boundaries.
+
+## Not yet implemented
+
+- [ ] Install dependencies and run a clean production build.
+- [ ] Provision Supabase development project.
+- [ ] Configure authentication and secure server/client helpers.
+- [ ] Create versioned database migrations.
+- [ ] Implement institution, campus, division, membership and role-assignment tables.
+- [ ] Implement and test row-level security policies.
+- [ ] Implement owner-only control plane and audit trail.
+- [ ] Implement prospect/demo workspace provisioning and expiry enforcement.
+- [ ] Implement role-specific school portals and school workflows.
+- [ ] Configure server-capable hosting and production environment.
+- [ ] Complete security, privacy, backup and restore testing.
+
+## Decisions or inputs needed from the product owner
+
+1. Supabase project creation/authorisation and region selection before connecting a real backend.
+2. Production domain and hosting preference before public launch.
+3. Payment provider and email delivery provider before live integrations.
+4. Approval of final school-specific policies and fee amounts before configuring production records.
+
+## Safety gates
+
+- Do not import real student or family data into the demo.
+- Do not expose service-role credentials in browser code or Git.
+- Do not enable public self-registration for school portal accounts.
+- Do not expose the CleverBright owner control plane to school users.
+- Do not launch owner or tenant operations until server-side authorisation and database policies have been tested.
+- Demo payment flows must remain simulated.
