@@ -236,6 +236,7 @@ declare
   session_id uuid;
   session_limit integer;
   active_sessions integer;
+  package_valid boolean;
 begin
   if current_user_id is null then
     raise exception 'authentication_required' using errcode = '42501';
@@ -275,12 +276,16 @@ begin
     raise exception 'application_not_enabled' using errcode = '42501';
   end if;
 
-  select min(dap.max_concurrent_sessions) into session_limit
+  select min(dap.max_concurrent_sessions),
+         bool_or(dap.revoked_at is null and dap.starts_at <= now() and dap.expires_at > now())
+    into session_limit, package_valid
   from public.demo_account_links dal
   join public.demo_access_packages dap on dap.id = dal.package_id
-  where dal.participant_id = participant_row.id
-    and dap.revoked_at is null
-    and dap.expires_at > now();
+  where dal.participant_id = participant_row.id;
+
+  if coalesce(package_valid, false) is false then
+    raise exception 'access_package_unavailable' using errcode = '42501';
+  end if;
 
   select count(*) into active_sessions
   from public.demo_sessions ds
@@ -345,6 +350,16 @@ begin
 
   if participant_auth_id is distinct from current_user_id then
     raise exception 'session_not_authorized' using errcode = '42501';
+  end if;
+
+  if not exists (
+    select 1 from public.demo_workspaces dw
+    where dw.id = session_row.demo_workspace_id
+      and dw.status = 'active'
+      and dw.expires_at > now()
+      and dw.starts_at <= now()
+  ) then
+    raise exception 'demo_workspace_unavailable' using errcode = '42501';
   end if;
 
   added_seconds := greatest(0, least(90, floor(extract(epoch from (now() - session_row.last_activity_at)))::integer));
