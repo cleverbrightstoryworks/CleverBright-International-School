@@ -16,8 +16,9 @@ const content: Record<string, { title: string; intro: string; capabilities: stri
   communications: { title: "School communications", intro: "Keep school messages organised and connected to the right audience.", capabilities: ["School-wide announcements", "Division and campus notices", "Parent and guardian messaging", "Communication history"], outcome: "Important updates can reach the intended school community with a clear record." },
 };
 
-export default async function DemoModulePage({ params }: Props) {
+export default async function DemoModulePage({ params, searchParams }: Props) {
   const { workspaceId, module } = await params;
+  if (module === "admissions") return <AdmissionsModule workspaceId={workspaceId} searchParams={searchParams} />;
   const item = content[module];
   if (!item) notFound();
   const supabase = await createClient();
