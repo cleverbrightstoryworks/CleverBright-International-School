@@ -63,7 +63,7 @@ begin
     raise exception 'prospect_not_found' using errcode = 'P0002';
   end if;
 
-  if exists (select 1 from public.demo_workspaces where prospect_id = p_prospect_id and status not in ('revoked', 'archived')) then
+  if exists (select 1 from public.demo_workspaces where prospect_id = p_prospect_id and status not in ('revoked', 'archived', 'expired')) then
     raise exception 'prospect_already_has_workspace' using errcode = '23505';
   end if;
 
