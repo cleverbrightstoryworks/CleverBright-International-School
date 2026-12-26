@@ -1,17 +1,19 @@
 import { createClient } from "@/lib/supabase/server";
 import { createProspect } from "./actions";
 import DemoProvisionForm from "./demo-provision-form";
+import DemoPackageManager from "./demo-package-manager";
 
 type ControlPageProps = { searchParams: Promise<{ created?: string; error?: string }> };
 
 export default async function ControlPage({ searchParams }: ControlPageProps) {
   const params = await searchParams;
   const supabase = await createClient();
-  const [{ count: prospectCount }, { count: workspaceCount }, { count: activeDemoCount }, { data: prospects }] = await Promise.all([
+  const [{ count: prospectCount }, { count: workspaceCount }, { count: activeDemoCount }, { data: prospects }, { data: demoPackages }] = await Promise.all([
     supabase.from("prospects").select("*", { count: "exact", head: true }),
     supabase.from("demo_workspaces").select("*", { count: "exact", head: true }),
     supabase.from("demo_workspaces").select("*", { count: "exact", head: true }).eq("status", "active"),
     supabase.from("prospects").select("id, school_name, contact_name, email, phone, status, created_at").order("created_at", { ascending: false }).limit(30),
+    supabase.rpc("list_demo_access_packages"),
   ]);
   const errorMessage = params.error === "invalid_email" ? "Enter a valid email address." :
     params.error === "invalid_school_name" ? "Enter a school name between 2 and 160 characters." :
@@ -33,6 +35,7 @@ export default async function ControlPage({ searchParams }: ControlPageProps) {
           <p className="eyebrow">PROSPECT PIPELINE</p><h2>Add a school prospect</h2>
           <p className="panel-intro">Record a school before preparing its private demonstration workspace.</p>
           {params.created === "1" && <p className="form-success" role="status">Prospect saved successfully.</p>}
+          {params.revoked === "1" && <p className="form-success" role="status">Demo access revoked.</p>}
           {errorMessage && <p className="form-alert" role="alert">{errorMessage}</p>}
           <form action={createProspect} className="prospect-form">
             <label htmlFor="school_name">School name *</label><input id="school_name" name="school_name" required minLength={2} maxLength={160} />
