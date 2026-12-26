@@ -1,14 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
 export default function DemoTelemetry({ workspaceId }: { workspaceId: string }) {
   const [active, setActive] = useState(false);
+  const sessionRef = useRef<string | null>(null);
+  const pathname = usePathname();
 
   useEffect(() => {
     const supabase = createClient();
-    let sessionId: string | null = null;
     let disposed = false;
     let starting = false;
 
@@ -24,17 +26,22 @@ export default function DemoTelemetry({ workspaceId }: { workspaceId: string }) 
         setActive(false);
         return;
       }
-      sessionId = data as string;
+      sessionRef.current = data as string;
       if (disposed) {
-        await supabase.rpc("end_demo_session", { p_session_id: sessionId });
-        sessionId = null;
+        await supabase.rpc("end_demo_session", { p_session_id: data as string });
+        sessionRef.current = null;
         return;
       }
       setActive(true);
+      await supabase.rpc("record_demo_page_view", {
+        p_session_id: data as string,
+        p_feature_key: window.location.pathname.slice(0, 120),
+      });
     };
 
     const heartbeat = async () => {
       if (disposed) return;
+      const sessionId = sessionRef.current;
       if (!sessionId) {
         await startSession();
         return;
@@ -44,18 +51,18 @@ export default function DemoTelemetry({ workspaceId }: { workspaceId: string }) 
         p_feature_key: window.location.pathname.slice(0, 120),
       });
       if (error) {
-        sessionId = null;
+        sessionRef.current = null;
         setActive(false);
         await startSession();
       }
     };
 
     const endSession = async () => {
+      const sessionId = sessionRef.current;
       if (!sessionId) return;
-      const endingId = sessionId;
-      sessionId = null;
+      sessionRef.current = null;
       setActive(false);
-      await supabase.rpc("end_demo_session", { p_session_id: endingId });
+      await supabase.rpc("end_demo_session", { p_session_id: sessionId });
     };
 
     const interval = window.setInterval(() => void heartbeat(), 45_000);
@@ -69,6 +76,16 @@ export default function DemoTelemetry({ workspaceId }: { workspaceId: string }) 
       void endSession();
     };
   }, [workspaceId]);
+
+  useEffect(() => {
+    const sessionId = sessionRef.current;
+    if (!sessionId) return;
+    const supabase = createClient();
+    void supabase.rpc("record_demo_page_view", {
+      p_session_id: sessionId,
+      p_feature_key: pathname.slice(0, 120),
+    });
+  }, [pathname, workspaceId]);
 
   return <span className={`demo-telemetry ${active ? "is-active" : ""}`} aria-live="polite">{active ? "DEMO SESSION ACTIVE" : "CONNECTING SECURE SESSION"}</span>;
 }
