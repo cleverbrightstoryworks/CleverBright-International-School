@@ -11,7 +11,6 @@ export default function DemoTelemetry({ workspaceId }: { workspaceId: string }) 
     let sessionId: string | null = null;
     let disposed = false;
     let starting = false;
-    let interval: number | undefined;
 
     const startSession = async () => {
       if (starting || disposed) return;
@@ -51,8 +50,6 @@ export default function DemoTelemetry({ workspaceId }: { workspaceId: string }) 
       }
     };
 
-    interval = window.setInterval(() => void heartbeat(), 45_000);
-
     const endSession = async () => {
       if (!sessionId) return;
       const endingId = sessionId;
@@ -61,12 +58,13 @@ export default function DemoTelemetry({ workspaceId }: { workspaceId: string }) 
       await supabase.rpc("end_demo_session", { p_session_id: endingId });
     };
 
+    const interval = window.setInterval(() => void heartbeat(), 45_000);
     void startSession();
     window.addEventListener("pagehide", endSession);
 
     return () => {
       disposed = true;
-      if (interval !== undefined) window.clearInterval(interval);
+      window.clearInterval(interval);
       window.removeEventListener("pagehide", endSession);
       void endSession();
     };
