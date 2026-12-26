@@ -19,7 +19,7 @@ export default function HomePage() {
         </Link>
         <div className="topbar-actions">
           <span className="environment">APPLICATION FOUNDATION</span>
-          <Link className="login-link" href="/login">Portal sign in <span aria-hidden="true">↗</span></Link>
+          <Link className="login-link" href="/redeem">Enter demo code <span aria-hidden="true">↗</span></Link><Link className="login-link" href="/login">Portal sign in <span aria-hidden="true">↗</span></Link>
         </div>
       </header>
       <section className="hero">
@@ -36,7 +36,7 @@ export default function HomePage() {
         <div className="section-heading"><div><p className="eyebrow">PLATFORM ROADMAP</p><h2 id="modules-title">Core school operations</h2></div><span className="roadmap-count">06 MODULES</span></div>
         <div className="module-grid">{modules.map((module) => <article className="module-card" key={module.number}><div className="module-topline"><span>{module.number}</span><span className="module-status">{module.status}</span></div><h3>{module.title}</h3><p>{module.description}</p></article>)}</div>
       </section>
-      <aside className="notice"><strong>Development environment</strong><p>This screen is the application foundation, not a live school portal. Authentication, database operations and role-specific workspaces will be enabled only after the backend and security policies are configured and tested.</p></aside>
+      <aside className="notice"><strong>Secure demonstration access</strong><p>Prospective schools can enter using a private access code and verified email. Each school receives its own isolated workspace. Live use requires the Supabase project to be connected, migrations applied and security tests completed.</p></aside>
       <footer className="footer"><span>© {new Date().getFullYear()} CleverBright International School</span><span>Developed by CleverBright StoryWorks</span></footer>
     </main>
   );
