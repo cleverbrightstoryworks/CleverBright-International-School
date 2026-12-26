@@ -33,7 +33,7 @@ This directory contains the server-capable Next.js application. The existing roo
 
 The module pages currently describe the intended school workflows. Student, admissions, academic, fee and staff record CRUD workflows are not yet connected to production tables.
 
-## Commands
+## Database verification\n\nGitHub Actions applies all SQL migrations to a PostgreSQL 15 test database and runs `supabase/tests/demo_access_integration.sql`. This verifies the database-side demo lifecycle without requiring a live Supabase project. A real Supabase development project is still required to validate hosted Auth email delivery, redirect allowlists, environment variables and end-to-end browser sessions.\n\n## Commands
 
 - `npm run dev` — local development
 - `npm run build` — production build
