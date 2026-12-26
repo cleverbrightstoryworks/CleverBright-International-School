@@ -34,6 +34,10 @@ export default async function AdmissionsModule({ workspaceId, searchParams }: Pr
   const { data: contextRows, error: contextError } = await supabase.rpc("get_my_demo_workspace_context", { p_workspace_id: workspaceId });
   const context = ((contextRows ?? []) as Context[])[0];
   if (contextError || !context) notFound();
+  const canManageAdmissions = ["proprietor", "school_administrator", "principal", "admissions_officer"].includes(context.participant_role);
+  if (!canManageAdmissions) {
+    return <section className="workspace-content"><Link className="workspace-link" href={`/demo/${workspaceId}`}>← Back to school overview</Link><p className="eyebrow">ROLE-RESTRICTED AREA</p><h1>Admissions access is restricted.</h1><p className="workspace-lead">Your assigned demonstration role does not include admissions management. Ask the school administrator to issue an appropriate role if you need this area.</p></section>;
+  }
 
   const { data: enquiries, error } = await supabase.from("admission_enquiries")
     .select("id, enquiry_number, student_first_name, student_last_name, guardian_name, guardian_email, guardian_phone, source, status, campus_id, division_id, created_at")
@@ -44,7 +48,8 @@ export default async function AdmissionsModule({ workspaceId, searchParams }: Pr
   const errorMessage = params.error === "invalid_input" ? "Check the required names and contact details." :
     params.error === "invalid_scope" ? "Choose a campus or division belonging to this school." :
     params.error === "save_failed" ? "The enquiry could not be saved. Check your access and try again." :
-    params.error === "update_failed" ? "The enquiry status could not be updated." : null;
+    params.error === "update_failed" ? "The enquiry status could not be updated." :
+    params.error === "not_authorized" ? "Your demonstration role does not include admissions management." : null;
 
   return (
     <section className="workspace-content admissions-module">
