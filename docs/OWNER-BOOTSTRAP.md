@@ -5,7 +5,7 @@ The platform owner registry is intentionally not self-service. A school account 
 ## Prerequisites
 
 1. Provision the Supabase project for this repository.
-2. Apply migrations in order from `application/supabase/migrations/`.
+2. Apply migrations 0001–0007 in order from `application/supabase/migrations/`.
 3. Create the intended owner login in Supabase Authentication using the dashboard's user invitation flow.
 4. Verify the email address and confirm that the invited account is the correct platform owner.
 
@@ -18,7 +18,7 @@ insert into public.platform_owners (auth_user_id)
 values ('REPLACE-WITH-AUTH-USER-UUID');
 ```
 
-The `status` defaults to `active`. The owner can then sign in at `/login`; the server checks the registry before rendering `/control`.
+The `status` defaults to `active`. Set `NEXT_PUBLIC_SITE_URL` to the canonical application origin and add that origin's `/auth/callback` route to Supabase Authentication's allowed redirect URLs. The owner can then sign in at `/login`; the server checks the registry before rendering `/control`.
 
 ## Important safeguards
 
