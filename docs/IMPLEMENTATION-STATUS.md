@@ -38,7 +38,7 @@
 - [ ] Apply the migration to a Supabase development project and validate it against PostgreSQL.
 - [ ] Add automated tenant-isolation and owner-boundary tests.
 - [x] Add server-checked database RPCs for owner-only provisioning, access-code redemption and participant session telemetry (migration 0003).\n- [ ] Add automated tenant-isolation and owner-boundary tests.
-- [x] Add atomic owner-only demo workspace provisioning and hashed access-code redemption RPCs (migration 0003).\n- [x] Enforce code expiry, activation caps, workspace isolation and concurrent-session limits in database functions.\n- [x] Add authenticated session-start and heartbeat telemetry functions with bounded active-time increments.\n- [ ] Build owner UI for issuing, renewing and revoking demo packages, with one-time raw-code display.\n- [ ] Build participant sign-in/enrolment UI and connect module/page telemetry to the database.
+- [x] Add atomic owner-only demo workspace provisioning and hashed access-code redemption RPCs (migration 0003).\n- [x] Enforce code expiry, activation caps, workspace isolation and concurrent-session limits in database functions.\n- [x] Add authenticated session-start, heartbeat and end-session telemetry functions with bounded active-time increments.\n- [x] Add owner UI for issuing demo packages with configurable expiry, account and concurrent-session limits; raw code is displayed once and never persisted.\n- [ ] Build participant sign-in/enrolment UI and connect module/page telemetry to the database.
 - [ ] Implement role-specific school portals and school workflows (membership landing page now exists).
 - [ ] Configure server-capable hosting and production environment.
 - [ ] Complete security, privacy, backup and restore testing.
