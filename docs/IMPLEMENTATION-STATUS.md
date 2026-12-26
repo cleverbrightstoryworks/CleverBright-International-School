@@ -28,18 +28,18 @@
 - [x] Document local setup and security boundaries.
 - [x] Document the one-time first-owner bootstrap procedure.
 
-## Not yet implemented
+## Current verification and remaining work
 
-- [ ] Install dependencies and run a clean production build (GitHub Actions verification currently running; result pending).
+- [x] Install dependencies, type-check, lint and run a production build in GitHub Actions on commit `65b6211` (the preceding verified baseline).\n- [ ] Re-run GitHub Actions against the current participant-enrolment and owner-management changes.
 - [ ] Provision Supabase development project.
 - [x] Add public-environment validation and browser/server Supabase client factories.
 - [x] Add versioned database migrations for institutions, owner registry, prospects, demo workspaces/packages, demo participants, sessions, usage events, audit events, campuses, divisions, academic years, terms, profiles, role assignments and explicit control-plane privileges.
 - [x] Add initial RLS policies and explicit control-plane table privileges; access-code hashes, participants, account links and session records have no direct browser table grants.
-- [ ] Apply the migration to a Supabase development project and validate it against PostgreSQL.
+- [ ] Apply migrations 0001–0007 to a Supabase development project and validate them against PostgreSQL.
 - [ ] Add automated tenant-isolation and owner-boundary tests.
 - [x] Add server-checked database RPCs for owner-only provisioning, access-code redemption and participant session telemetry (migration 0003).\n- [ ] Add automated tenant-isolation and owner-boundary tests.
-- [x] Add atomic owner-only demo workspace provisioning, hashed access-code redemption and revocation RPCs (migration 0003).\n- [x] Enforce code expiry, activation caps, workspace isolation and concurrent-session limits in database functions.\n- [x] Add authenticated session-start, heartbeat and end-session telemetry functions with bounded active-time increments.\n- [x] Add owner UI for issuing demo packages with configurable expiry, account and concurrent-session limits; raw code is displayed once and never persisted.\n- [ ] Build participant sign-in/enrolment UI and connect module/page telemetry to the database.
-- [ ] Implement role-specific school portals and school workflows (membership landing page now exists).
+- [x] Add atomic owner-only demo workspace provisioning, hashed access-code redemption and revocation RPCs (migration 0003).\n- [x] Enforce code expiry, activation caps, workspace isolation and concurrent-session limits in database functions.\n- [x] Add authenticated session-start, heartbeat and end-session telemetry functions with bounded active-time increments.\n- [x] Add owner UI for issuing, listing, renewing/rotating and revoking demo packages; raw codes are displayed once and never persisted.\n- [x] Add owner usage summaries for activations, participants, active minutes and last activity (migration 0006).\n- [x] Build code-gated, email-verified participant enrolment, callback and workspace access flow (migration 0005).\n- [x] Connect workspace/module route telemetry to authenticated session start, heartbeat and end functions.
+- [ ] Implement role-specific school portals and live admissions, student, academic, finance, staff and communications CRUD workflows.
 - [ ] Configure server-capable hosting and production environment.
 - [ ] Complete security, privacy, backup and restore testing.
 
@@ -54,7 +54,7 @@
 
 - Do not import real student or family data into the demo.
 - Do not expose service-role credentials in browser code or Git.
-- Do not enable public self-registration for school portal accounts.
+- Do not enable unrestricted public self-registration; demo enrolment must remain code-gated and email-verified.
 - Do not expose the CleverBright owner control plane to school users.
 - Do not launch owner or tenant operations until server-side authorisation and database policies have been tested.
 - Demo payment flows must remain simulated.
