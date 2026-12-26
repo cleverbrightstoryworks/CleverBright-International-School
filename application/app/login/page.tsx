@@ -16,7 +16,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
           <label htmlFor="password">Password</label><input id="password" name="password" type="password" autoComplete="current-password" required />
           <button type="submit">Sign in <span aria-hidden="true">→</span></button>
         </form>
-        <p className="auth-footnote">Access is issued by your institution. Public account registration is disabled.</p>
+        <p className="auth-footnote">School accounts are issued by administrators. Demonstration accounts require a private school access code and verified email.</p><p className="auth-footnote"><a href="/redeem">Have a school demo code? Redeem it here.</a></p>
       </section>
       <footer className="auth-footer"><Link href="/">← Back to school overview</Link><span>Protected school platform</span></footer>
     </main>
