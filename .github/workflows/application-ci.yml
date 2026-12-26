@@ -1,9 +1,6 @@
 name: Application CI
 
 on:
-  push:
-    branches:
-      - build/nextjs-foundation
   pull_request:
     branches:
       - main
