@@ -253,3 +253,28 @@ a { color: inherit; text-decoration: none; }
 .package-revoke-form { margin-top: 10px; }
 .package-revoke-form button { padding: 9px 0; border: 0; background: transparent; color: #8b4033; font: inherit; font-size: 10px; font-weight: 700; cursor: pointer; }
 @media (max-width: 650px) { .package-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } .package-renew-form { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Admissions enquiry pipeline */
+.admissions-module > h1 { margin: 0; font-family: "Playfair Display", Georgia, serif; font-size: clamp(38px, 6vw, 62px); font-weight: 500; }
+.admissions-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 30px 0; }
+.admissions-summary > div { padding: 16px; border: 1px solid var(--line); background: #fff; }
+.admissions-summary span, .admissions-summary strong { display: block; }
+.admissions-summary span { color: var(--muted); font-size: 8px; letter-spacing: .1em; }
+.admissions-summary strong { margin-top: 7px; font-size: 22px; font-weight: 600; }
+.admissions-layout { display: grid; grid-template-columns: minmax(280px, .85fr) minmax(0, 1.15fr); gap: 14px; align-items: start; }
+.admissions-field-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.admissions-field-row label { display: grid; gap: 8px; min-width: 0; }
+.admissions-field-row input, .admissions-field-row select, .admissions-module .prospect-form > label > input, .admissions-module .prospect-form > label > select { width: 100%; min-width: 0; padding: 11px 12px; border: 1px solid var(--line); border-radius: 3px; color: var(--ink); background: #fff; font: inherit; font-size: 11px; }
+.admissions-list { display: grid; gap: 10px; margin-top: 16px; }
+.admission-row { min-width: 0; padding: 16px; border: 1px solid var(--line); background: #fff; }
+.admission-row-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.admission-row h3 { margin: 6px 0; font-family: "Playfair Display", Georgia, serif; font-size: 20px; font-weight: 500; }
+.admission-row p { margin: 0; color: var(--muted); font-size: 10px; overflow-wrap: anywhere; }
+.admission-status { display: inline-flex; flex: 0 0 auto; padding: 6px 8px; border-radius: 2px; background: var(--green-soft); color: var(--green); font-size: 8px; font-weight: 700; text-transform: uppercase; }
+.admission-status-form { display: flex; align-items: end; gap: 8px; margin-top: 14px; }
+.admission-status-form label { display: grid; flex: 1; gap: 5px; color: var(--muted); font-size: 9px; }
+.admission-status-form select { width: 100%; min-width: 0; padding: 9px; border: 1px solid var(--line); border-radius: 3px; background: #fff; color: var(--ink); font: inherit; font-size: 10px; text-transform: capitalize; }
+.admission-status-form button { min-height: 36px; padding: 0 12px; border: 0; border-radius: 3px; background: var(--green); color: #fff; font: inherit; font-size: 10px; font-weight: 700; cursor: pointer; }
+.admission-row-meta { display: flex; flex-wrap: wrap; gap: 7px 12px; margin-top: 12px; color: var(--muted); font-size: 9px; text-transform: capitalize; }
+@media (max-width: 850px) { .admissions-layout { grid-template-columns: 1fr; } }
+@media (max-width: 520px) { .admissions-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } .admissions-field-row { grid-template-columns: 1fr; } }
