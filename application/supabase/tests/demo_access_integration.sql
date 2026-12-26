@@ -1,4 +1,4 @@
--- Database integration test for migrations 0001–0007.
+-- Database integration test for migrations 0001–0008.
 -- Runs against PostgreSQL with a minimal Supabase Auth compatibility schema.
 
 do $$
@@ -13,6 +13,8 @@ declare
   v_package_id uuid;
   v_new_package_id uuid;
   v_session_id uuid;
+  v_institution_id uuid;
+  v_admission_id uuid;
   v_visible_count integer;
 begin
   insert into auth.users (id, email, email_confirmed_at)
@@ -61,6 +63,33 @@ begin
   select count(*) into v_visible_count from public.get_my_demo_workspaces();
   if v_visible_count <> 1 then
     raise exception 'participant must see only their own prospect workspace; saw %', v_visible_count;
+  end if;
+
+  select institution_id into v_institution_id
+  from public.demo_workspaces where id = v_workspace_id;
+
+  if not public.has_demo_workspace_role(
+    v_institution_id, array['school_administrator','admissions_officer']::text[]
+  ) then
+    raise exception 'school administrator should be authorised for admissions';
+  end if;
+  if public.has_demo_workspace_role(v_institution_id, array['student']::text[]) then
+    raise exception 'school administrator must not be treated as a student role';
+  end if;
+
+  insert into public.admission_enquiries (
+    institution_id, student_first_name, student_last_name,
+    guardian_name, guardian_email, source, created_by
+  ) values (
+    v_institution_id, 'Sample', 'Learner', 'Sample Guardian',
+    'guardian@prospect.test', 'website', v_participant_id
+  ) returning id into v_admission_id;
+
+  if not exists (
+    select 1 from public.admission_enquiries
+    where id = v_admission_id and institution_id = v_institution_id and status = 'new'
+  ) then
+    raise exception 'admissions enquiry was not stored in its school tenant';
   end if;
 
   v_session_id := public.start_demo_session(v_workspace_id, 'school-platform');
