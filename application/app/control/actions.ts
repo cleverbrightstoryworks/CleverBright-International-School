@@ -1,8 +1,11 @@
 "use server";
 
+import { createHash, randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+
+export type DemoProvisionState = { status: "idle" | "error" | "success"; message?: string; code?: string; schoolName?: string; expiresAt?: string };
 
 export async function createProspect(formData: FormData) {
   const schoolName = String(formData.get("school_name") ?? "").trim();
@@ -10,33 +13,53 @@ export async function createProspect(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const phone = String(formData.get("phone") ?? "").trim();
   const notes = String(formData.get("notes") ?? "").trim();
-
   if (schoolName.length < 2 || schoolName.length > 160) redirect("/control?error=invalid_school_name");
   if (contactName.length > 120 || phone.length > 40 || notes.length > 2000) redirect("/control?error=invalid_input");
   if (email && (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) redirect("/control?error=invalid_email");
-
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
-
-  const { data: owner } = await supabase
-    .from("platform_owners")
-    .select("id")
-    .eq("auth_user_id", user.id)
-    .eq("status", "active")
-    .maybeSingle();
-
+  const { data: owner } = await supabase.from("platform_owners").select("id").eq("auth_user_id", user.id).eq("status", "active").maybeSingle();
   if (!owner) redirect("/portal");
-
-  const { error } = await supabase.from("prospects").insert({
-    school_name: schoolName,
-    contact_name: contactName || null,
-    email: email || null,
-    phone: phone || null,
-    notes: notes || null,
-  });
-
+  const { error } = await supabase.from("prospects").insert({ school_name: schoolName, contact_name: contactName || null, email: email || null, phone: phone || null, notes: notes || null });
   if (error) redirect("/control?error=save_failed");
   revalidatePath("/control");
   redirect("/control?created=1");
+}
+
+export async function createDemoPackage(_previousState: DemoProvisionState, formData: FormData): Promise<DemoProvisionState> {
+  const prospectId = String(formData.get("prospect_id") ?? "").trim();
+  const label = String(formData.get("package_label") ?? "Prospect preview").trim();
+  const days = Number(formData.get("duration_days"));
+  const activations = Number(formData.get("max_activations"));
+  const concurrent = Number(formData.get("max_concurrent_sessions"));
+  if (!prospectId || label.length < 2 || label.length > 100 || !Number.isInteger(days) || days < 1 || days > 90 || !Number.isInteger(activations) || activations < 1 || activations > 100 || !Number.isInteger(concurrent) || concurrent < 1 || concurrent > 50) {
+    return { status: "error", message: "Check the prospect and limits. Duration must be 1–90 days." };
+  }
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { status: "error", message: "Your session has expired. Sign in again." };
+  const { data: owner } = await supabase.from("platform_owners").select("id").eq("auth_user_id", user.id).eq("status", "active").maybeSingle();
+  if (!owner) return { status: "error", message: "You are not authorised to issue demo access." };
+  const { data: prospect, error: prospectError } = await supabase.from("prospects").select("id, school_name").eq("id", prospectId).maybeSingle();
+  if (prospectError || !prospect) return { status: "error", message: "That prospect could not be found." };
+
+  const rawCode = randomBytes(18).toString("base64url").toUpperCase();
+  const codeHash = createHash("sha256").update(rawCode).digest("hex");
+  const slugBase = prospect.school_name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 42);
+  const slug = (slugBase || "school") + "-" + randomBytes(4).toString("hex");
+  const expiresAt = new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
+  const { error } = await supabase.rpc("provision_demo_workspace", {
+    p_prospect_id: prospect.id, p_institution_slug: slug, p_code_hash: codeHash,
+    p_package_label: label, p_expires_at: expiresAt,
+    p_max_activations: activations, p_max_concurrent_sessions: concurrent,
+  });
+  if (error) {
+    const message = error.message.includes("prospect_already_has_workspace")
+      ? "This prospect already has an active demo workspace. Renewal and revocation controls are still being built."
+      : "The demo workspace could not be created. Confirm the database migrations are applied, then try again.";
+    return { status: "error", message };
+  }
+  revalidatePath("/control");
+  return { status: "success", message: "Copy this code now; it will not be shown again.", code: rawCode, schoolName: prospect.school_name, expiresAt };
 }
