@@ -26,6 +26,7 @@
 - [x] Add Supabase browser/server client factories using only public client configuration.
 - [x] Add initial Supabase local project configuration and core tenancy/demo SQL migration.
 - [x] Document local setup and security boundaries.
+- [x] Document the one-time first-owner bootstrap procedure.
 
 ## Not yet implemented
 
