@@ -9,7 +9,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
       <section className="auth-card">
         <p className="eyebrow">SECURE SCHOOL ACCESS</p><h1>Welcome back.</h1>
         <p className="auth-intro">Sign in with the account provided by your school administrator.</p>
-        {params.error && <p className="form-alert" role="alert">We couldn't sign you in. Check your details or contact your school administrator.</p>}
+        {params.error && <p className="form-alert" role="alert">We couldn&apos;t sign you in. Check your details or contact your school administrator.</p>}
         {params.message === "signed_out" && <p className="form-success" role="status">You have been signed out.</p>}
         <form action={signIn} className="auth-form">
           <label htmlFor="email">Email address</label><input id="email" name="email" type="email" autoComplete="username" required maxLength={254} />
