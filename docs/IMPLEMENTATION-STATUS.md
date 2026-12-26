@@ -36,7 +36,7 @@
 - [x] Add initial RLS policies and minimal browser grants; owner provisioning and demo-control mutations remain server-only.
 - [ ] Apply the migration to a Supabase development project and validate it against PostgreSQL.
 - [ ] Add automated tenant-isolation and owner-boundary tests.
-- [ ] Implement owner-only API routes and audit trail operations (owner dashboard route foundation now exists).
+- [ ] Implement owner-only API routes and demo-workspace audit trail operations (prospect auditing is implemented by migration 0002).
 - [ ] Implement prospect/demo workspace provisioning, access-code redemption and expiry enforcement.
 - [ ] Implement role-specific school portals and school workflows (membership landing page now exists).
 - [ ] Configure server-capable hosting and production environment.
