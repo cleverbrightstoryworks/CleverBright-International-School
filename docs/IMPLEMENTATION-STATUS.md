@@ -39,9 +39,9 @@
 - [ ] Apply migrations 0001–0007 to a Supabase development project and validate them against PostgreSQL.
 - [ ] Add automated tenant-isolation and owner-boundary tests.
 - [x] Add server-checked database RPCs for owner-only provisioning, access-code redemption and participant session telemetry (migrations 0003, 0005–0007).
-- [x] Add atomic owner-only demo workspace provisioning, hashed access-code redemption and revocation RPCs (migration 0003).
+- [x] Add atomic owner-only demo workspace provisioning, hashed access-code redemption and revocation RPCs (migrations 0003 and 0005).
 - [x] Enforce code expiry, activation caps, workspace isolation and concurrent-session limits in database functions.
-- [x] Add authenticated session-start, heartbeat and end-session telemetry functions with bounded active-time increments.
+- [x] Add authenticated session-start, heartbeat, page-view and end-session telemetry functions with bounded active-time increments (migrations 0003, 0005 and 0007).
 - [x] Add owner UI for issuing, listing, renewing/rotating and revoking demo packages; raw codes are displayed once and never persisted.
 - [x] Add owner usage summaries for activations, participants, active minutes and last activity (migration 0006).
 - [x] Build code-gated, email-verified participant enrolment, callback and workspace access flow (migration 0005).
