@@ -33,12 +33,12 @@
 - [ ] Install dependencies and run a clean production build (GitHub Actions verification currently running; result pending).
 - [ ] Provision Supabase development project.
 - [x] Add public-environment validation and browser/server Supabase client factories.
-- [x] Add first versioned database migration for institutions, owner registry, prospects, demo workspaces/packages, demo participants, sessions, usage events, audit events, campuses, divisions, academic years, terms, profiles and role assignments.
+- [x] Add versioned database migrations for institutions, owner registry, prospects, demo workspaces/packages, demo participants, sessions, usage events, audit events, campuses, divisions, academic years, terms, profiles and role assignments.
 - [x] Add initial RLS policies and minimal browser grants; owner provisioning and demo-control mutations remain server-only.
 - [ ] Apply the migration to a Supabase development project and validate it against PostgreSQL.
 - [ ] Add automated tenant-isolation and owner-boundary tests.
-- [ ] Implement owner-only API routes and demo-workspace audit trail operations (prospect auditing is implemented by migration 0002).
-- [ ] Implement prospect/demo workspace provisioning, access-code redemption and expiry enforcement.
+- [x] Add server-checked database RPCs for owner-only provisioning, access-code redemption and participant session telemetry (migration 0003).\n- [ ] Add automated tenant-isolation and owner-boundary tests.
+- [x] Add atomic owner-only demo workspace provisioning and hashed access-code redemption RPCs (migration 0003).\n- [x] Enforce code expiry, activation caps, workspace isolation and concurrent-session limits in database functions.\n- [x] Add authenticated session-start and heartbeat telemetry functions with bounded active-time increments.\n- [ ] Build owner UI for issuing, renewing and revoking demo packages, with one-time raw-code display.\n- [ ] Build participant sign-in/enrolment UI and connect module/page telemetry to the database.
 - [ ] Implement role-specific school portals and school workflows (membership landing page now exists).
 - [ ] Configure server-capable hosting and production environment.
 - [ ] Complete security, privacy, backup and restore testing.
