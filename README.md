@@ -6,7 +6,8 @@ Public school website concept and the foundation for a connected, role-based sch
 
 - [School website](./index.html)
 - [Secure portal login and demo activation](./portal-access.html)
-- [Authenticated role-based workspace](./portal-home.html)\n- [Interactive school portal preview](./portal-preview.html)
+- [Authenticated role-based workspace](./portal-home.html)
+- [Interactive school portal preview](./portal-preview.html)
 - [Product experience standard](./docs/PRODUCT-EXPERIENCE-STANDARD.md)
 - [Product requirements](./docs/PRODUCT-REQUIREMENTS.md)
 - [Database and permission architecture](./docs/DATABASE-AND-PERMISSION-ARCHITECTURE.md)
