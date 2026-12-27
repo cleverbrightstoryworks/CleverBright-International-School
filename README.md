@@ -5,7 +5,7 @@ Public school website concept and the foundation for a connected, role-based sch
 ## Explore the demonstration
 
 - [School website](./index.html)
-- [Interactive school portal preview](./portal-preview.html)
+- [Secure portal login and demo activation](./portal-access.html)\n- [Interactive school portal preview](./portal-preview.html)
 - [Product experience standard](./docs/PRODUCT-EXPERIENCE-STANDARD.md)
 - [Product requirements](./docs/PRODUCT-REQUIREMENTS.md)
 - [Database and permission architecture](./docs/DATABASE-AND-PERMISSION-ARCHITECTURE.md)
@@ -15,7 +15,7 @@ Public school website concept and the foundation for a connected, role-based sch
 
 The public school website is a fictional demonstration. The portal preview is an interactive, front-end concept with role-specific sample screens and fictional data. Its buttons illustrate intended workflows; they do not yet perform authenticated database operations.
 
-The production portal is being developed in phases. Real authentication, server-side role enforcement, institution isolation, operational database workflows, audit logging, backups and security testing must be completed before real school records are used.
+The secure portal access page now supports Supabase sign-in, invitation-link password setup, and role-specific demo-code redemption through the CleverBright Control Centre. Its public configuration is a template until the project URL, publishable key, and deployed Control Centre URL are supplied. The operational role dashboards and school data workflows are not yet connected. Real school records must not be used until server-side role enforcement, tenant isolation, operational workflows, audit logging, backups and security testing are complete.
 
 ## Product principle
 
