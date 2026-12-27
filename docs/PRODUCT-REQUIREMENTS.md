@@ -111,7 +111,7 @@ Each account must have only the permissions and data appropriate to its role. Al
 
 A visitor who reaches the portal login without credentials must not be able to create an account or choose a privileged role.
 
-The login experience should provide a clear **Request Portal Access** link leading to the CleverBright StoryWorks contact page.
+The login experience provides no public self-registration or role self-selection. Invited participants authenticate with Supabase Auth and redeem a role-specific access code. The Control Centre binds the invitation to the exact Auth account and verifies the role and isolated workspace server-side. Visitors without an invitation should use the **Request Portal Access** link leading to the CleverBright StoryWorks contact page.
 
 The request form should collect only the information needed to respond:
 - Name
