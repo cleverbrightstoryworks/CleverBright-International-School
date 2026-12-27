@@ -10,6 +10,7 @@ Public school website concept and the foundation for a connected, role-based sch
 - [Product requirements](./docs/PRODUCT-REQUIREMENTS.md)
 - [Database and permission architecture](./docs/DATABASE-AND-PERMISSION-ARCHITECTURE.md)
 - [Demo access and usage analytics](./docs/DEMO-ACCESS-AND-USAGE-ANALYTICS.md)
+- [Secure portal integration guide](./docs/PORTAL-INTEGRATION.md)
 
 ## Current implementation status
 
