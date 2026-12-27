@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#132c4a">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Secure Portal Access | CleverBright International School</title>
+  <link rel="stylesheet" href="assets/portal-access.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/portal-config.js"></script>
+  <script src="assets/portal-access.js" defer></script>
+</head>
+<body>
+  <main class="access-shell">
+    <a class="brand" href="index.html">CleverBright International School<span>Secure school portal</span></a>
+    <section class="access-card" aria-labelledby="page-title">
+      <p class="eyebrow">AUTHORISED ACCESS ONLY</p>
+      <h1 id="page-title">Your school workspace.</h1>
+      <p class="intro">Sign in with the email address invited by the school demonstration administrator. Your role and workspace are assigned securely; you cannot select another institution.</p>
+
+      <div id="config-warning" class="notice warning" hidden>
+        Portal configuration is not complete. The school website needs its public Supabase URL, publishable key and Control Centre address before sign-in can work.
+      </div>
+      <div id="status-message" class="notice" role="status" aria-live="polite" hidden></div>
+
+      <section id="signed-out-panel">
+        <form id="sign-in-form" class="access-form">
+          <label>Email address
+            <input id="email" name="email" type="email" autocomplete="username" required maxlength="254" placeholder="name@example.com">
+          </label>
+          <label>Password
+            <input id="password" name="password" type="password" autocomplete="current-password" required minlength="8">
+          </label>
+          <button class="primary" type="submit">Sign in securely</button>
+        </form>
+        <p class="small-note">Have an invitation email? Open its secure link first, then return here to activate your assigned role.</p>
+      </section>
+
+      <section id="signed-in-panel" hidden>
+        <div class="identity">
+          <span class="status-dot"></span>
+          <div><strong id="signed-in-email"></strong><small>Authenticated account</small></div>
+        </div>
+        <form id="password-form" class="access-form compact">
+          <label>Create or update your password
+            <input id="new-password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters">
+          </label>
+          <button class="secondary" type="submit">Save password</button>
+        </form>
+        <div class="divider"><span>DEMO ACCESS ACTIVATION</span></div>
+        <form id="redeem-form" class="access-form">
+          <label>Role assigned to your invitation
+            <select id="role-key" required>
+              <option value="">Choose your invited role</option>
+              <option value="proprietor">Proprietor</option>
+              <option value="administrator">Administrator</option>
+              <option value="principal">Principal</option>
+              <option value="teacher">Teacher</option>
+              <option value="accountant">Accountant</option>
+              <option value="admissions_officer">Admissions Officer</option>
+              <option value="parent_guardian">Parent / Guardian</option>
+              <option value="student">Student</option>
+              <option value="librarian">Librarian</option>
+            </select>
+          </label>
+          <label>One-time access code
+            <input id="access-code" name="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" required maxlength="48" placeholder="CB-...">
+          </label>
+          <button class="primary" type="submit">Activate my school access</button>
+        </form>
+        <div id="activation-result" class="activation-result" hidden>
+          <p class="eyebrow">ACCESS ACTIVATED</p>
+          <h2>Your assigned role is ready.</h2>
+          <p id="activation-summary"></p>
+          <p class="small-note">This confirms your account's tenant membership. Operational school modules are being connected in the next development phase; this page does not yet expose live student or financial records.</p>
+          <a class="secondary-link" href="portal-preview.html">Explore the illustrative portal preview</a>
+        </div>
+        <button id="sign-out" class="text-button" type="button">Sign out</button>
+      </section>
+    </section>
+    <footer>Protected access · Demo workspaces are isolated · Never enter real student or payment information in this demonstration.</footer>
+  </main>
+</body>
+</html>
