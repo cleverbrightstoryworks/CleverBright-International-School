@@ -7,7 +7,8 @@ The public school website links to `portal-access.html`. That page uses the Supa
 1. Signing in to an account invited by CleverBright.
 2. Setting or updating the participant's password after accepting the invitation link.
 3. Submitting a role-specific access code to the Control Centre with the signed-in user's bearer token.
-4. Displaying a confirmation after the Control Centre validates the invitation, account, role, package and isolated school tenant.\n5. Loading an authenticated role-based workspace shell from a separate session endpoint; only the signed-in user's active workspace assignments are returned.
+4. Displaying a confirmation after the Control Centre validates the invitation, account, role, package and isolated school tenant.
+5. Loading an authenticated role-based workspace shell from a separate session endpoint; only the signed-in user's active workspace assignments are returned.
 
 The Control Centre database stores only a hash of the raw code. Its redemption function verifies that the authenticated Supabase user ID and email match the invitation created by the platform owner. The browser never receives the service-role key.
 
@@ -56,6 +57,7 @@ This is the access and identity bridge, not the completed school management port
 7. Sign in at `portal-access.html`, choose the invited role, and redeem the matching one-time code.
 8. Confirm the response reports the assigned role and tenant reference.
 9. Try the same code from a different authenticated account; it must be rejected.
-10. Suspend or revoke the package/workspace and verify the school membership is no longer active.\n11. Let a package expire and verify the session endpoint and school RLS membership helpers deny further access.
+10. Suspend or revoke the package/workspace and verify the school membership is no longer active.
+11. Let a package expire and verify the session endpoint and school RLS membership helpers deny further access.
 
 Do not invite external prospects until these tests pass and the deployed endpoints are confirmed.
