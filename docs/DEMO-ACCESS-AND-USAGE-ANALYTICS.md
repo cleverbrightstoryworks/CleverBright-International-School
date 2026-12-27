@@ -2,7 +2,7 @@
 
 **Project:** CleverBright International School and future CleverBright demonstration applications  
 **Owner:** CleverBright StoryWorks  
-**Status:** Approved product direction — implementation pending  
+**Status:** Approved product direction — initial invitation and redemption foundation implemented; end-to-end deployment and analytics pending  
 **Related documents:** [PRODUCT-REQUIREMENTS.md](./PRODUCT-REQUIREMENTS.md), [DATABASE-AND-PERMISSION-ARCHITECTURE.md](./DATABASE-AND-PERMISSION-ARCHITECTURE.md)
 
 ## 1. Purpose
@@ -34,7 +34,7 @@ An owner creates a prospect record and a dedicated demo workspace. The owner the
 - A list of enabled demo applications and permitted features.
 - A usage policy and visible demo tracking notice.
 
-The code is redeemed by a server-side endpoint. It is validated, rate-limited, and exchanged for an authenticated session or invitation to create an individual account. Codes must be high-entropy, stored as hashes, revocable, and never embedded in public source code.
+The owner sends an email invitation through Supabase Auth for a specific role package. The invitation is bound to the resulting Auth user ID and normalized email. After signing in, the participant redeems the role-specific code through the server-side Control Centre endpoint. The database verifies the invited account, role, workspace status, expiry, and activation limits before creating tenant membership. The school website never receives a privileged database key. Codes must be high-entropy, stored as hashes, revocable, and never embedded in public source code.
 
 A prospect access code identifies the prospect workspace; it does not grant unrestricted access to every role or feature. Individual accounts and role assignments remain subject to server-side authorisation.
 
