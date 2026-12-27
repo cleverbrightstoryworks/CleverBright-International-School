@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#132c4a">
+<title>My School Workspace | CleverBright International School</title>
+<link rel="stylesheet" href="assets/portal-home.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/portal-config.js"></script>
+<script src="assets/portal-home.js" defer></script>
+</head>
+<body>
+<div class="workspace-shell">
+<header class="workspace-header">
+  <a class="brand" href="index.html">CleverBright International School<span>Private demonstration workspace</span></a>
+  <div class="account"><span id="account-email">Checking secure session…</span><button id="sign-out" type="button">Sign out</button></div>
+</header>
+<main>
+  <section class="welcome">
+    <p class="eyebrow">AUTHENTICATED SCHOOL WORKSPACE</p>
+    <h1 id="workspace-name">Loading your workspace…</h1>
+    <p id="workspace-description">Verifying your assigned access and workspace permissions.</p>
+    <div class="role-chip" id="role-chip">Verifying role</div>
+  </section>
+  <section id="workspace-list" class="workspace-list" hidden></section>
+  <section class="module-section">
+    <div class="section-heading"><div><p class="eyebrow">YOUR ROLE-BASED AREA</p><h2>Workspace modules</h2></div><span class="demo-label">DEMONSTRATION BUILD</span></div>
+    <div id="module-grid" class="module-grid"></div>
+  </section>
+  <div id="workspace-notice" class="notice" role="status" aria-live="polite">No school records are loaded on this page.</div>
+  <a class="back-link" href="portal-preview.html">View the illustrative portal preview</a>
+</main>
+<footer>Access is limited to your assigned workspace and role. Do not enter real student, staff, parent or payment information in this demonstration.</footer>
+</div>
+</body>
+</html>
