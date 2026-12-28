@@ -120,15 +120,15 @@
           "Authorization": "Bearer " + currentSession.access_token
         },
         body: JSON.stringify({
-          code: $("access-code").value.trim().toUpperCase(),
-          role_key: $("role-key").value
+          code: $("access-code").value.trim().toUpperCase()
         })
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "This access code could not be activated.");
       const activation = result.activation || {};
+      const roleLabel = (activation.role_key || "assigned role").replaceAll("_", " ");
       $("activation-summary").textContent =
-        "Role: " + (activation.role_key || $("role-key").value.replaceAll("_", " ")) +
+        "Assigned role: " + roleLabel +
         " · Workspace reference: " + (activation.institution_id || "verified");
       $("access-code").value = "";
       activationResult.hidden = false;
@@ -147,7 +147,6 @@
       renderSession(null);
       activationResult.hidden = true;
       $("access-code").value = "";
-      $("role-key").value = "";
       message("You have signed out.", "success");
     }
   });
