@@ -65,7 +65,7 @@ export default async function StudentsModule({ workspaceId, searchParams }: Prop
       {errorMessage && <p className="form-alert" role="alert">{errorMessage}</p>}
       {error && <p className="form-alert" role="alert">Student records could not be loaded. Check the database migration and access policies.</p>}
       <div className="admissions-summary">
-        <div><span>TOTAL STUDENTS</span><strong>{students?.length ?? 0}</strong></div>
+        <div><span>RECENT STUDENTS (UP TO 150)</span><strong>{students?.length ?? 0}</strong></div>
         <div><span>ACTIVE</span><strong>{students?.filter((item) => item.status === "active").length ?? 0}</strong></div>
         <div><span>SUSPENDED</span><strong>{students?.filter((item) => item.status === "suspended").length ?? 0}</strong></div>
         <div><span>DIVISIONS</span><strong>{context.divisions.length}</strong></div>
