@@ -33,8 +33,8 @@ export async function createAcademicYear(formData: FormData) {
   const startsOn = String(formData.get("starts_on") ?? "").trim();
   const endsOn = String(formData.get("ends_on") ?? "").trim();
   if (!workspaceId || name.length < 3 || name.length > 80 ||
-      !/^\\d{4}-\\d{2}-\\d{2}$/.test(startsOn) ||
-      !/^\\d{4}-\\d{2}-\\d{2}$/.test(endsOn) || endsOn < startsOn) {
+      !/^\d{4}-\d{2}-\d{2}$/.test(startsOn) ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(endsOn) || endsOn < startsOn) {
     redirect(modulePath(workspaceId, "?error=invalid_year"));
   }
   const { supabase, context } = await getContext(workspaceId, managers);
@@ -53,8 +53,8 @@ export async function createAcademicTerm(formData: FormData) {
   const startsOn = String(formData.get("starts_on") ?? "").trim();
   const endsOn = String(formData.get("ends_on") ?? "").trim();
   if (!workspaceId || !yearId || name.length < 2 || name.length > 80 ||
-      !/^\\d{4}-\\d{2}-\\d{2}$/.test(startsOn) ||
-      !/^\\d{4}-\\d{2}-\\d{2}$/.test(endsOn) || endsOn < startsOn) {
+      !/^\d{4}-\d{2}-\d{2}$/.test(startsOn) ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(endsOn) || endsOn < startsOn) {
     redirect(modulePath(workspaceId, "?error=invalid_term"));
   }
   const { supabase, context } = await getContext(workspaceId, managers);
@@ -148,4 +148,66 @@ export async function deleteClassSubjectAssignment(formData: FormData) {
   if (error) redirect(modulePath(workspaceId, "?error=assignment_delete_failed"));
   revalidatePath(modulePath(workspaceId));
   redirect(modulePath(workspaceId, "?updated=assignment"));
+}
+
+
+export async function createSchoolStaff(formData: FormData) {
+  const workspaceId = String(formData.get("workspace_id") ?? "").trim();
+  const staffNumber = String(formData.get("staff_number") ?? "").trim().toUpperCase();
+  const displayName = String(formData.get("display_name") ?? "").trim();
+  const campusId = String(formData.get("campus_id") ?? "").trim();
+  const divisionId = String(formData.get("division_id") ?? "").trim();
+  if (!workspaceId || !/^[A-Z0-9_-]{1,30}$/.test(staffNumber) ||
+      displayName.length < 2 || displayName.length > 120) {
+    redirect(modulePath(workspaceId, "?error=invalid_staff"));
+  }
+  const { supabase, context } = await getContext(workspaceId, managers);
+  if ((campusId && !context.campuses.some((item) => item.id === campusId)) ||
+      (divisionId && !context.divisions.some((item) => item.id === divisionId))) {
+    redirect(modulePath(workspaceId, "?error=invalid_scope"));
+  }
+  const { error } = await supabase.from("school_staff").insert({
+    institution_id: context.institution_id, staff_number: staffNumber,
+    display_name: displayName, campus_id: campusId || null,
+    division_id: divisionId || null, staff_type: "teacher",
+  });
+  if (error) redirect(modulePath(workspaceId, "?error=staff_save_failed"));
+  revalidatePath(modulePath(workspaceId));
+  redirect(modulePath(workspaceId, "?created=staff"));
+}
+
+export async function createTimetableEntry(formData: FormData) {
+  const workspaceId = String(formData.get("workspace_id") ?? "").trim();
+  const classSubjectId = String(formData.get("class_subject_id") ?? "").trim();
+  const teacherId = String(formData.get("teacher_id") ?? "").trim();
+  const day = Number(formData.get("day_of_week"));
+  const startsAt = String(formData.get("starts_at") ?? "").trim();
+  const endsAt = String(formData.get("ends_at") ?? "").trim();
+  const room = String(formData.get("room") ?? "").trim();
+  if (!workspaceId || !classSubjectId || !Number.isInteger(day) || day < 1 || day > 7 ||
+      !/^([01]\d|2[0-3]):[0-5]\d$/.test(startsAt) ||
+      !/^([01]\d|2[0-3]):[0-5]\d$/.test(endsAt) || endsAt <= startsAt || room.length > 80) {
+    redirect(modulePath(workspaceId, "?error=invalid_timetable"));
+  }
+  const { supabase, context } = await getContext(workspaceId, managers);
+  const { error } = await supabase.from("timetable_entries").insert({
+    institution_id: context.institution_id, class_subject_id: classSubjectId,
+    teacher_id: teacherId || null, day_of_week: day,
+    starts_at: startsAt, ends_at: endsAt, room: room || null,
+  });
+  if (error) redirect(modulePath(workspaceId, "?error=timetable_save_failed"));
+  revalidatePath(modulePath(workspaceId));
+  redirect(modulePath(workspaceId, "?created=timetable"));
+}
+
+export async function cancelTimetableEntry(formData: FormData) {
+  const workspaceId = String(formData.get("workspace_id") ?? "").trim();
+  const entryId = String(formData.get("entry_id") ?? "").trim();
+  if (!workspaceId || !entryId) redirect(modulePath(workspaceId));
+  const { supabase, context } = await getContext(workspaceId, administrators);
+  const { error } = await supabase.from("timetable_entries").update({ status: "cancelled" })
+    .eq("id", entryId).eq("institution_id", context.institution_id);
+  if (error) redirect(modulePath(workspaceId, "?error=timetable_cancel_failed"));
+  revalidatePath(modulePath(workspaceId));
+  redirect(modulePath(workspaceId, "?updated=timetable"));
 }
