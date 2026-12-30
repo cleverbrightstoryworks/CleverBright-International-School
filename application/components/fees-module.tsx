@@ -55,9 +55,12 @@ export default async function FeesModule({ workspaceId, searchParams }: Props) {
         .eq("institution_id", context.institution_id).in("invoice_id", invoiceIds).order("received_on", { ascending: false }).limit(500)
     : { data: [], error: null };
   const payments = (paymentRows ?? []) as Payment[];
-  const totalBilled = invoices.reduce((sum, invoice) => sum + Number(invoice.amount_due), 0);
-  const totalPaid = payments.reduce((sum, payment) => sum + Number(payment.amount), 0);
-  const outstanding = invoices.reduce((sum, invoice) => sum + Math.max(0, Number(invoice.amount_due) - payments.filter((p) => p.invoice_id === invoice.id).reduce((paid, p) => paid + Number(p.amount), 0)), 0);
+  const summaryCurrency = invoices[0]?.currency_code || schedules[0]?.currency_code || "NGN";
+  const summaryInvoices = invoices.filter((invoice) => invoice.currency_code === summaryCurrency);
+  const summaryInvoiceIds = new Set(summaryInvoices.map((invoice) => invoice.id));
+  const totalBilled = summaryInvoices.reduce((sum, invoice) => sum + Number(invoice.amount_due), 0);
+  const totalPaid = payments.filter((payment) => summaryInvoiceIds.has(payment.invoice_id)).reduce((sum, payment) => sum + Number(payment.amount), 0);
+  const outstanding = summaryInvoices.reduce((sum, invoice) => sum + Math.max(0, Number(invoice.amount_due) - payments.filter((p) => p.invoice_id === invoice.id).reduce((paid, p) => paid + Number(p.amount), 0)), 0);
   const canManage = managers.includes(context.participant_role);
   const availableStudents = students.filter((student) => student.status !== "withdrawn" && student.status !== "graduated");
   const activeSchedules = schedules.filter((schedule) => schedule.status === "active");
@@ -86,9 +89,9 @@ export default async function FeesModule({ workspaceId, searchParams }: Props) {
       {(scheduleError || invoiceError || paymentError) && <p className="form-alert" role="alert">Some finance records could not be loaded. Check the database migration and access policies.</p>}
       <div className="admissions-summary">
         <div><span>INVOICES</span><strong>{invoices.length}</strong></div>
-        <div><span>TOTAL BILLED</span><strong>{money(totalBilled, invoices[0]?.currency_code || schedules[0]?.currency_code || "NGN")}</strong></div>
-        <div><span>PAYMENTS RECORDED</span><strong>{money(totalPaid, invoices[0]?.currency_code || schedules[0]?.currency_code || "NGN")}</strong></div>
-        <div><span>OUTSTANDING</span><strong>{money(outstanding, invoices[0]?.currency_code || schedules[0]?.currency_code || "NGN")}</strong></div>
+        <div><span>TOTAL BILLED</span><strong>{money(totalBilled, summaryCurrency)}</strong></div>
+        <div><span>PAYMENTS RECORDED</span><strong>{money(totalPaid, summaryCurrency)}</strong></div>
+        <div><span>OUTSTANDING</span><strong>{money(outstanding, summaryCurrency)}</strong></div>
       </div>
 
       {canManage && <div className="admissions-layout">
