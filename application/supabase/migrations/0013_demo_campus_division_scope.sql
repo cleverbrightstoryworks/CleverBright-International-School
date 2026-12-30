@@ -184,7 +184,7 @@ as $$
       and (allowed_roles is null or dp.demo_role = any(allowed_roles))
       and dap.revoked_at is null
       and dap.starts_at <= now() and dap.expires_at > now()
-      and (dap.division_id is null or dap.division_id = requested_division_id)
+      and (requested_division_id is null or dap.division_id is null or dap.division_id = requested_division_id)
       and (dap.division_id is null or exists (
         select 1 from public.divisions d
         where d.id = dap.division_id and d.institution_id = dw.institution_id and d.status = 'active'
