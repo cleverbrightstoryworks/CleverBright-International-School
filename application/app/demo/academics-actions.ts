@@ -163,14 +163,16 @@ export async function createSchoolStaff(formData: FormData) {
     redirect(modulePath(workspaceId, "?error=invalid_staff"));
   }
   const { supabase, context } = await getContext(workspaceId, managers);
-  if ((campusId && !context.campuses.some((item) => item.id === campusId)) ||
-      (divisionId && !context.divisions.some((item) => item.id === divisionId))) {
+  const resolvedCampusId = campusId || (context.campuses.length === 1 ? context.campuses[0].id : "");
+  const resolvedDivisionId = divisionId || (context.divisions.length === 1 ? context.divisions[0].id : "");
+  if ((resolvedCampusId && !context.campuses.some((item) => item.id === resolvedCampusId)) ||
+      (resolvedDivisionId && !context.divisions.some((item) => item.id === resolvedDivisionId))) {
     redirect(modulePath(workspaceId, "?error=invalid_scope"));
   }
   const { error } = await supabase.from("school_staff").insert({
     institution_id: context.institution_id, staff_number: staffNumber,
-    display_name: displayName, campus_id: campusId || null,
-    division_id: divisionId || null, staff_type: "teacher",
+    display_name: displayName, campus_id: resolvedCampusId || null,
+    division_id: resolvedDivisionId || null, staff_type: "teacher",
   });
   if (error) redirect(modulePath(workspaceId, "?error=staff_save_failed"));
   revalidatePath(modulePath(workspaceId));
