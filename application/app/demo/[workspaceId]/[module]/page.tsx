@@ -5,8 +5,9 @@ import AdmissionsModule from "@/components/admissions-module";
 import StudentsModule from "@/components/students-module";
 import AcademicsModule from "@/components/academics-module";
 import StaffModule from "@/components/staff-module";
+import FeesModule from "@/components/fees-module";
 
-type Props = { params: Promise<{ workspaceId: string; module: string }>; searchParams: Promise<{ error?: string; created?: string; updated?: string }> };
+type Props = { params: Promise<{ workspaceId: string; module: string }>; searchParams: Promise<{ error?: string; detail?: string; created?: string; updated?: string }> };
 type Workspace = { workspace_id: string; institution_name: string; display_label: string; demo_role: string };
 
 const content: Record<string, { title: string; intro: string; capabilities: string[]; outcome: string }> = {
@@ -25,6 +26,7 @@ export default async function DemoModulePage({ params, searchParams }: Props) {
   if (module === "students") return <StudentsModule workspaceId={workspaceId} searchParams={searchParams} />;
   if (module === "academics") return <AcademicsModule workspaceId={workspaceId} searchParams={searchParams} />;
   if (module === "staff") return <StaffModule workspaceId={workspaceId} searchParams={searchParams} />;
+  if (module === "fees") return <FeesModule workspaceId={workspaceId} searchParams={searchParams} />;
   const item = content[module];
   if (!item) notFound();
   const supabase = await createClient();
