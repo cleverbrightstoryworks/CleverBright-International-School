@@ -147,3 +147,22 @@ At each milestone, update this checkpoint with the verified branch/commit, compl
 - [ ] Fee collection remains a manual demo ledger. No payment gateway, live payment processing, settlement or reconciliation is connected.
 - [ ] The finance summary currently displays one currency at a time; multi-currency reporting and historical exchange-rate conversion are not implemented.
 - The working branch remains build/nextjs-foundation; PR #1 remains an open draft. Do not merge or deploy without explicit approval.
+
+## Verified finance and CI checkpoint — 2026-12-30 (22:55 WAT)
+
+This section supersedes the earlier pending-CI statements in the late finance checkpoint above.
+
+- [x] Migration 0014's composite student foreign-key prerequisite is present: `students(institution_id, id)` receives a unique constraint before `student_fee_invoices` is created with its composite tenant/student foreign key.
+- [x] GitHub Actions Application CI run #192 (`52847524814`) completed successfully against branch head `6c50d0b465cf79e554d11d6c562225b1f302f1c9`.
+- [x] The `verify` job passed dependency installation, TypeScript type-check, ESLint and Next.js production build.
+- [x] The `database` job passed PostgreSQL service initialisation, application of every migration in order, and the isolated demo access integration test, including fee schedule, invoice, partial payment and overpayment rejection coverage.
+- [x] Latest remote branch head at this checkpoint: `6c50d0b465cf79e554d11d6c562225b1f302f1c9` (documentation/CI remediation commit). PR #1 remains open and unmerged.
+- [ ] Local Codespaces checkout has not been inspected in this checkpoint. A local pull and local fee-module browser smoke test remain outstanding.
+- [ ] Hosted Supabase migrations 0010–0014 remain unapplied/unverified. Do not apply them without explicit product-owner approval and a reviewed recovery position.
+- [ ] Hosted Auth/RLS verification, full browser QA, backup/restore validation and production readiness remain outstanding.
+- [ ] Fee collection remains a manually recorded demonstration ledger; no live payment gateway or settlement integration exists.
+- No merge, deployment, hosted migration application, or modification to the existing Christian Fellowship demo package was performed as part of this checkpoint.
+
+## Next execution hand-off
+
+The next local action is to update the existing Codespaces checkout to the verified branch head, then run local type-check, lint and production build and smoke-test the Fees route using fictional records only. The next major functional QA session should cover the public homepage, owner Control Centre, existing Christian Fellowship demo access, admissions, students, academic structure, timetable, staff and fees. Attendance, assessments/results, parent/student experiences and external communications are not yet confirmed as complete operational modules.
