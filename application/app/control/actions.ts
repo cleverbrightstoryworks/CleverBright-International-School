@@ -34,7 +34,13 @@ export async function createDemoPackage(_previousState: DemoProvisionState, form
   const activations = Number(formData.get("max_activations"));
   const concurrent = Number(formData.get("max_concurrent_sessions"));
   const demoRole = String(formData.get("demo_role") ?? "school_administrator");
-  if (!prospectId || label.length < 2 || label.length > 100 || !["proprietor", "school_administrator", "principal", "teacher", "accountant", "admissions_officer", "parent", "student", "librarian"].includes(demoRole) || !Number.isInteger(days) || days < 1 || days > 90 || !Number.isInteger(activations) || activations < 1 || activations > 100 || !Number.isInteger(concurrent) || concurrent < 1 || concurrent > 50) {
+  const campusCode = String(formData.get("campus_scope") ?? "ALL");
+  const divisionCode = String(formData.get("division_scope") ?? "ALL");
+  if (!prospectId || label.length < 2 || label.length > 100 ||
+      !["proprietor", "school_administrator", "principal", "teacher", "accountant", "admissions_officer", "parent", "student", "librarian"].includes(demoRole) ||
+      !["ALL", "MAIN"].includes(campusCode) || !["ALL", "NURSERY", "PRIMARY", "SECONDARY"].includes(divisionCode) ||
+      !Number.isInteger(days) || days < 1 || days > 90 || !Number.isInteger(activations) || activations < 1 || activations > 100 ||
+      !Number.isInteger(concurrent) || concurrent < 1 || concurrent > 50) {
     return { status: "error", message: "Check the prospect and limits. Duration must be 1–90 days." };
   }
   const supabase = await createClient();
@@ -55,6 +61,8 @@ export async function createDemoPackage(_previousState: DemoProvisionState, form
     p_package_label: label, p_expires_at: expiresAt,
     p_max_activations: activations, p_max_concurrent_sessions: concurrent,
     p_demo_role: demoRole,
+    p_campus_code: campusCode === "ALL" ? null : campusCode,
+    p_division_code: divisionCode === "ALL" ? null : divisionCode,
   });
   if (error) {
     const message = error.message.includes("prospect_already_has_workspace")
