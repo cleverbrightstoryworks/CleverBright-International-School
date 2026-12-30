@@ -1,4 +1,4 @@
--- Database integration test for migrations 0001–0010.
+-- Database integration test for migrations 0001–0011.
 -- Runs against PostgreSQL with a minimal Supabase Auth compatibility schema.
 
 do $$
@@ -22,6 +22,11 @@ declare
   v_subject_id uuid;
   v_assignment_id uuid;
   v_division_id uuid;
+  v_staff_id uuid;
+  v_second_staff_id uuid;
+  v_second_class_id uuid;
+  v_second_assignment_id uuid;
+  v_timetable_id uuid;
   v_visible_count integer;
 begin
   insert into auth.users (id, email, email_confirmed_at)
@@ -160,6 +165,72 @@ begin
       where institution_id = v_institution_id and division_id = v_division_id) <> 1 then
     raise exception 'class was not scoped to its school division';
   end if;
+
+  insert into public.school_staff (
+    institution_id, division_id, staff_number, display_name
+  ) values (
+    v_institution_id, v_division_id, 'TCH-001', 'Sample Teacher One'
+  ) returning id into v_staff_id;
+
+  insert into public.school_staff (
+    institution_id, division_id, staff_number, display_name
+  ) values (
+    v_institution_id, v_division_id, 'TCH-002', 'Sample Teacher Two'
+  ) returning id into v_second_staff_id;
+
+  insert into public.timetable_entries (
+    institution_id, class_subject_id, teacher_id, day_of_week,
+    starts_at, ends_at, room
+  ) values (
+    v_institution_id, v_assignment_id, v_staff_id, 1,
+    time '09:00', time '10:00', 'Room A'
+  ) returning id into v_timetable_id;
+
+  if not exists (
+    select 1 from public.timetable_entries
+    where id = v_timetable_id and teacher_id = v_staff_id and status = 'active'
+  ) then
+    raise exception 'timetable period or teacher assignment was not stored';
+  end if;
+
+  insert into public.school_classes (
+    institution_id, division_id, academic_year_id, name, code
+  ) values (
+    v_institution_id, v_division_id, v_academic_year_id,
+    'Primary Second Test Class', 'PT-02'
+  ) returning id into v_second_class_id;
+
+  insert into public.class_subjects (
+    institution_id, class_id, subject_id, term_id
+  ) values (
+    v_institution_id, v_second_class_id, v_subject_id, v_term_id
+  ) returning id into v_second_assignment_id;
+
+  begin
+    insert into public.timetable_entries (
+      institution_id, class_subject_id, teacher_id, day_of_week,
+      starts_at, ends_at
+    ) values (
+      v_institution_id, v_second_assignment_id, v_staff_id, 1,
+      time '09:30', time '10:30'
+    );
+    raise exception 'teacher timetable overlap was not rejected';
+  exception when sqlstate '23P01' then
+    null;
+  end;
+
+  begin
+    insert into public.timetable_entries (
+      institution_id, class_subject_id, teacher_id, day_of_week,
+      starts_at, ends_at
+    ) values (
+      v_institution_id, v_assignment_id, v_second_staff_id, 1,
+      time '09:30', time '10:30'
+    );
+    raise exception 'class timetable overlap was not rejected';
+  exception when sqlstate '23P01' then
+    null;
+  end;
 
   v_session_id := public.start_demo_session(v_workspace_id, 'school-platform');
   perform public.record_demo_page_view(v_session_id, '/demo/' || v_workspace_id::text || '/admissions');
