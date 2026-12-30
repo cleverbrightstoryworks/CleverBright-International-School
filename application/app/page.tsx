@@ -1,5 +1,5 @@
 import Link from "next/link";
-import ThemeToggle from "./components/ThemeToggle";
+import SchoolMenu from "./components/SchoolMenu";
 
 const asset = (name: string) => {
   const uploadedImages: Record<string, string> = {
@@ -40,16 +40,7 @@ export default function HomePage() {
           <span>CleverBright International School</span>
           <small>Curiosity lives here</small>
         </Link>
-        <nav className="school-platform-nav" aria-label="Main navigation">
-          <Link href="#divisions">Divisions</Link>
-          <Link href="#institution">How it works</Link>
-          <Link href="#capabilities">Capabilities</Link>
-          <Link href="#gallery">Gallery</Link>
-          <Link href="#parent-faq">Parent FAQ</Link>
-          <ThemeToggle />
-          <Link href="/redeem">Explore platform</Link>
-          <Link className="school-platform-login" href="/login">Portal sign in ↗</Link>
-        </nav>
+        <SchoolMenu />
       </header>
 
       <section className="school-hero-image" aria-label="CleverBright International School welcome">
