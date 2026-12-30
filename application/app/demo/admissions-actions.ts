@@ -53,13 +53,15 @@ export async function createAdmissionEnquiry(formData: FormData) {
   }
 
   const { supabase, user, context } = await getDemoContext(workspaceId);
-  if (campusId && !context.campuses.some((campus) => campus.id === campusId)) redirect(modulePath(workspaceId, "?error=invalid_scope"));
-  if (divisionId && !context.divisions.some((division) => division.id === divisionId)) redirect(modulePath(workspaceId, "?error=invalid_scope"));
+  const resolvedCampusId = campusId || (context.campuses.length === 1 ? context.campuses[0].id : "");
+  const resolvedDivisionId = divisionId || (context.divisions.length === 1 ? context.divisions[0].id : "");
+  if ((resolvedCampusId && !context.campuses.some((campus) => campus.id === resolvedCampusId)) ||
+      (resolvedDivisionId && !context.divisions.some((division) => division.id === resolvedDivisionId))) redirect(modulePath(workspaceId, "?error=invalid_scope"));
 
   const { error } = await supabase.from("admission_enquiries").insert({
     institution_id: context.institution_id,
-    campus_id: campusId || null,
-    division_id: divisionId || null,
+    campus_id: resolvedCampusId || null,
+    division_id: resolvedDivisionId || null,
     student_first_name: firstName,
     student_last_name: lastName,
     guardian_name: guardianName,
