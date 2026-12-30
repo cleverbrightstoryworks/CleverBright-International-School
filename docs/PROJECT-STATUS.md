@@ -233,3 +233,17 @@ At each milestone, update this checkpoint with the verified branch/commit, compl
 - [ ] Fee collection remains a manual demo ledger. No payment gateway, live payment processing, settlement or reconciliation is connected.
 - [ ] The finance summary currently displays one currency at a time; multi-currency reporting and historical exchange-rate conversion are not implemented.
 - The working branch remains build/nextjs-foundation; PR #1 remains an open draft. Do not merge or deploy without explicit approval.
+
+## CI and hand-off checkpoint — 2026-12-30 (latest)
+
+- [x] Updated GitHub Actions workflow actions from `actions/checkout@v4` and `actions/setup-node@v4` to their v7 major releases; Node.js 24 remains the configured runtime.
+- [x] Commit `dea28130055513baafcd209105a2a44d2facad16` (`dea2813`) is verified by GitHub Actions Application CI run #195 (run ID `52851167315`).
+- [x] CI `verify` job passed dependency installation, TypeScript type-check, ESLint and production build.
+- [x] CI `database` job passed PostgreSQL initialisation, application of all fourteen migrations in the isolated CI database, and the demo-access lifecycle integration test.
+- [x] PR #1 remains open and in draft state. No merge, deployment or hosted Supabase migration was performed.
+- [ ] Full interactive browser QA remains outstanding. The connected browser read session was unavailable during this checkpoint, so no new visual or workflow behaviour is claimed as tested.
+- [ ] The next QA pass must use fictional records and cover owner-only access, demo enrolment and workspace isolation, admissions, students, academics/timetables, staff and fees, plus desktop/mobile homepage rendering.
+- [ ] Migrations 0010–0014 remain unapplied to hosted Supabase. Do not apply them without explicit product-owner approval and a reviewed backup/recovery position.
+- [ ] Hosted Auth/JWT/RLS verification, broader role/scope isolation tests, backup/restore validation and production readiness remain outstanding.
+- The existing Christian Fellowship demo package remains untouched. Preserve its access code and participant state.
+- The working branch remains `build/nextjs-foundation`; do not merge or deploy without explicit approval.
