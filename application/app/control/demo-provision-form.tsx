@@ -33,6 +33,19 @@ export default function DemoProvisionForm({ prospects }: { prospects: ProspectOp
             <option value="librarian">Librarian</option>
           </select>
           <p className="panel-intro">The role is fixed to this package and cannot be changed by the recipient.</p>
+          <label htmlFor="campus_scope">Campus access</label>
+          <select id="campus_scope" name="campus_scope" defaultValue="ALL">
+            <option value="ALL">All campuses</option>
+            <option value="MAIN">Main Campus only</option>
+          </select>
+          <label htmlFor="division_scope">Division access</label>
+          <select id="division_scope" name="division_scope" defaultValue="ALL">
+            <option value="ALL">All divisions</option>
+            <option value="NURSERY">Nursery only</option>
+            <option value="PRIMARY">Primary only</option>
+            <option value="SECONDARY">Secondary only</option>
+          </select>
+          <p className="panel-intro">Campus and division restrictions are enforced by database access policies. Renewal preserves the assigned scope.</p>
           <label htmlFor="package_label">Package label</label>
           <input id="package_label" name="package_label" defaultValue="School platform preview" minLength={2} maxLength={100} required />
           <div className="demo-limit-grid">
