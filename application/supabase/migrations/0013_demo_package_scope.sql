@@ -183,7 +183,11 @@ as $$
       and dp.demo_role = dap.demo_role
       and (allowed_roles is null or dp.demo_role = any(allowed_roles))
       and (ignore_campus_scope or dap.campus_id is null or dap.campus_id = requested_campus_id)
-      and (allow_unscoped_division or dap.division_id is null or dap.division_id = requested_division_id)
+      and (
+        dap.division_id is null
+        or dap.division_id = requested_division_id
+        or (allow_unscoped_division and requested_division_id is null)
+      )
   );
 $$;
 
