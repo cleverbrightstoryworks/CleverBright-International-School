@@ -93,3 +93,12 @@ This correction has been committed to the working branch but still needs a fresh
 The assistant owns approximately 85% of the technical execution: repository audit, planning, coding, testing, documentation and progress tracking. The product owner handles approximately 15%: essential local-device actions, private account/credential steps, product decisions and explicit approvals.
 
 At each milestone, update this checkpoint with the verified branch/commit, completed work, test results, outstanding risks and the single next action.
+
+## Division photography update
+
+- [x] Integrated the three owner-uploaded images from the repository's `main` branch into the public homepage: Nursery classroom, Primary classroom and Secondary science laboratory.
+- [x] Removed the repeated use of the hero artwork as the Secondary division image.
+- [x] Kept the original school hero artwork unchanged.
+- [x] Updated the institutional visual to use the new Primary classroom photograph.
+- [ ] Verify image loading and crop quality in the running browser at desktop and mobile widths.
+- [ ] After PR #1 is merged into `main`, consider relocating these image files into the app's managed `assets/` directory and updating the asset helper to remove the cross-branch URL dependency.
