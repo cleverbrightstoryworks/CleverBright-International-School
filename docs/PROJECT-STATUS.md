@@ -142,3 +142,11 @@ At each milestone, update this checkpoint with the verified branch/commit, compl
 - Homepage commit: `efe2fc8b476a4be30da1c1af310ad89533321236`
 - Development indicator commit: `37d6ad991ab80b0f56fe5f33e38a422afd25eb8d`
 - Styling commit: `99a514d9844903010571e471e2d25cf4301d11fa`
+
+
+### Unified public navigation menu — 2026-12-30
+- Replaced the expanded public-header navigation links with a single accessible Menu control.
+- The menu groups section links, appearance toggle, platform exploration and portal sign-in in one dropdown.
+- Added a complementary warm-champagne surface in light mode and muted slate-blue surface with restrained gold accents in dark mode; the coral sign-in action remains the primary accent.
+- Includes keyboard-operable native button semantics, expanded state and labelled navigation; links close the menu after selection.
+- Visual verification across desktop and mobile viewports remains pending after the user pulls the latest branch.
