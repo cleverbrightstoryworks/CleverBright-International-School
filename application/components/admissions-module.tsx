@@ -62,7 +62,7 @@ export default async function AdmissionsModule({ workspaceId, searchParams }: Pr
       {errorMessage && <p className="form-alert" role="alert">{errorMessage}</p>}
       {error && <p className="form-alert" role="alert">The admissions list could not be loaded. Check the database migration and access policies.</p>}
       <div className="admissions-summary">
-        <div><span>TOTAL ENQUIRIES</span><strong>{enquiries?.length ?? 0}</strong></div>
+        <div><span>RECENT ENQUIRIES (UP TO 100)</span><strong>{enquiries?.length ?? 0}</strong></div>
         <div><span>NEW</span><strong>{enquiries?.filter((item) => item.status === "new").length ?? 0}</strong></div>
         <div><span>UNDER REVIEW</span><strong>{enquiries?.filter((item) => item.status === "under_review").length ?? 0}</strong></div>
         <div><span>ENROLLED</span><strong>{enquiries?.filter((item) => item.status === "enrolled").length ?? 0}</strong></div>
