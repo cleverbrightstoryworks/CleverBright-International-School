@@ -1,6 +1,12 @@
 -- Migration 0014: scoped fee schedules, student invoices, and payment ledger.
 -- Demonstration records must use fictional learner data. No payment gateway is connected.
 
+-- The composite tenant foreign key below needs a matching unique key.
+-- Student IDs are globally unique, but PostgreSQL still requires the exact
+-- referenced column set to be backed by a unique constraint.
+alter table public.students
+  add constraint students_institution_id_id_key unique (institution_id, id);
+
 create table public.fee_schedules (
   id uuid primary key default gen_random_uuid(),
   institution_id uuid not null references public.institutions(id) on delete cascade,
