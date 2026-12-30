@@ -1,0 +1,95 @@
+# CleverBright International School — Implementation Status
+
+**Status date:** 2026-12-30  
+**Primary working branch:** `build/nextjs-foundation`  
+**Main implementation pull request:** [#1](https://github.com/cleverbrightstoryworks/CleverBright-International-School/pull/1)
+
+## Confirmed project baseline
+
+- [x] Dedicated GitHub repository exists.
+- [x] Existing root-level static school website and its assets are preserved.
+- [x] Product requirements and database/permission architecture documents are present.
+- [x] Separate Next.js application lives under `application/`.
+- [x] Stack: Next.js 16.5.3, React 19.3.1, TypeScript and Supabase.
+- [x] School divisions (Nursery, Primary and Secondary) are modelled separately from physical campuses.
+- [x] Multi-campus institutional structure is supported by the tenancy model.
+- [x] Prospect demo workspaces are designed to be isolated by institution.
+
+## Implemented application capabilities
+
+- [x] Supabase browser/server client factories and public environment validation.
+- [x] Server-side sign-in/sign-out and session refresh using the Next.js proxy convention.
+- [x] Authenticated school portal route with tenant-scoped workspace access.
+- [x] Private CleverBright owner Control Centre with server-side owner-registry checks.
+- [x] Owner prospect creation and audit logging.
+- [x] Owner demo workspace provisioning, one-time access-code display, hashed code storage, expiry, activation limits, concurrency limits, renewal/rotation and revocation.
+- [x] Code-gated, email-verified demo participant enrolment.
+- [x] Isolated prospect workspace access and module navigation.
+- [x] Demo session start, heartbeat, page-view and end telemetry.
+- [x] Admissions enquiry capture and status pipeline.
+- [x] Student register, generated student numbers and optional linkage to admissions enquiries.
+- [x] Campus and division assignment foundations.
+- [x] Public application homepage content explaining institutional value and the connected platform.
+
+## Database and verification
+
+- [x] Migrations 0001–0009 are present in source control.
+- [x] The user applied migrations 0001–0009 to the configured Supabase development project.
+- [x] Supabase email authentication and confirmation were enabled during setup.
+- [x] `application/.env.local` was configured locally in Codespaces and confirmed git-ignored. Never copy its contents into Git or chat.
+- [x] GitHub Actions previously passed TypeScript, lint, production build, migration application and the PostgreSQL integration test suite for the main implementation branch.
+- [x] The user ran `npm run build` successfully in Codespaces after pulling the previous homepage update.
+- [ ] Re-run build and visual checks after the latest homepage identity correction.
+- [ ] Complete hosted Supabase end-to-end tests using real Auth users and JWT claims.
+- [ ] Expand RLS tests for all tenant roles, campus/division scopes and direct API access.
+- [ ] Complete security review, backup/restore validation and operational monitoring.
+
+## Public homepage correction
+
+The previous homepage update unintentionally replaced the established school header and hero treatment with a newly authored text hero and a green visual system. That conflicted with the product owner's direction.
+
+The current correction on this branch restores:
+- The existing supplied `assets/school-hero.webp` hero artwork and its two navigation hotspots.
+- The school identity's navy, coral, yellow and warm-paper palette.
+- A school-branded navigation treatment, while retaining the newly added institutional content sections below the hero.
+- The existing campus, hallway and hero assets for the image-led sections.
+
+This correction has been committed to the working branch but still needs a fresh local build and browser review. The root-level static website has not been replaced.
+
+## Pull requests and branch position
+
+- [PR #1 — Build Next.js application foundation and initial Supabase tenancy schema](https://github.com/cleverbrightstoryworks/CleverBright-International-School/pull/1): open draft; primary implementation branch. Do not merge without product-owner approval.
+- [PR #2 — Clarify limits on admissions and student dashboard counts](https://github.com/cleverbrightstoryworks/CleverBright-International-School/pull/2): separate open draft based on the PR #1 branch; changes two dashboard labels. Its CI status must be checked before merging or integrating it.
+- The PR #2 branch is not the user's Codespaces working branch. Do not assume its changes are present locally.
+- The latest homepage correction requires fresh CI verification.
+
+## Remaining implementation work
+
+1. Review and complete the public homepage visual system without replacing its established header, hero or palette.
+2. Audit the portal shell, role-based navigation and all implemented workflows.
+3. Implement academic structure, classes, subjects, timetables, attendance, assessments and results.
+4. Implement finance foundations: configurable fee items, invoices, receipts and verified payment workflows. Keep payments simulated in prospect demos until a provider and safeguards are selected.
+5. Implement staff profiles, assignments and permissions.
+6. Implement parent/guardian and student experiences with verified relationship and self-record boundaries.
+7. Implement announcements, notifications, library operations and institutional reporting.
+8. Build robust fictional seed data and owner-controlled demo reset and role-specific access packages.
+9. Complete RLS/JWT tests, hosted Supabase verification, security review and production readiness work.
+10. Configure hosting, production environment, domain, email delivery and any payment provider only after the relevant owner decisions and approvals.
+
+## Product and security rules
+
+- The CleverBright owner Control Centre must remain inaccessible to every school user and prospect, with server-side enforcement on every privileged operation.
+- A prospect must never access another prospect's data or a real school's data.
+- Roles and scopes must be assigned by authorised backend operations, not trusted from browser input.
+- A division (Nursery, Primary, Secondary) is not a physical campus.
+- Demo users and demo records must remain fictional. Never import real children's, family, staff or financial data into prospect demonstrations.
+- External payments, SMS and email effects must remain simulated or sandboxed in prospect demonstrations.
+- Never commit `.env.local`, service-role keys, passwords or other secrets.
+- Do not describe an unfinished module as operational or production-ready.
+- Do not merge pull requests, deploy publicly, or perform other consequential releases without the product owner's approval.
+
+## Working protocol
+
+The assistant owns approximately 85% of the technical execution: repository audit, planning, coding, testing, documentation and progress tracking. The product owner handles approximately 15%: essential local-device actions, private account/credential steps, product decisions and explicit approvals.
+
+At each milestone, update this checkpoint with the verified branch/commit, completed work, test results, outstanding risks and the single next action.
