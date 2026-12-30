@@ -11,7 +11,6 @@ type DemoContext = {
   divisions: { id: string; name: string }[];
 };
 
-const readRoles = ["proprietor", "school_administrator", "principal", "accountant"];
 const manageRoles = ["proprietor", "school_administrator", "accountant"];
 const methods = new Set(["cash", "bank_transfer", "pos", "cheque", "other"]);
 const pathFor = (id: string, query = "") => `/demo/${id}/fees${query}`;
