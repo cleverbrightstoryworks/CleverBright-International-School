@@ -26,6 +26,53 @@ async function getContext(workspaceId: string, roles: string[]) {
   return { supabase, context };
 }
 
+
+export async function createAcademicYear(formData: FormData) {
+  const workspaceId = String(formData.get("workspace_id") ?? "").trim();
+  const name = String(formData.get("name") ?? "").trim();
+  const startsOn = String(formData.get("starts_on") ?? "").trim();
+  const endsOn = String(formData.get("ends_on") ?? "").trim();
+  if (!workspaceId || name.length < 3 || name.length > 80 ||
+      !/^\\d{4}-\\d{2}-\\d{2}$/.test(startsOn) ||
+      !/^\\d{4}-\\d{2}-\\d{2}$/.test(endsOn) || endsOn < startsOn) {
+    redirect(modulePath(workspaceId, "?error=invalid_year"));
+  }
+  const { supabase, context } = await getContext(workspaceId, managers);
+  const { error } = await supabase.from("academic_years").insert({
+    institution_id: context.institution_id, name, starts_on: startsOn, ends_on: endsOn,
+  });
+  if (error) redirect(modulePath(workspaceId, "?error=year_save_failed"));
+  revalidatePath(modulePath(workspaceId));
+  redirect(modulePath(workspaceId, "?created=year"));
+}
+
+export async function createAcademicTerm(formData: FormData) {
+  const workspaceId = String(formData.get("workspace_id") ?? "").trim();
+  const yearId = String(formData.get("academic_year_id") ?? "").trim();
+  const name = String(formData.get("name") ?? "").trim();
+  const startsOn = String(formData.get("starts_on") ?? "").trim();
+  const endsOn = String(formData.get("ends_on") ?? "").trim();
+  if (!workspaceId || !yearId || name.length < 2 || name.length > 80 ||
+      !/^\\d{4}-\\d{2}-\\d{2}$/.test(startsOn) ||
+      !/^\\d{4}-\\d{2}-\\d{2}$/.test(endsOn) || endsOn < startsOn) {
+    redirect(modulePath(workspaceId, "?error=invalid_term"));
+  }
+  const { supabase, context } = await getContext(workspaceId, managers);
+  const { data: year } = await supabase.from("academic_years")
+    .select("id,starts_on,ends_on").eq("id", yearId)
+    .eq("institution_id", context.institution_id).maybeSingle();
+  if (!year || startsOn < year.starts_on || endsOn > year.ends_on) {
+    redirect(modulePath(workspaceId, "?error=invalid_term"));
+  }
+  const { error } = await supabase.from("terms").insert({
+    institution_id: context.institution_id, academic_year_id: yearId,
+    name, starts_on: startsOn, ends_on: endsOn,
+  });
+  if (error) redirect(modulePath(workspaceId, "?error=term_save_failed"));
+  revalidatePath(modulePath(workspaceId));
+  redirect(modulePath(workspaceId, "?created=term"));
+}
+
 export async function createSchoolClass(formData: FormData) {
   const workspaceId = String(formData.get("workspace_id") ?? "").trim();
   const name = String(formData.get("name") ?? "").trim();
