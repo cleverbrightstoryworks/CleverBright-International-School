@@ -766,3 +766,22 @@ html[data-theme="dark"] .school-welcome-ribbon { background: #263b57; color: #f4
   .school-theme-toggle { width: 100%; justify-content: flex-start; min-height: 38px; margin: 2px 0 8px; }
 }
 @media (prefers-reduced-motion: reduce) { .school-gallery-item img { transition: none; } }
+
+
+/* Dark-mode typography: replace the navy text with the approved warm gold. */
+html[data-theme="dark"] .public-school-home {
+  --ink: #f4d477;
+  color: #f4d477;
+}
+html[data-theme="dark"] .public-school-home .school-platform-brand,
+html[data-theme="dark"] .public-school-home .school-platform-nav a:not(.school-platform-login),
+html[data-theme="dark"] .public-school-home .section-heading h2,
+html[data-theme="dark"] .public-school-home .institution-copy h2,
+html[data-theme="dark"] .public-school-home .governance-heading h2,
+html[data-theme="dark"] .public-school-home .closing-section h2,
+html[data-theme="dark"] .public-school-home .parent-faq-list summary,
+html[data-theme="dark"] .public-school-home .module-outcome strong,
+html[data-theme="dark"] .public-school-home .module-arrow,
+html[data-theme="dark"] .public-school-home .text-link {
+  color: #f4d477;
+}
