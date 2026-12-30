@@ -16,7 +16,6 @@ export async function requestDemoAccess(_previous: RedeemState, formData: FormDa
   const code = String(formData.get("access_code") ?? "").trim().replace(/\s+/g, "").toUpperCase();
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const displayLabel = String(formData.get("display_name") ?? "").trim();
-  const role = String(formData.get("demo_role") ?? "school_administrator");
 
   if (code.length < 12 || code.length > 80 || !/^[A-Z0-9_-]+$/.test(code)) {
     return { status: "error", message: "Enter the complete access code supplied by the school." };
@@ -25,7 +24,7 @@ export async function requestDemoAccess(_previous: RedeemState, formData: FormDa
     return { status: "error", message: "Enter a valid email address." };
   }
   if (displayLabel.length < 2 || displayLabel.length > 100) {
-    return { status: "error", message: "Enter your name and choose a valid demonstration role." };
+    return { status: "error", message: "Enter your name." };
   }
 
   const supabase = await createClient();
