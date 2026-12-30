@@ -202,6 +202,12 @@ begin
     raise exception 'campus-scoped package should retain access to its shared division subject catalogue';
   end if;
 
+  if not public.has_demo_workspace_division_scope(
+    v_institution_id, null, array['school_administrator']::text[]
+  ) then
+    raise exception 'division-scoped package should retain access to school-wide subject catalogue entries';
+  end if;
+
   if public.has_demo_workspace_division_scope(
     v_institution_id, v_other_division_id, array['school_administrator']::text[]
   ) then
