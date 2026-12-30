@@ -240,6 +240,43 @@ begin
     raise exception 'scoped demo package must not access unassigned campus/division records';
   end if;
 
+  -- A division-only package may access its assigned division at any campus,
+  -- but must not access records with no division or another division.
+  perform set_config('request.jwt.claim.sub', v_owner_id::text, true);
+  perform set_config('request.jwt.claims', jsonb_build_object('sub', v_owner_id, 'email', 'owner@cleverbright.test')::text, true);
+  update public.demo_access_packages
+  set campus_id = null, division_id = v_division_id
+  where id = v_package_id;
+  perform set_config('request.jwt.claim.sub', v_participant_id::text, true);
+  perform set_config('request.jwt.claims', jsonb_build_object('sub', v_participant_id, 'email', 'admin@prospect.test')::text, true);
+
+  if not public.has_demo_workspace_scope(
+    v_institution_id, null, v_division_id,
+    array['school_administrator']::text[]
+  ) then
+    raise exception 'division-only package should allow its assigned division';
+  end if;
+  if public.has_demo_workspace_scope(
+    v_institution_id, null, null,
+    array['school_administrator']::text[]
+  ) then
+    raise exception 'division-only package must not access records with no division';
+  end if;
+  if public.has_demo_workspace_scope(
+    v_institution_id, null, v_other_division_id,
+    array['school_administrator']::text[]
+  ) then
+    raise exception 'division-only package must not access another division';
+  end if;
+
+  perform set_config('request.jwt.claim.sub', v_owner_id::text, true);
+  perform set_config('request.jwt.claims', jsonb_build_object('sub', v_owner_id, 'email', 'owner@cleverbright.test')::text, true);
+  update public.demo_access_packages
+  set campus_id = v_campus_id, division_id = v_division_id
+  where id = v_package_id;
+  perform set_config('request.jwt.claim.sub', v_participant_id::text, true);
+  perform set_config('request.jwt.claims', jsonb_build_object('sub', v_participant_id, 'email', 'admin@prospect.test')::text, true);
+
   if not public.has_demo_workspace_division_scope(
     v_institution_id, v_division_id, array['school_administrator']::text[]
   ) then
