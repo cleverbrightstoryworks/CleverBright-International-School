@@ -54,6 +54,7 @@ export async function createDemoPackage(_previousState: DemoProvisionState, form
     p_prospect_id: prospect.id, p_institution_slug: slug, p_code_hash: codeHash,
     p_package_label: label, p_expires_at: expiresAt,
     p_max_activations: activations, p_max_concurrent_sessions: concurrent,
+    p_demo_role: demoRole,
   });
   if (error) {
     const message = error.message.includes("prospect_already_has_workspace")
