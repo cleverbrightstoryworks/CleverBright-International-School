@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import AdmissionsModule from "@/components/admissions-module";
 import StudentsModule from "@/components/students-module";
 import AcademicsModule from "@/components/academics-module";
+import StaffModule from "@/components/staff-module";
 
 type Props = { params: Promise<{ workspaceId: string; module: string }>; searchParams: Promise<{ error?: string; created?: string; updated?: string }> };
 type Workspace = { workspace_id: string; institution_name: string; display_label: string; demo_role: string };
@@ -23,6 +24,7 @@ export default async function DemoModulePage({ params, searchParams }: Props) {
   if (module === "admissions") return <AdmissionsModule workspaceId={workspaceId} searchParams={searchParams} />;
   if (module === "students") return <StudentsModule workspaceId={workspaceId} searchParams={searchParams} />;
   if (module === "academics") return <AcademicsModule workspaceId={workspaceId} searchParams={searchParams} />;
+  if (module === "staff") return <StaffModule workspaceId={workspaceId} searchParams={searchParams} />;
   const item = content[module];
   if (!item) notFound();
   const supabase = await createClient();
