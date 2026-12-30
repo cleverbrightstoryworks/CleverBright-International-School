@@ -118,3 +118,16 @@ At each milestone, update this checkpoint with the verified branch/commit, compl
 - [ ] Migration 0010 has not yet been applied to the hosted Supabase development project.
 - [ ] Fresh CI and local lint/build verification are pending.
 - [ ] Timetables, teacher assignments, attendance and assessments/results remain unimplemented.
+
+
+## Teacher assignment and timetable milestone — 2026-12-30
+
+- [x] Migration 0011 adds a school-scoped staff register for teacher records and weekly timetable entries.
+- [x] Timetable rows link a term-specific class-subject assignment to a teacher, weekday, time range and optional room.
+- [x] Database trigger validates teacher status and campus/division scope and rejects overlapping class or teacher periods.
+- [x] Per-institution/day transaction advisory locking serializes timetable writes around overlap checks.
+- [x] Demo UI supports teacher registration, timetable creation, schedule review and cancellation.
+- [x] Integration test covers valid teacher assignment and rejected teacher/class overlaps.
+- [ ] Migration 0011 has not yet been applied to hosted Supabase; apply after 0010.
+- [ ] Latest branch head requires fresh CI and local build verification.
+- [ ] Attendance and assessment/result modules are not yet implemented.
