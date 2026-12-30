@@ -13,6 +13,7 @@ declare
   v_second_package_id uuid;
   v_package_id uuid;
   v_new_package_id uuid;
+  v_teacher_renewed_package_id uuid;
   v_session_id uuid;
   v_institution_id uuid;
   v_admission_id uuid;
@@ -273,11 +274,11 @@ begin
   );
 
   -- Renewal must preserve the trusted role assigned by the owner.
-  v_new_package_id := public.renew_demo_access_package(
+  v_teacher_renewed_package_id := public.renew_demo_access_package(
     v_second_package_id, repeat('e', 64), 'Teacher renewal', now() + interval '21 days', 3, 1
   );
   if (select dap.demo_role from public.demo_access_packages dap
-      where dap.id = v_new_package_id) <> 'teacher' then
+      where dap.id = v_teacher_renewed_package_id) <> 'teacher' then
     raise exception 'package renewal did not preserve its owner-assigned role';
   end if;
 
