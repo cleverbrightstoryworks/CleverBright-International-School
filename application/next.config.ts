@@ -1,15 +1,21 @@
 import type { NextConfig } from "next";
 
-const codespacesHost = "effective-computing-machine-964wqvv7p7gq2pq55-3000.app.github.dev";
+// Codespaces assigns a forwarded hostname to each codespace/port. Do not
+// pin this configuration to one codespace name: it changes when the
+// environment is recreated and GitHub may change its forwarding domain.
+const codespacesDevOrigin = "*.app.github.dev";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   devIndicators: false,
   reactStrictMode: true,
-  allowedDevOrigins: [codespacesHost],
+  allowedDevOrigins: [codespacesDevOrigin],
   experimental: {
     serverActions: {
-      allowedOrigins: process.env.NODE_ENV === "development" ? [codespacesHost, "localhost:3000"] : [],
+      allowedOrigins:
+        process.env.NODE_ENV === "development"
+          ? [codespacesDevOrigin, "localhost:3000"]
+          : [],
     },
   },
   images: {
