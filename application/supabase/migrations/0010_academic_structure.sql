@@ -171,12 +171,41 @@ using (
     array['proprietor','school_administrator']::text[])
 );
 
+
+-- Division-scoped subject access intentionally ignores campus scope: a subject
+-- catalogue entry is shared by campuses within the same school division.
+create or replace function public.has_institution_division_role(
+  requested_institution_id uuid,
+  requested_division_id uuid,
+  allowed_roles text[] default null
+)
+returns boolean
+language sql stable security definer
+set search_path = public, auth, pg_temp
+set row_security = off
+as $
+  select exists (
+    select 1
+    from public.user_profiles up
+    join public.role_assignments ra
+      on ra.institution_id = up.institution_id and ra.user_profile_id = up.id
+    join public.institutions i on i.id = up.institution_id
+    where up.auth_user_id = (select auth.uid())
+      and up.institution_id = requested_institution_id
+      and up.status = 'active' and ra.status = 'active' and i.status = 'active'
+      and (allowed_roles is null or ra.role = any(allowed_roles))
+      and (ra.division_id is null or ra.division_id = requested_division_id)
+  );
+$;
+revoke all on function public.has_institution_division_role(uuid, uuid, text[]) from public;
+grant execute on function public.has_institution_division_role(uuid, uuid, text[]) to authenticated;
+
 create policy subjects_read on public.subjects
 for select to authenticated
 using (
   (division_id is null and public.has_institution_role(institution_id,
     array['proprietor','school_administrator','principal','teacher']::text[]))
-  or (division_id is not null and public.has_institution_scope(institution_id, null, division_id,
+  or (division_id is not null and public.has_institution_division_role(institution_id, division_id,
     array['proprietor','school_administrator','principal','teacher']::text[]))
   or public.has_demo_workspace_role(institution_id,
     array['proprietor','school_administrator','principal','teacher']::text[])
@@ -185,7 +214,7 @@ create policy subjects_insert on public.subjects
 for insert to authenticated
 with check (
   (public.has_institution_role(institution_id, array['proprietor','school_administrator']::text[])
-    or (division_id is not null and public.has_institution_scope(institution_id, null, division_id,
+    or (division_id is not null and public.has_institution_division_role(institution_id, division_id,
       array['principal']::text[])))
   or public.has_demo_workspace_role(institution_id, array['proprietor','school_administrator','principal']::text[])
 );
