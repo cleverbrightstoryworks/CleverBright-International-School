@@ -87,12 +87,13 @@ export async function createSchoolClass(formData: FormData) {
     redirect(modulePath(workspaceId, "?error=invalid_class"));
   }
   const { supabase, context } = await getContext(workspaceId, managers);
+  const resolvedCampusId = campusId || (context.campuses.length === 1 ? context.campuses[0].id : "");
   if (!context.divisions.some((d) => d.id === divisionId) ||
-      (campusId && !context.campuses.some((c) => c.id === campusId))) {
+      (resolvedCampusId && !context.campuses.some((c) => c.id === resolvedCampusId))) {
     redirect(modulePath(workspaceId, "?error=invalid_scope"));
   }
   const { error } = await supabase.from("school_classes").insert({
-    institution_id: context.institution_id, name, code, campus_id: campusId || null,
+    institution_id: context.institution_id, name, code, campus_id: resolvedCampusId || null,
     division_id: divisionId, academic_year_id: yearId, capacity,
   });
   if (error) redirect(modulePath(workspaceId, "?error=class_save_failed"));
