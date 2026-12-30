@@ -1,9 +1,17 @@
 import type { NextConfig } from "next";
 
+const codespacesHost = "effective-computing-machine-964wqvv7p7gq2pq55-3000.app.github.dev";
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   devIndicators: false,
   reactStrictMode: true,
+  allowedDevOrigins: [codespacesHost],
+  experimental: {
+    serverActions: {
+      allowedOrigins: [codespacesHost],
+    },
+  },
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "raw.githubusercontent.com", pathname: "/cleverbrightstoryworks/CleverBright-International-School/**" },
