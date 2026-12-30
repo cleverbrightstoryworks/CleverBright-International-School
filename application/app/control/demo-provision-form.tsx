@@ -20,7 +20,20 @@ export default function DemoProvisionForm({ prospects }: { prospects: ProspectOp
             <option value="" disabled>Select a school prospect</option>
             {prospects.map((prospect) => <option key={prospect.id} value={prospect.id}>{prospect.school_name}</option>)}
           </select>
-          <label htmlFor="demo_role">Access role</label>\n          <select id="demo_role" name="demo_role" defaultValue="school_administrator">\n            <option value="proprietor">Proprietor</option>\n            <option value="school_administrator">School administrator</option>\n            <option value="principal">Principal</option>\n            <option value="teacher">Teacher</option>\n            <option value="accountant">Accountant</option>\n            <option value="admissions_officer">Admissions officer</option>\n            <option value="parent">Parent</option>\n            <option value="student">Student</option>\n            <option value="librarian">Librarian</option>\n          </select>\n          <p className="panel-intro">The role is fixed to this package and cannot be changed by the recipient.</p>\n          <label htmlFor="package_label">Package label</label>
+          <label htmlFor="demo_role">Access role</label>
+          <select id="demo_role" name="demo_role" defaultValue="school_administrator">
+            <option value="proprietor">Proprietor</option>
+            <option value="school_administrator">School administrator</option>
+            <option value="principal">Principal</option>
+            <option value="teacher">Teacher</option>
+            <option value="accountant">Accountant</option>
+            <option value="admissions_officer">Admissions officer</option>
+            <option value="parent">Parent</option>
+            <option value="student">Student</option>
+            <option value="librarian">Librarian</option>
+          </select>
+          <p className="panel-intro">The role is fixed to this package and cannot be changed by the recipient.</p>
+          <label htmlFor="package_label">Package label</label>
           <input id="package_label" name="package_label" defaultValue="School platform preview" minLength={2} maxLength={100} required />
           <div className="demo-limit-grid">
             <div><label htmlFor="duration_days">Duration (days)</label><input id="duration_days" name="duration_days" type="number" min="1" max="90" defaultValue="14" required /></div>
