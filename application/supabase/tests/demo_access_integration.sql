@@ -185,6 +185,27 @@ begin
     raise exception 'scoped demo package must not allow another division';
   end if;
 
+  if public.has_demo_workspace_scope(
+    v_institution_id, null, null,
+    array['school_administrator']::text[]
+  ) then
+    raise exception 'scoped demo package must not access unassigned campus/division records';
+  end if;
+
+  if not public.has_demo_workspace_scope(
+    v_institution_id, null, null,
+    array['school_administrator']::text[], true, true
+  ) then
+    raise exception 'scoped demo package should retain access to shared subject catalogue entries';
+  end if;
+
+  if public.has_demo_workspace_scope(
+    v_institution_id, null, v_other_division_id,
+    array['school_administrator']::text[], true, true
+  ) then
+    raise exception 'shared catalogue access must not bypass a specific division restriction';
+  end if;
+
   insert into public.academic_years (
     institution_id, name, starts_on, ends_on, status
   ) values (
