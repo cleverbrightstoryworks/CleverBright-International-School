@@ -301,3 +301,44 @@ create policy terms_demo_read on public.terms
 for select to authenticated
 using (public.has_demo_workspace_role(institution_id,
   array['proprietor','school_administrator','principal','teacher']::text[]));
+
+
+-- Demo school managers may configure the calendar inside their own workspace.
+create policy academic_years_demo_manager_write on public.academic_years
+for all to authenticated
+using (public.has_demo_workspace_role(institution_id,
+  array['proprietor','school_administrator','principal']::text[]))
+with check (public.has_demo_workspace_role(institution_id,
+  array['proprietor','school_administrator','principal']::text[]));
+
+create policy terms_demo_manager_write on public.terms
+for all to authenticated
+using (public.has_demo_workspace_role(institution_id,
+  array['proprietor','school_administrator','principal']::text[]))
+with check (public.has_demo_workspace_role(institution_id,
+  array['proprietor','school_administrator','principal']::text[]));
+
+create or replace function public.validate_academic_term_dates()
+returns trigger
+language plpgsql
+set search_path = public, pg_temp
+as $$
+declare
+  year_start date;
+  year_end date;
+begin
+  select starts_on, ends_on into year_start, year_end
+  from public.academic_years
+  where institution_id = new.institution_id and id = new.academic_year_id;
+  if year_start is null or new.starts_on < year_start or new.ends_on > year_end then
+    raise exception 'term_dates_outside_academic_year' using errcode = '23514';
+  end if;
+  return new;
+end;
+$$;
+
+create trigger terms_validate_academic_year_dates
+before insert or update on public.terms
+for each row execute function public.validate_academic_term_dates();
+
+revoke all on function public.validate_academic_term_dates() from public;
