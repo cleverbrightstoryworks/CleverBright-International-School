@@ -15,7 +15,8 @@ export default function RedeemForm() {
       <input id="display_name" name="display_name" required minLength={2} maxLength={100} autoComplete="name" />
       <label htmlFor="email">Email address</label>
       <input id="email" name="email" type="email" required maxLength={254} autoComplete="email" />
-      <p className="auth-footnote">Your access role is assigned by the school platform administrator when the invitation is issued.</p>\n      <button type="submit" disabled={pending}>{pending ? "Validating access…" : "Verify email & join demo"} <span aria-hidden="true">→</span></button>
+      <p className="auth-footnote">Your access role is assigned by the school platform administrator when the invitation is issued.</p>
+      <button type="submit" disabled={pending}>{pending ? "Validating access…" : "Verify email & join demo"} <span aria-hidden="true">→</span></button>
       {state.status === "error" && <p className="form-alert" role="alert">{state.message}</p>}
       {state.status === "sent" && <p className="form-success" role="status">{state.message} <strong>{state.email}</strong></p>}
     </form>
