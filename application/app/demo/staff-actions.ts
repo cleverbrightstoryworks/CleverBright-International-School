@@ -33,12 +33,14 @@ export async function createStaffRecord(formData: FormData) {
     redirect(path(workspaceId, "?error=invalid_input"));
   }
   const { supabase, context } = await getContext(workspaceId, managers);
-  if ((campusId && !context.campuses.some((x) => x.id === campusId)) || (divisionId && !context.divisions.some((x) => x.id === divisionId))) {
+  const resolvedCampusId = campusId || (context.campuses.length === 1 ? context.campuses[0].id : "");
+  const resolvedDivisionId = divisionId || (context.divisions.length === 1 ? context.divisions[0].id : "");
+  if ((resolvedCampusId && !context.campuses.some((x) => x.id === resolvedCampusId)) || (resolvedDivisionId && !context.divisions.some((x) => x.id === resolvedDivisionId))) {
     redirect(path(workspaceId, "?error=invalid_scope"));
   }
   const { error } = await supabase.from("school_staff").insert({
     institution_id: context.institution_id, staff_number: staffNumber, display_name: displayName,
-    staff_type: staffType, campus_id: campusId || null, division_id: divisionId || null,
+    staff_type: staffType, campus_id: resolvedCampusId || null, division_id: resolvedDivisionId || null,
   });
   if (error) redirect(path(workspaceId, "?error=save_failed"));
   revalidatePath(path(workspaceId));
