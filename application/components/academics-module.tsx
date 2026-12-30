@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { assignSubjectToClass, createSchoolClass, createSubject, deleteClassSubjectAssignment } from "@/app/demo/academics-actions";
+import { assignSubjectToClass, createAcademicTerm, createAcademicYear, createSchoolClass, createSubject, deleteClassSubjectAssignment } from "@/app/demo/academics-actions";
 
 type Props = { workspaceId: string; searchParams?: Promise<{ error?: string; created?: string; updated?: string }> };
 type Context = { institution_id: string; participant_role: string; campuses: { id: string; name: string }[]; divisions: { id: string; name: string }[] };
@@ -40,6 +40,10 @@ export default async function AcademicsModule({ workspaceId, searchParams }: Pro
   const canManage = managerRoles.includes(context.participant_role);
   const canDelete = adminRoles.includes(context.participant_role);
   const errorMessage = params.error === "not_authorized" ? "Your role does not permit academic administration." :
+    params.error === "invalid_year" ? "Enter a valid academic year name and date range." :
+    params.error === "year_save_failed" ? "The academic year could not be saved. Check for a duplicate name." :
+    params.error === "invalid_term" ? "Choose a valid term date range inside the selected academic year." :
+    params.error === "term_save_failed" ? "The term could not be saved. Check for a duplicate term name." :
     params.error === "invalid_class" ? "Enter a valid class name, code, division, academic year and capacity." :
     params.error === "invalid_subject" ? "Enter a valid subject name and code." :
     params.error === "invalid_scope" ? "Choose a campus or division belonging to this school." :
@@ -47,7 +51,9 @@ export default async function AcademicsModule({ workspaceId, searchParams }: Pro
     params.error === "subject_save_failed" ? "The subject could not be saved. Check for a duplicate name or code." :
     params.error === "assignment_failed" ? "The subject could not be assigned. Confirm the class, subject division and term belong together." :
     params.error === "assignment_delete_failed" ? "The assignment could not be removed." : null;
-  const notice = params.created === "class" ? "Class created." :
+  const notice = params.created === "year" ? "Academic year created." :
+    params.created === "term" ? "Academic term created." :
+    params.created === "class" ? "Class created." :
     params.created === "subject" ? "Subject created." :
     params.created === "assignment" ? "Subject assigned to class and term." :
     params.updated === "assignment" ? "Class-subject assignment removed." : null;
@@ -67,6 +73,31 @@ export default async function AcademicsModule({ workspaceId, searchParams }: Pro
         <div><span>SUBJECTS</span><strong>{subjects.length}</strong></div>
         <div><span>CLASS SUBJECT LINKS</span><strong>{assignments.length}</strong></div>
       </div>
+      {canManage && <section className="control-panel">
+        <p className="eyebrow">SCHOOL CALENDAR</p><h2>Academic years and terms</h2>
+        <div className="admissions-layout">
+          <form action={createAcademicYear} className="prospect-form">
+            <input type="hidden" name="workspace_id" value={workspaceId} />
+            <label>Academic year name<input name="name" required maxLength={80} placeholder="e.g. 2026/2027" /></label>
+            <div className="admissions-field-row">
+              <label>Starts on<input name="starts_on" type="date" required /></label>
+              <label>Ends on<input name="ends_on" type="date" required /></label>
+            </div>
+            <button type="submit">Create academic year</button>
+          </form>
+          <form action={createAcademicTerm} className="prospect-form">
+            <input type="hidden" name="workspace_id" value={workspaceId} />
+            <label>Academic year<select name="academic_year_id" required defaultValue=""><option value="" disabled>Select year</option>{years.map((y) => <option key={y.id} value={y.id}>{y.name}</option>)}</select></label>
+            <label>Term name<input name="name" required maxLength={80} placeholder="e.g. First Term" /></label>
+            <div className="admissions-field-row">
+              <label>Starts on<input name="starts_on" type="date" required /></label>
+              <label>Ends on<input name="ends_on" type="date" required /></label>
+            </div>
+            <button type="submit" disabled={!years.length}>Create term</button>
+          </form>
+        </div>
+        <div className="admission-row-meta">{years.map((year) => <span key={year.id}>{year.name}: {terms.filter((term) => term.academic_year_id === year.id).map((term) => term.name).join(", ") || "No terms yet"}</span>)}</div>
+      </section>}
       {canManage && <div className="admissions-layout">
         <section className="control-panel">
           <p className="eyebrow">CLASS REGISTER</p><h2>Create a class</h2>
