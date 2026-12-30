@@ -1,4 +1,4 @@
--- Database integration test for migrations 0001–0009.
+-- Database integration test for migrations 0001–0010.
 -- Runs against PostgreSQL with a minimal Supabase Auth compatibility schema.
 
 do $$
@@ -16,6 +16,12 @@ declare
   v_institution_id uuid;
   v_admission_id uuid;
   v_student_id uuid;
+  v_academic_year_id uuid;
+  v_term_id uuid;
+  v_class_id uuid;
+  v_subject_id uuid;
+  v_assignment_id uuid;
+  v_division_id uuid;
   v_visible_count integer;
 begin
   insert into auth.users (id, email, email_confirmed_at)
@@ -106,6 +112,53 @@ begin
       and admission_enquiry_id = v_admission_id and status = 'active'
   ) then
     raise exception 'student record was not linked to the correct admissions enquiry';
+  end if;
+
+  select id into v_division_id from public.divisions
+  where institution_id = v_institution_id order by name limit 1;
+
+  insert into public.academic_years (
+    institution_id, name, starts_on, ends_on, status
+  ) values (
+    v_institution_id, '2026/2027 Test Year', date '2026-09-01', date '2027-07-31', 'active'
+  ) returning id into v_academic_year_id;
+
+  insert into public.terms (
+    institution_id, academic_year_id, name, starts_on, ends_on
+  ) values (
+    v_institution_id, v_academic_year_id, 'First Term',
+    date '2026-09-01', date '2026-12-18'
+  ) returning id into v_term_id;
+
+  insert into public.school_classes (
+    institution_id, division_id, academic_year_id, name, code, capacity
+  ) values (
+    v_institution_id, v_division_id, v_academic_year_id,
+    'Primary Test Class', 'PT-01', 30
+  ) returning id into v_class_id;
+
+  insert into public.subjects (
+    institution_id, division_id, name, code
+  ) values (
+    v_institution_id, v_division_id, 'Test Mathematics', 'T-MATH'
+  ) returning id into v_subject_id;
+
+  insert into public.class_subjects (
+    institution_id, class_id, subject_id, term_id
+  ) values (
+    v_institution_id, v_class_id, v_subject_id, v_term_id
+  ) returning id into v_assignment_id;
+
+  if not exists (
+    select 1 from public.class_subjects
+    where id = v_assignment_id and institution_id = v_institution_id
+  ) then
+    raise exception 'academic subject assignment was not stored';
+  end if;
+
+  if (select count(*) from public.school_classes
+      where institution_id = v_institution_id and division_id = v_division_id) <> 1 then
+    raise exception 'class was not scoped to its school division';
   end if;
 
   v_session_id := public.start_demo_session(v_workspace_id, 'school-platform');
