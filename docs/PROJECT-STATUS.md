@@ -176,3 +176,16 @@ At each milestone, update this checkpoint with the verified branch/commit, compl
 - [ ] Continue the academic administration vertical slice; academic years and terms exist, while class, subject, timetable, attendance and assessment workflows are not yet implemented.
 - PR #2 remains an open draft on a branch that was 29 commits behind the current implementation branch during this audit. Its two label changes have been applied directly to PR #1's branch; do not merge the stale PR #2 branch as-is.
 - Latest verified CI commit: `1b8bcc27e6a8db2deb36df5822bd8ea56f0875c5` (run #122). Later label commits are not yet covered by that run.
+
+
+## Academic structure milestone — 2026-12-30
+
+- [x] Added migration 0010 for institution-scoped classes, subjects and class/term subject assignments.
+- [x] Kept Nursery, Primary and Secondary as divisions and physical campuses as a separate scope dimension.
+- [x] Enforced class-to-academic-year and class-to-term consistency, division-compatible subject assignments, tenant foreign keys, uniqueness and indexes.
+- [x] Added RLS for class, subject and curriculum assignment access, including role-gated demo workspace access and production campus/division scope checks.
+- [x] Added a functional demo academic workspace for creating classes and subjects, assigning subjects to terms, and reviewing/removing assignments.
+- [x] Extended the SQL integration test with an academic-year, term, class, subject and assignment flow.
+- [ ] Apply migration 0010 to the Supabase development project before opening the academic module; migrations 0001–0009 remain the only confirmed applied migrations.
+- [ ] Run fresh lint, production build and database integration CI against the current branch head.
+- [ ] Scheduling, teacher assignment, attendance and assessment/result workflows remain future academic slices; they are not represented as complete.
