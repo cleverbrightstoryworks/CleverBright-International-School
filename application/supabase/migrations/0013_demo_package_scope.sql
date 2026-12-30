@@ -210,6 +210,7 @@ as $$
           select 1 from public.demo_account_links dal
           join public.demo_access_packages dap on dap.id = dal.package_id
           where dal.participant_id = dp.id
+            and dap.demo_workspace_id = dp.demo_workspace_id
             and dap.revoked_at is null and dap.starts_at <= now() and dap.expires_at > now()
             and (dap.campus_id is null or dap.campus_id = c.id)
         )
@@ -222,6 +223,7 @@ as $$
           select 1 from public.demo_account_links dal
           join public.demo_access_packages dap on dap.id = dal.package_id
           where dal.participant_id = dp.id
+            and dap.demo_workspace_id = dp.demo_workspace_id
             and dap.revoked_at is null and dap.starts_at <= now() and dap.expires_at > now()
             and (dap.division_id is null or dap.division_id = d.id)
         )
