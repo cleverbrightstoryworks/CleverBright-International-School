@@ -1,4 +1,4 @@
--- Database integration test for migrations 0001–0013.
+-- Database integration test for migrations 0001–0014.
 -- Runs against PostgreSQL with a minimal Supabase Auth compatibility schema.
 
 do $$
@@ -18,6 +18,9 @@ declare
   v_institution_id uuid;
   v_admission_id uuid;
   v_student_id uuid;
+  v_fee_schedule_id uuid;
+  v_invoice_id uuid;
+  v_payment_id uuid;
   v_academic_year_id uuid;
   v_term_id uuid;
   v_class_id uuid;
@@ -147,6 +150,47 @@ begin
   ) then
     raise exception 'student record was not linked to the correct admissions enquiry';
   end if;
+
+  -- Fee schedules, invoices and payments remain inside the prospect tenant.
+  insert into public.fee_schedules (
+    institution_id, name, billing_period, amount, currency_code, created_by
+  ) values (
+    v_institution_id, 'Sample tuition', '2026/2027 First Term', 100000, 'NGN', v_participant_id
+  ) returning id into v_fee_schedule_id;
+
+  insert into public.student_fee_invoices (
+    institution_id, student_id, fee_schedule_id, description,
+    amount_due, currency_code, due_date, created_by
+  ) values (
+    v_institution_id, v_student_id, v_fee_schedule_id, 'Sample tuition',
+    100000, 'NGN', current_date + 14, v_participant_id
+  ) returning id into v_invoice_id;
+
+  insert into public.fee_payments (
+    institution_id, invoice_id, amount, currency_code,
+    payment_method, received_on, recorded_by
+  ) values (
+    v_institution_id, v_invoice_id, 40000, 'NGN',
+    'bank_transfer', current_date, v_participant_id
+  ) returning id into v_payment_id;
+
+  if (select coalesce(sum(fp.amount), 0) from public.fee_payments fp
+      where fp.invoice_id = v_invoice_id) <> 40000 then
+    raise exception 'fee payment was not recorded against its invoice';
+  end if;
+
+  begin
+    insert into public.fee_payments (
+      institution_id, invoice_id, amount, currency_code,
+      payment_method, received_on, recorded_by
+    ) values (
+      v_institution_id, v_invoice_id, 70000, 'NGN',
+      'cash', current_date, v_participant_id
+    );
+    raise exception 'payment over the invoice balance was not rejected';
+  exception when check_violation then
+    null;
+  end;
 
   select id into v_division_id from public.divisions
   where institution_id = v_institution_id order by name limit 1;
