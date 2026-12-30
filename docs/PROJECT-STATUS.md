@@ -114,3 +114,15 @@ At each milestone, update this checkpoint with the verified branch/commit, compl
 - [x] User confirmed all three division images load and display correctly.
 - [ ] Verify responsive layout and crop quality at desktop and mobile widths.
 - [ ] After PR #1 is merged into `main`, consider relocating these image files into the app's managed `assets/` directory and updating the asset helper to remove the cross-branch URL dependency.
+
+
+## Follow-up viewport-fit correction — 2026-12-30
+
+- [x] Consolidated the public homepage's final responsive overrides so the page container, navigation, hero, image cards and content grids use the available viewport width.
+- [x] Added explicit device-width viewport metadata in the Next.js root layout.
+- [x] Removed the homepage-level overflow clipping that could cut off overhanging visual elements.
+- [x] Added dedicated tablet, phone and narrow-phone layout rules; division cards and capability cards become single-column on phones.
+- [ ] User must pull the latest branch commits and verify the result in the actual Codespaces preview at phone and desktop widths.
+- [ ] No GitHub Actions run was returned for the latest layout metadata commit at checkpoint time; local production build remains to be rerun.
+- CSS commit: `b1c29e236f51e6470b6cfea3b9f5b4ac53aae89c`
+- Viewport metadata commit: `84d94a02efb134fe6480bb6d4554eff34a3da76d`
