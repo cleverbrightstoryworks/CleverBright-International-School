@@ -13,7 +13,7 @@ type DemoContext = {
 
 const managers = ["proprietor", "school_administrator", "principal"];
 const administrators = ["proprietor", "school_administrator"];
-const modulePath = (id: string, query = "") => `/demo/${id}/academics`;
+const modulePath = (id: string, query = "") => `/demo/${id}/academics${query}`;
 
 async function getContext(workspaceId: string, roles: string[]) {
   const supabase = await createClient();
