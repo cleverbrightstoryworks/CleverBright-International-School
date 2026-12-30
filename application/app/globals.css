@@ -352,3 +352,148 @@ a { color: inherit; text-decoration: none; }
 @media (prefers-reduced-motion: reduce) {
   .division-image-card, .division-image-wrap img, .value-module-card, .closing-cta { transition: none; }
 }
+
+
+/* Public school homepage: retain the established school identity and supplied hero artwork. */
+.public-school-home {
+  --ink: #182b43;
+  --muted: #667184;
+  --paper: #fffaf0;
+  --surface: #fffdf8;
+  --line: #e8dfd0;
+  --green: #2457a6;
+  --green-soft: #eaf0fa;
+  --gold: #f4c95d;
+  width: min(1160px, calc(100% - 40px));
+  color: var(--ink);
+}
+.school-platform-note {
+  margin-inline: calc((min(1160px, 100vw - 40px) - min(1160px, 100vw - 40px)) / 2);
+  padding: 7px 12px;
+  background: #142b4b;
+  color: #fff;
+  text-align: center;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .14em;
+}
+.school-platform-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  min-height: 76px;
+  gap: 22px;
+  background: rgba(255,250,240,.97);
+  border-bottom: 1px solid #e8dfd0;
+  backdrop-filter: blur(12px);
+}
+.school-platform-brand {
+  display: block;
+  color: #142b4b;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: .01em;
+  line-height: 1.05;
+}
+.school-platform-brand small {
+  margin-top: 6px;
+  color: #758092;
+  font-family: "Manrope", Arial, sans-serif;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .17em;
+  text-transform: uppercase;
+}
+.school-platform-nav { display: flex; align-items: center; justify-content: flex-end; gap: clamp(10px, 1.8vw, 23px); }
+.school-platform-nav a {
+  position: relative;
+  color: #34435a;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.school-platform-nav a:not(.school-platform-login)::after {
+  position: absolute;
+  right: 100%;
+  bottom: -7px;
+  left: 0;
+  height: 2px;
+  background: #ff725e;
+  content: "";
+  transition: right .25s ease;
+}
+.school-platform-nav a:hover::after { right: 0; }
+.school-platform-nav .school-platform-login {
+  padding: 11px 13px;
+  background: #ff725e;
+  color: #fff;
+  border-radius: 3px;
+  box-shadow: 0 4px 0 #d95749;
+}
+.school-hero-image {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: #142b4b;
+  line-height: 0;
+}
+.school-hero-image > img { display: block; width: 100%; height: auto; max-width: none; }
+.school-header-hotspot {
+  position: absolute;
+  top: 82%;
+  z-index: 2;
+  display: block;
+  height: 9%;
+  border-radius: 999px;
+  background: transparent;
+  outline-offset: 3px;
+}
+.school-header-admissions { left: 7.5%; width: 21.7%; }
+.school-header-campus { left: 30.7%; width: 21.7%; }
+.school-header-hotspot:focus-visible { outline: 2px solid #fff; }
+.school-welcome-ribbon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: clamp(12px, 3vw, 38px);
+  padding: 16px 20px;
+  background: #f4c95d;
+  color: #142b4b;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: .16em;
+}
+.school-welcome-ribbon i { color: #ff725e; font-size: 17px; font-style: normal; }
+.public-school-home .eyebrow { color: #e76b55; }
+.public-school-home .division-image-wrap > span { background: rgba(20,43,75,.94); }
+.public-school-home .institution-note { background: #142b4b; }
+.public-school-home .institution-note span { color: #f4c95d; }
+.public-school-home .module-outcome > span { color: #b17b39; }
+.public-school-home .module-outcome strong,
+.public-school-home .module-arrow,
+.public-school-home .text-link { color: #2457a6; }
+.public-school-home .governance-heading h2 em { color: #2457a6; }
+.public-school-home .principle-row > span { color: #e76b55; }
+.public-school-home .closing-cta { background: #ff725e; box-shadow: 0 5px 0 #d95749; }
+.public-school-home .closing-cta:hover { background: #ef604e; }
+.public-school-home .footer { color: #fffaf0; background: #142b4b; }
+@media (max-width: 850px) {
+  .school-platform-topbar { align-items: flex-start; flex-direction: column; justify-content: center; gap: 12px; padding: 14px 0; }
+  .school-platform-nav { width: 100%; justify-content: flex-start; flex-wrap: wrap; gap: 12px 18px; }
+}
+@media (max-width: 600px) {
+  .public-school-home { width: calc(100% - 30px); }
+  .school-platform-brand { font-size: 21px; }
+  .school-platform-nav { gap: 11px 14px; }
+  .school-platform-nav a { font-size: 9px; }
+  .school-platform-nav .school-platform-login { padding: 9px 10px; }
+  .school-header-hotspot { top: 81.5%; height: 9.5%; }
+  .school-header-admissions { left: 7.5%; width: 21.7%; }
+  .school-header-campus { left: 30.7%; width: 21.7%; }
+  .school-welcome-ribbon { gap: 8px 12px; padding: 13px 8px; font-size: 8px; letter-spacing: .1em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .school-platform-nav a::after { transition: none; }
+}
