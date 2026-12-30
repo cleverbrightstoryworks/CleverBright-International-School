@@ -9,7 +9,7 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: [codespacesHost],
   experimental: {
     serverActions: {
-      allowedOrigins: [codespacesHost],
+      allowedOrigins: process.env.NODE_ENV === "development" ? [codespacesHost, "localhost:3000"] : [],
     },
   },
   images: {
