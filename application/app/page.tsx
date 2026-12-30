@@ -125,17 +125,17 @@ export default function HomePage() {
       <section className="parent-faq-section" id="parent-faq" aria-labelledby="parent-faq-title">
         <div className="section-heading">
           <div><p className="eyebrow">HELPFUL INFORMATION FOR FAMILIES</p><h2 id="parent-faq-title">Questions parents often ask.</h2></div>
-          <p>Clear starting points for families considering the school. For details specific to a child's circumstances, contact the school directly.</p>
+          <p>Clear starting points for families considering the school. For details specific to a child&apos;s circumstances, contact the school directly.</p>
         </div>
         <div className="parent-faq-list">
           <details><summary>Which age groups and classes does the school cater for?</summary><p>The school is structured around Nursery, Primary and Secondary divisions. Age placement and class entry requirements should be confirmed with the admissions team.</p></details>
-          <details><summary>How do I enquire about admission?</summary><p>Begin with an admissions enquiry through the school's official contact channel. The admissions team can explain availability, entry requirements, assessments and the documents needed.</p></details>
+          <details><summary>How do I enquire about admission?</summary><p>Begin with an admissions enquiry through the school&apos;s official contact channel. The admissions team can explain availability, entry requirements, assessments and the documents needed.</p></details>
           <details><summary>Can I visit the school before making a decision?</summary><p>Families should contact the school to ask about arranging a visit, meeting the appropriate staff and learning more about the learning environment.</p></details>
           <details><summary>How can I find out about school fees and payment arrangements?</summary><p>Fee schedules can vary by division, class and school year. Request the current approved fee information directly from the school before making payment.</p></details>
-          <details><summary>What documents may be needed for admission?</summary><p>Requirements can depend on the child's age and previous school history. The admissions team will provide the current checklist, which may include prior academic records and relevant identity or age documentation.</p></details>
+          <details><summary>What documents may be needed for admission?</summary><p>Requirements can depend on the child&apos;s age and previous school history. The admissions team will provide the current checklist, which may include prior academic records and relevant identity or age documentation.</p></details>
           <details><summary>How will parents receive updates about their child?</summary><p>Ask the school which official channels it uses for notices, meetings, progress updates and urgent communication, and how parent or guardian contact details are verified.</p></details>
-          <details><summary>What support is available if my child needs additional help?</summary><p>Discuss your child's learning needs privately with the school so staff can explain the support, referral or accommodation options they can genuinely provide.</p></details>
-          <details><summary>How do I know which campus or division is right?</summary><p>The admissions team can help clarify the appropriate division and campus based on the child's age, class history, availability and the school's current structure.</p></details>
+          <details><summary>What support is available if my child needs additional help?</summary><p>Discuss your child&apos;s learning needs privately with the school so staff can explain the support, referral or accommodation options they can genuinely provide.</p></details>
+          <details><summary>How do I know which campus or division is right?</summary><p>The admissions team can help clarify the appropriate division and campus based on the child&apos;s age, class history, availability and the school&apos;s current structure.</p></details>
         </div>
       </section>
 
