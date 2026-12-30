@@ -126,3 +126,19 @@ At each milestone, update this checkpoint with the verified branch/commit, compl
 - [ ] No GitHub Actions run was returned for the latest layout metadata commit at checkpoint time; local production build remains to be rerun.
 - CSS commit: `b1c29e236f51e6470b6cfea3b9f5b4ac53aae89c`
 - Viewport metadata commit: `84d94a02efb134fe6480bb6d4554eff34a3da76d`
+
+
+## Parent-facing website experience — 2026-12-30
+
+- [x] Added a school-life gallery section with six illustrative school/learning-space photographs and responsive grid styling.
+- [x] Clearly labelled gallery photography as illustrative, not verified photographs of the actual school; replace with approved school images when available.
+- [x] Added eight parent-focused FAQ entries covering age/division placement, admissions, visits, fees, required documents, parent updates, additional learning support and campus/division selection. Wording avoids inventing school-specific policies.
+- [x] Added a persistent light/dark mode toggle, respecting the visitor's system preference on first visit and saving their choice locally.
+- [x] Added dark theme styling for the public homepage.
+- [x] Disabled the Next.js development indicator ("N") in the application config; this affects the development overlay, not the public production website.
+- [ ] Verify external gallery image URLs load and review the visual result on phone and desktop.
+- [ ] Run the production build and inspect latest CI.
+- Component commit: `b33a1a755712bf96589c96a726462be3da62ffdf`
+- Homepage commit: `efe2fc8b476a4be30da1c1af310ad89533321236`
+- Development indicator commit: `37d6ad991ab80b0f56fe5f33e38a422afd25eb8d`
+- Styling commit: `99a514d9844903010571e471e2d25cf4301d11fa`
