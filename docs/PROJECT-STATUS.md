@@ -150,3 +150,10 @@ At each milestone, update this checkpoint with the verified branch/commit, compl
 - Added a complementary warm-champagne surface in light mode and muted slate-blue surface with restrained gold accents in dark mode; the coral sign-in action remains the primary accent.
 - Includes keyboard-operable native button semantics, expanded state and labelled navigation; links close the menu after selection.
 - Visual verification across desktop and mobile viewports remains pending after the user pulls the latest branch.
+
+
+### Latest verification and lint correction — 2026-12-30
+- GitHub Actions run #118 for the prior homepage/menu state completed with database migration/integration tests and TypeScript passing; the lint step failed on a synchronous theme-state update and unescaped apostrophes in parent FAQ copy.
+- Corrected the theme preference state synchronization and escaped the affected FAQ text in commits `8767e4670e368073392ea7c1b31d0e1c6242efa2` and `ce1302cadbd65261da567448baf8a996aa1f5c81`.
+- A new CI run for the corrected commits has not yet been returned. Do not mark lint/build as passing until a fresh run confirms them.
+- The connected Codespaces browser currently shows the new navigation menu and public homepage content. Desktop/mobile visual review and image loading verification remain outstanding; the browser text view does not establish viewport fit or image rendering.
