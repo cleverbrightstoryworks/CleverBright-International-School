@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { signIn } from "@/app/auth/actions";
+import PasswordField from "@/app/login/password-field";
 type LoginPageProps = { searchParams: Promise<{ error?: string; message?: string }> };
 export default async function LoginPage({ searchParams }: LoginPageProps) {
   const params = await searchParams;
@@ -13,7 +14,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         {params.message === "signed_out" && <p className="form-success" role="status">You have been signed out.</p>}
         <form action={signIn} className="auth-form">
           <label htmlFor="email">Email address</label><input id="email" name="email" type="email" autoComplete="username" required maxLength={254} />
-          <label htmlFor="password">Password</label><input id="password" name="password" type="password" autoComplete="current-password" required />
+          <label htmlFor="password">Password</label><PasswordField />
           <button type="submit">Sign in <span aria-hidden="true">→</span></button>
         </form>
         <p className="auth-footnote">School accounts are issued by administrators. Demonstration accounts require a private school access code and verified email.</p><p className="auth-footnote"><Link href="/redeem">Have a school demo code? Redeem it here.</Link></p>
