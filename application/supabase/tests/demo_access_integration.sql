@@ -301,6 +301,9 @@ begin
   if not has_function_privilege('anon', 'public.request_demo_enrollment(text,text,text,text,text)', 'EXECUTE') then
     raise exception 'anon users must be able to request code-gated email verification';
   end if;
+  if has_function_privilege('authenticated', 'public.redeem_demo_access_code(text,text,text)', 'EXECUTE') then
+    raise exception 'legacy immediate redemption must be disabled';
+  end if;
   if has_function_privilege('anon', 'public.complete_demo_enrollment(text)', 'EXECUTE') then
     raise exception 'anon users must not be able to complete demo enrolment';
   end if;
