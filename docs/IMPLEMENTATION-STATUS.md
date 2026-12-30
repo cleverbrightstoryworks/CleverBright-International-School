@@ -113,7 +113,7 @@ At each milestone, update this checkpoint with the verified branch/commit, compl
 - [x] Subject catalogue supports division-specific or institution-wide subjects.
 - [x] Class-subject assignments are term-specific and validated against the class academic year and subject division.
 - [x] RLS distinguishes school management, principal and teacher access; production class/subject access honours campus/division scope and demo access is workspace-role gated.
-- [x] Demo academic module supports class creation, subject creation, curriculum assignment and assignment review/removal.
+- [x] Demo academic module supports academic-year and term setup, class creation, subject creation, curriculum assignment and assignment review/removal.
 - [x] SQL integration test now exercises the academic structure data path.
 - [ ] Migration 0010 has not yet been applied to the hosted Supabase development project.
 - [ ] Fresh CI and local lint/build verification are pending.
