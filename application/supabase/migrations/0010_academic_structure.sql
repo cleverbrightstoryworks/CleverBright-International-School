@@ -183,7 +183,7 @@ returns boolean
 language sql stable security definer
 set search_path = public, auth, pg_temp
 set row_security = off
-as $
+as $$
   select exists (
     select 1
     from public.user_profiles up
@@ -196,7 +196,7 @@ as $
       and (allowed_roles is null or ra.role = any(allowed_roles))
       and (ra.division_id is null or ra.division_id = requested_division_id)
   );
-$;
+$$;
 revoke all on function public.has_institution_division_role(uuid, uuid, text[]) from public;
 grant execute on function public.has_institution_division_role(uuid, uuid, text[]) to authenticated;
 
