@@ -251,3 +251,14 @@ grant select, insert, update, delete on public.subjects to authenticated;
 grant select, insert, delete on public.class_subjects to authenticated;
 
 revoke all on function public.validate_class_subject_assignment() from public;
+
+
+-- Demo participants also need the school calendar used by the academic workspace.
+create policy academic_years_demo_read on public.academic_years
+for select to authenticated
+using (public.has_demo_workspace_role(institution_id,
+  array['proprietor','school_administrator','principal','teacher']::text[]));
+create policy terms_demo_read on public.terms
+for select to authenticated
+using (public.has_demo_workspace_role(institution_id,
+  array['proprietor','school_administrator','principal','teacher']::text[]));
