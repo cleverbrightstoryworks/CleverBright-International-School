@@ -131,3 +131,19 @@ At each milestone, update this checkpoint with the verified branch/commit, compl
 - [ ] Migration 0011 has not yet been applied to hosted Supabase; apply after 0010.
 - [ ] Latest branch head requires fresh CI and local build verification.
 - [ ] Attendance and assessment/result modules are not yet implemented.
+
+## Finance foundation and current CI checkpoint — 2026-12-30 (late)
+
+- [x] Added migration 0014 for campus/division-aware fee schedules, student fee invoices and a manually recorded payment ledger.
+- [x] Added currency matching between invoices and recorded payments.
+- [x] Added a database-side invoice balance lock and overpayment guard to protect against concurrent overpayment attempts.
+- [x] Added a role-restricted fees module and server actions for fee schedule creation/status changes, invoice creation and manual payment recording in the prospect workspace.
+- [x] Added integration coverage for fee schedule creation, invoice creation, a valid partial payment and rejection of an overpayment.
+- [x] Latest commit 9417c462b04acd0ef65836436f42a6c2ab0df5e0 initially passed TypeScript, ESLint and the Next.js production build in CI run #189, but the database job failed while applying migration 0014: the composite invoice-to-student foreign key required a unique constraint on students(institution_id, id).
+- [x] Corrected the migration by adding the required composite unique constraint before creating the invoice table. Fix commit: 6013373407d7eda59af6e012e8e2edc1d13c3f70.
+- [ ] CI run #190 for the fix was queued at the time of this checkpoint; do not mark the database migration or integration test as passing until the run completes successfully.
+- [ ] Update the local Codespaces checkout, rerun the local production build and inspect the fee workflow in the browser after the latest changes.
+- [ ] Migrations 0010–0014 have not been confirmed applied to hosted Supabase. Do not apply them to the hosted project without the product owner's explicit approval and a reviewed backup/recovery position.
+- [ ] Fee collection remains a manual demo ledger. No payment gateway, live payment processing, settlement or reconciliation is connected.
+- [ ] The finance summary currently displays one currency at a time; multi-currency reporting and historical exchange-rate conversion are not implemented.
+- The working branch remains build/nextjs-foundation; PR #1 remains an open draft. Do not merge or deploy without explicit approval.
