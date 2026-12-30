@@ -6,10 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export type RedeemState = { status: "idle" | "error" | "sent"; message?: string; email?: string };
 
-const allowedRoles = new Set([
-  "proprietor", "school_administrator", "principal", "teacher",
-  "accountant", "admissions_officer", "parent", "student", "librarian",
-]);
+
 
 function hash(value: string) {
   return createHash("sha256").update(value).digest("hex");
@@ -27,7 +24,7 @@ export async function requestDemoAccess(_previous: RedeemState, formData: FormDa
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
     return { status: "error", message: "Enter a valid email address." };
   }
-  if (displayLabel.length < 2 || displayLabel.length > 100 || !allowedRoles.has(role)) {
+  if (displayLabel.length < 2 || displayLabel.length > 100) {
     return { status: "error", message: "Enter your name and choose a valid demonstration role." };
   }
 
@@ -38,7 +35,7 @@ export async function requestDemoAccess(_previous: RedeemState, formData: FormDa
     p_code_hash: hash(code),
     p_email: email,
     p_display_label: displayLabel,
-    p_demo_role: role,
+    p_demo_role: "school_administrator",
     p_intent_hash: intentHash,
   });
 
