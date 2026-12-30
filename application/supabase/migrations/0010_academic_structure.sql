@@ -174,23 +174,33 @@ using (
 create policy subjects_read on public.subjects
 for select to authenticated
 using (
-  public.has_institution_role(institution_id, array['proprietor','school_administrator','principal','teacher']::text[])
-  or public.has_demo_workspace_role(institution_id, array['proprietor','school_administrator','principal','teacher']::text[])
+  (division_id is null and public.has_institution_role(institution_id,
+    array['proprietor','school_administrator','principal','teacher']::text[]))
+  or (division_id is not null and public.has_institution_scope(institution_id, null, division_id,
+    array['proprietor','school_administrator','principal','teacher']::text[]))
+  or public.has_demo_workspace_role(institution_id,
+    array['proprietor','school_administrator','principal','teacher']::text[])
 );
 create policy subjects_insert on public.subjects
 for insert to authenticated
 with check (
-  public.has_institution_role(institution_id, array['proprietor','school_administrator','principal']::text[])
+  (public.has_institution_role(institution_id, array['proprietor','school_administrator']::text[])
+    or (division_id is not null and public.has_institution_scope(institution_id, null, division_id,
+      array['principal']::text[])))
   or public.has_demo_workspace_role(institution_id, array['proprietor','school_administrator','principal']::text[])
 );
 create policy subjects_update on public.subjects
 for update to authenticated
 using (
-  public.has_institution_role(institution_id, array['proprietor','school_administrator','principal']::text[])
+  (public.has_institution_role(institution_id, array['proprietor','school_administrator']::text[])
+    or (division_id is not null and public.has_institution_scope(institution_id, null, division_id,
+      array['principal']::text[])))
   or public.has_demo_workspace_role(institution_id, array['proprietor','school_administrator','principal']::text[])
 )
 with check (
-  public.has_institution_role(institution_id, array['proprietor','school_administrator','principal']::text[])
+  (public.has_institution_role(institution_id, array['proprietor','school_administrator']::text[])
+    or (division_id is not null and public.has_institution_scope(institution_id, null, division_id,
+      array['principal']::text[])))
   or public.has_demo_workspace_role(institution_id, array['proprietor','school_administrator','principal']::text[])
 );
 create policy subjects_delete on public.subjects
