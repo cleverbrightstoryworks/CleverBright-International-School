@@ -222,13 +222,13 @@ create policy subjects_update on public.subjects
 for update to authenticated
 using (
   (public.has_institution_role(institution_id, array['proprietor','school_administrator']::text[])
-    or (division_id is not null and public.has_institution_scope(institution_id, null, division_id,
+    or (division_id is not null and public.has_institution_division_role(institution_id, division_id,
       array['principal']::text[])))
   or public.has_demo_workspace_role(institution_id, array['proprietor','school_administrator','principal']::text[])
 )
 with check (
   (public.has_institution_role(institution_id, array['proprietor','school_administrator']::text[])
-    or (division_id is not null and public.has_institution_scope(institution_id, null, division_id,
+    or (division_id is not null and public.has_institution_division_role(institution_id, division_id,
       array['principal']::text[])))
   or public.has_demo_workspace_role(institution_id, array['proprietor','school_administrator','principal']::text[])
 );
