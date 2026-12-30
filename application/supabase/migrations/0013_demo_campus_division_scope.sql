@@ -239,7 +239,7 @@ returns table (
 language sql stable security definer
 set search_path = public, auth, pg_temp
 set row_security = off
-as $
+as $$
   select dw.id, i.name, dp.display_label, dp.demo_role, dw.expires_at,
     coalesce((select array_agg(d.name order by d.name) from public.divisions d
       where d.institution_id = i.id and d.status = 'active'
@@ -261,7 +261,7 @@ as $
   where dp.auth_user_id = (select auth.uid()) and dp.status = 'active'
     and dw.status = 'active' and dw.starts_at <= now() and dw.expires_at > now()
     and i.status = 'active';
-$;
+$$;
 
 create or replace function public.get_my_demo_workspace_context(p_workspace_id uuid)
 returns table (
@@ -270,7 +270,7 @@ returns table (
 language sql stable security definer
 set search_path = public, auth, pg_temp
 set row_security = off
-as $
+as $$
   select i.id, dp.demo_role,
     coalesce((select jsonb_agg(jsonb_build_object('id', c.id, 'name', c.name) order by c.name)
       from public.campuses c where c.institution_id = i.id and c.status = 'active'
@@ -293,7 +293,7 @@ as $
     and dp.auth_user_id = (select auth.uid()) and dp.status = 'active'
     and dw.status = 'active' and dw.starts_at <= now() and dw.expires_at > now()
     and i.status = 'active';
-$;
+$$;
 
 -- Admissions and student records: enforce both campus and division boundaries.
 drop policy if exists admission_enquiries_read on public.admission_enquiries;
