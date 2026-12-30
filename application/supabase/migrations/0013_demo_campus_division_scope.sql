@@ -1,24 +1,15 @@
 -- Migration 0013: enforce owner-issued demo package campus and division scope.
--- NULL scope codes mean school-wide access. Scoped packages are checked in RLS,
--- not merely hidden in the interface. Codes are resolved inside the package's
--- own institution, preventing cross-tenant scope references.
+-- NULL scope IDs mean school-wide access. RLS checks each resource row.
 
 alter table public.demo_access_packages
-  add column if not exists campus_scope_code text,
-  add column if not exists division_scope_code text;
+  add column if not exists campus_id uuid references public.campuses(id) on delete restrict,
+  add column if not exists division_id uuid references public.divisions(id) on delete restrict;
 
-alter table public.demo_access_packages
-  add constraint demo_access_packages_campus_scope_code_check
-    check (campus_scope_code is null or campus_scope_code ~ '^[A-Z0-9_-]{1,30}$'),
-  add constraint demo_access_packages_division_scope_code_check
-    check (division_scope_code is null or division_scope_code ~ '^[A-Z0-9_-]{1,30}$');
+comment on column public.demo_access_packages.campus_id is
+  'Optional campus boundary for this access package; NULL means all campuses.';
+comment on column public.demo_access_packages.division_id is
+  'Optional division boundary for this access package; NULL means all divisions.';
 
-comment on column public.demo_access_packages.campus_scope_code is
-  'Optional campus code within the package workspace institution; NULL means all campuses.';
-comment on column public.demo_access_packages.division_scope_code is
-  'Optional division code within the package workspace institution; NULL means all divisions.';
-
--- Renewal creates a replacement package; carry both restrictions forward.
 create or replace function public.preserve_demo_package_scope()
 returns trigger
 language plpgsql
@@ -29,17 +20,14 @@ as $$
 declare
   previous_scope record;
 begin
-  if new.campus_scope_code is null and new.division_scope_code is null then
-    select dap.campus_scope_code, dap.division_scope_code
-      into previous_scope
+  if new.campus_id is null and new.division_id is null then
+    select dap.campus_id, dap.division_id into previous_scope
     from public.demo_access_packages dap
     where dap.demo_workspace_id = new.demo_workspace_id
-    order by dap.created_at desc
-    limit 1;
-
+    order by dap.created_at desc limit 1;
     if found then
-      new.campus_scope_code := previous_scope.campus_scope_code;
-      new.division_scope_code := previous_scope.division_scope_code;
+      new.campus_id := previous_scope.campus_id;
+      new.division_id := previous_scope.division_id;
     end if;
   end if;
   return new;
@@ -50,12 +38,10 @@ drop trigger if exists preserve_demo_package_scope_before_insert on public.demo_
 create trigger preserve_demo_package_scope_before_insert
 before insert on public.demo_access_packages
 for each row execute function public.preserve_demo_package_scope();
-
 revoke all on function public.preserve_demo_package_scope() from public, anon, authenticated;
 
--- Ten-argument owner-only provisioning RPC. The existing eight-argument
--- overload still performs the atomic tenant/workspace/package creation and
--- binds the trusted role. This overload then validates and binds scope.
+-- Owner-only provisioning overload. Resolve supplied codes within the newly
+-- created institution, then persist the resulting UUID boundaries.
 create or replace function public.provision_demo_workspace(
   p_prospect_id uuid,
   p_institution_slug text,
@@ -78,12 +64,18 @@ declare
   result_row record;
   clean_campus_code text := nullif(upper(trim(coalesce(p_campus_code, ''))), '');
   clean_division_code text := nullif(upper(trim(coalesce(p_division_code, ''))), '');
+  resolved_campus_id uuid;
+  resolved_division_id uuid;
 begin
-  if clean_campus_code is not null and clean_campus_code !~ '^[A-Z0-9_-]{1,30}$' then
-    raise exception 'invalid_campus_scope' using errcode = '22023';
+  if clean_campus_code is not null then
+    if clean_campus_code !~ '^[A-Z0-9_-]{1,30}$' then
+      raise exception 'invalid_campus_scope' using errcode = '22023';
+    end if;
   end if;
-  if clean_division_code is not null and clean_division_code !~ '^[A-Z0-9_-]{1,30}$' then
-    raise exception 'invalid_division_scope' using errcode = '22023';
+  if clean_division_code is not null then
+    if clean_division_code !~ '^[A-Z0-9_-]{1,30}$' then
+      raise exception 'invalid_division_scope' using errcode = '22023';
+    end if;
   end if;
 
   select * into result_row
@@ -92,24 +84,28 @@ begin
     p_expires_at, p_max_activations, p_max_concurrent_sessions, p_demo_role
   );
 
-  if clean_campus_code is not null and not exists (
-    select 1 from public.campuses c
+  if clean_campus_code is not null then
+    select c.id into resolved_campus_id
+    from public.campuses c
     where c.institution_id = result_row.institution_id
-      and c.code = clean_campus_code and c.status = 'active'
-  ) then
-    raise exception 'campus_scope_not_found' using errcode = '22023';
+      and c.code = clean_campus_code and c.status = 'active';
+    if resolved_campus_id is null then
+      raise exception 'campus_scope_not_found' using errcode = '22023';
+    end if;
   end if;
-  if clean_division_code is not null and not exists (
-    select 1 from public.divisions d
+
+  if clean_division_code is not null then
+    select d.id into resolved_division_id
+    from public.divisions d
     where d.institution_id = result_row.institution_id
-      and d.code = clean_division_code and d.status = 'active'
-  ) then
-    raise exception 'division_scope_not_found' using errcode = '22023';
+      and d.code = clean_division_code and d.status = 'active';
+    if resolved_division_id is null then
+      raise exception 'division_scope_not_found' using errcode = '22023';
+    end if;
   end if;
 
   update public.demo_access_packages dap
-  set campus_scope_code = clean_campus_code,
-      division_scope_code = clean_division_code
+  set campus_id = resolved_campus_id, division_id = resolved_division_id
   where dap.code_hash = p_code_hash;
 
   return query select result_row.workspace_id, result_row.package_id, result_row.institution_id;
@@ -119,8 +115,6 @@ $$;
 revoke all on function public.provision_demo_workspace(uuid,text,text,text,timestamptz,integer,integer,text,text,text) from public, anon;
 grant execute on function public.provision_demo_workspace(uuid,text,text,text,timestamptz,integer,integer,text,text,text) to authenticated;
 
--- Scope-aware package membership. The package's own institution is used to
--- resolve its scope codes, and participant role must match the package role.
 create or replace function public.has_demo_workspace_scope(
   requested_institution_id uuid,
   requested_campus_id uuid,
@@ -149,29 +143,20 @@ as $$
       and (allowed_roles is null or dp.demo_role = any(allowed_roles))
       and dap.revoked_at is null
       and dap.starts_at <= now() and dap.expires_at > now()
-      and (
-        dap.campus_scope_code is null
-        or exists (
-          select 1 from public.campuses c
-          where c.institution_id = dw.institution_id
-            and c.code = dap.campus_scope_code
-            and c.id = requested_campus_id
-            and c.status = 'active'
-        )
-      )
-      and (
-        dap.division_scope_code is null
-        or exists (
-          select 1 from public.divisions d
-          where d.institution_id = dw.institution_id
-            and d.code = dap.division_scope_code
-            and d.id = requested_division_id
-            and d.status = 'active'
-        )
-      )
+      and (dap.campus_id is null or dap.campus_id = requested_campus_id)
+      and (dap.division_id is null or dap.division_id = requested_division_id)
+      and (dap.campus_id is null or exists (
+        select 1 from public.campuses c
+        where c.id = dap.campus_id and c.institution_id = dw.institution_id and c.status = 'active'
+      ))
+      and (dap.division_id is null or exists (
+        select 1 from public.divisions d
+        where d.id = dap.division_id and d.institution_id = dw.institution_id and d.status = 'active'
+      ))
   );
 $$;
 
+-- Subject catalogue rows are division-scoped and shared across campuses.
 create or replace function public.has_demo_workspace_division_scope(
   requested_institution_id uuid,
   requested_division_id uuid,
@@ -199,16 +184,11 @@ as $$
       and (allowed_roles is null or dp.demo_role = any(allowed_roles))
       and dap.revoked_at is null
       and dap.starts_at <= now() and dap.expires_at > now()
-      and (
-        dap.division_scope_code is null
-        or exists (
-          select 1 from public.divisions d
-          where d.institution_id = dw.institution_id
-            and d.code = dap.division_scope_code
-            and d.id = requested_division_id
-            and d.status = 'active'
-        )
-      )
+      and (dap.division_id is null or dap.division_id = requested_division_id)
+      and (dap.division_id is null or exists (
+        select 1 from public.divisions d
+        where d.id = dap.division_id and d.institution_id = dw.institution_id and d.status = 'active'
+      ))
   );
 $$;
 
@@ -238,8 +218,7 @@ as $$
       and (allowed_roles is null or dp.demo_role = any(allowed_roles))
       and dap.revoked_at is null
       and dap.starts_at <= now() and dap.expires_at > now()
-      and dap.campus_scope_code is null
-      and dap.division_scope_code is null
+      and dap.campus_id is null and dap.division_id is null
   );
 $$;
 
@@ -250,7 +229,7 @@ grant execute on function public.has_demo_workspace_scope(uuid,uuid,uuid,text[])
 grant execute on function public.has_demo_workspace_division_scope(uuid,uuid,text[]) to authenticated;
 grant execute on function public.has_demo_workspace_global_role(uuid,text[]) to authenticated;
 
--- Admissions and student records: every row is checked against both scope axes.
+-- Admissions and student records: enforce both campus and division boundaries.
 drop policy if exists admission_enquiries_read on public.admission_enquiries;
 create policy admission_enquiries_read on public.admission_enquiries for select to authenticated
 using (
@@ -313,7 +292,7 @@ using (
   or public.has_demo_workspace_scope(institution_id,campus_id,division_id,array['proprietor','school_administrator']::text[])
 );
 
--- Academic structure: classes and assignments follow both scope axes.
+-- Classes and class-subject assignments inherit their class campus/division.
 drop policy if exists school_classes_read on public.school_classes;
 create policy school_classes_read on public.school_classes for select to authenticated
 using (
@@ -343,50 +322,39 @@ using (
   or public.has_demo_workspace_scope(institution_id,campus_id,division_id,array['proprietor','school_administrator']::text[])
 );
 
--- Subject catalogues are division-scoped and shared across campuses.
+-- Subject catalogue entries are shared across campuses but still division-scoped.
 drop policy if exists subjects_read on public.subjects;
 create policy subjects_read on public.subjects for select to authenticated
 using (
-  (division_id is null and (
-    public.has_institution_role(institution_id,array['proprietor','school_administrator','principal','teacher']::text[])
-    or public.has_demo_workspace_global_role(institution_id,array['proprietor','school_administrator','principal','teacher']::text[])
-  ))
-  or (division_id is not null and (
-    public.has_institution_division_role(institution_id,division_id,array['proprietor','school_administrator','principal','teacher']::text[])
-    or public.has_demo_workspace_division_scope(institution_id,division_id,array['proprietor','school_administrator','principal','teacher']::text[])
-  ))
+  public.has_institution_role(institution_id,array['proprietor','school_administrator','principal','teacher']::text[])
+  or public.has_demo_workspace_division_scope(institution_id,division_id,array['proprietor','school_administrator','principal','teacher']::text[])
 );
 drop policy if exists subjects_insert on public.subjects;
 create policy subjects_insert on public.subjects for insert to authenticated
 with check (
   public.has_institution_role(institution_id,array['proprietor','school_administrator']::text[])
   or (division_id is not null and public.has_institution_division_role(institution_id,division_id,array['principal']::text[]))
-  or (division_id is null and public.has_demo_workspace_global_role(institution_id,array['proprietor','school_administrator']::text[]))
-  or (division_id is not null and public.has_demo_workspace_division_scope(institution_id,division_id,array['proprietor','school_administrator','principal']::text[]))
+  or public.has_demo_workspace_division_scope(institution_id,division_id,array['proprietor','school_administrator','principal']::text[])
 );
 drop policy if exists subjects_update on public.subjects;
 create policy subjects_update on public.subjects for update to authenticated
 using (
   public.has_institution_role(institution_id,array['proprietor','school_administrator']::text[])
   or (division_id is not null and public.has_institution_division_role(institution_id,division_id,array['principal']::text[]))
-  or (division_id is null and public.has_demo_workspace_global_role(institution_id,array['proprietor','school_administrator']::text[]))
-  or (division_id is not null and public.has_demo_workspace_division_scope(institution_id,division_id,array['proprietor','school_administrator','principal']::text[]))
+  or public.has_demo_workspace_division_scope(institution_id,division_id,array['proprietor','school_administrator','principal']::text[])
 )
 with check (
   public.has_institution_role(institution_id,array['proprietor','school_administrator']::text[])
   or (division_id is not null and public.has_institution_division_role(institution_id,division_id,array['principal']::text[]))
-  or (division_id is null and public.has_demo_workspace_global_role(institution_id,array['proprietor','school_administrator']::text[]))
-  or (division_id is not null and public.has_demo_workspace_division_scope(institution_id,division_id,array['proprietor','school_administrator','principal']::text[]))
+  or public.has_demo_workspace_division_scope(institution_id,division_id,array['proprietor','school_administrator','principal']::text[])
 );
 drop policy if exists subjects_delete on public.subjects;
 create policy subjects_delete on public.subjects for delete to authenticated
 using (
   public.has_institution_role(institution_id,array['proprietor','school_administrator']::text[])
-  or (division_id is null and public.has_demo_workspace_global_role(institution_id,array['proprietor','school_administrator']::text[]))
-  or (division_id is not null and public.has_demo_workspace_division_scope(institution_id,division_id,array['proprietor','school_administrator']::text[]))
+  or public.has_demo_workspace_division_scope(institution_id,division_id,array['proprietor','school_administrator']::text[])
 );
 
--- Class-subject assignment and timetable policies derive scope from the class.
 drop policy if exists class_subjects_read on public.class_subjects;
 create policy class_subjects_read on public.class_subjects for select to authenticated
 using (exists (
@@ -418,7 +386,7 @@ using (exists (
     )
 ));
 
--- Staff and timetable entries use the same class/campus/division boundary.
+-- Staff and timetable policies enforce the class or staff row's own scope.
 drop policy if exists school_staff_read on public.school_staff;
 create policy school_staff_read on public.school_staff for select to authenticated
 using (
@@ -502,8 +470,8 @@ using (exists (
     )
 ));
 
--- Academic calendar is institution-wide. Scoped packages may read it, but only
--- an unscoped school manager may modify the shared calendar.
+-- Calendar rows are institution-wide. Scoped packages may read the calendar,
+-- but only a school-wide manager package may change it.
 drop policy if exists academic_years_demo_manager_write on public.academic_years;
 create policy academic_years_demo_manager_write on public.academic_years
 for all to authenticated
@@ -514,4 +482,3 @@ create policy terms_demo_manager_write on public.terms
 for all to authenticated
 using (public.has_demo_workspace_global_role(institution_id,array['proprietor','school_administrator','principal']::text[]))
 with check (public.has_demo_workspace_global_role(institution_id,array['proprietor','school_administrator','principal']::text[]));
-
