@@ -10,7 +10,8 @@ export default function ThemeToggle() {
     const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
     const nextDark = saved ? saved === "dark" : prefersDark;
     document.documentElement.dataset.theme = nextDark ? "dark" : "light";
-    setDark(nextDark);
+    const syncState = window.setTimeout(() => setDark(nextDark), 0);
+    return () => window.clearTimeout(syncState);
   }, []);
 
   function toggle() {
