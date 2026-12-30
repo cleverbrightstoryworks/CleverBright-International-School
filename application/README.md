@@ -21,9 +21,9 @@ This directory contains the server-capable Next.js application. The existing roo
 
 ## Apply the database migrations
 
-In the Supabase dashboard, open **SQL Editor** and run the SQL migration files in `supabase/migrations/` in numeric order, from `0001` through `0009`. Run each file once, in order. Do not skip migrations.
+In the Supabase dashboard, open **SQL Editor** and run the SQL migration files in `supabase/migrations/` in numeric order, from `0001` through `0010`. Run each file once, in order. Do not skip migrations.
 
-The migrations create the school tenant structure, secure prospect demo access, verified enrolment, owner management, session telemetry, admissions enquiries and student records.
+The migrations create the school tenant structure, secure prospect demo access, verified enrolment, owner management, session telemetry, admissions enquiries, student records and academic classes, subjects and curriculum assignments.
 
 ## Configure Supabase Auth
 
@@ -53,12 +53,13 @@ Do not enable unrestricted public sign-up. The intended demo registration flow i
 - Owner package inventory, usage summary, code rotation/renewal and revocation.
 - Admissions enquiry capture and status pipeline.
 - Student register, generated student numbers and optional linkage to admissions enquiries.
+- Academic class register, division-aware subject catalogue and term-specific class-subject assignments.
 
 Other school modules are being built in staged vertical slices. A module should not be treated as production-ready merely because its preview route is visible.
 
 ## Verification and production readiness
 
-GitHub Actions applies all nine SQL migrations to a PostgreSQL 15 test database and runs `supabase/tests/demo_access_integration.sql`. This verifies key database workflows in CI, but it is not a substitute for testing against a real hosted Supabase project with actual Auth users, JWT claims, email delivery, redirect allowlists and browser sessions.
+GitHub Actions applies all ten SQL migrations to a PostgreSQL 15 test database and runs `supabase/tests/demo_access_integration.sql`. This verifies key database workflows in CI, but it is not a substitute for testing against a real hosted Supabase project with actual Auth users, JWT claims, email delivery, redirect allowlists and browser sessions.
 
 Before using real school information, complete hosted Supabase end-to-end testing and a security review of all Row Level Security policies. Use synthetic data only in prospect demonstrations; do not import real student, family, staff or financial records into a prospect demo.
 
