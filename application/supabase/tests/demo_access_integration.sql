@@ -1,4 +1,4 @@
--- Database integration test for migrations 0001–0011.
+-- Database integration test for migrations 0001–0012.
 -- Runs against PostgreSQL with a minimal Supabase Auth compatibility schema.
 
 do $$
@@ -71,6 +71,17 @@ begin
     'school_administrator', repeat('b', 64)
   );
   perform public.complete_demo_enrollment(repeat('b', 64));
+
+  -- A recipient attempting to request a proprietor role must still receive
+  -- the owner-assigned role bound to the package.
+  perform public.request_demo_enrollment(
+    repeat('a', 64), 'outsider@other.test', 'Untrusted Role Request',
+    'proprietor', repeat('c', 64)
+  );
+  if (select dei.demo_role from public.demo_enrollment_intents dei
+      where dei.intent_hash = repeat('c', 64)) <> 'school_administrator' then
+    raise exception 'recipient-controlled role escalation was not blocked';
+  end if;
 
   select count(*) into v_visible_count from public.get_my_demo_workspaces();
   if v_visible_count <> 1 then
