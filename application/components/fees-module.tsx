@@ -14,7 +14,7 @@ type Schedule = {
   id: string; name: string; billing_period: string; amount: number; currency_code: string;
   campus_id: string | null; division_id: string | null; status: string; description: string | null;
 };
-type Student = { id: string; student_number: string; first_name: string; last_name: string; campus_id: string | null; division_id: string | null };
+type Student = { id: string; student_number: string; first_name: string; last_name: string; campus_id: string | null; division_id: string | null; status: string };
 type Invoice = {
   id: string; invoice_number: string; student_id: string; description: string; amount_due: number;
   currency_code: string; due_date: string; campus_id: string | null; division_id: string | null; created_at: string;
