@@ -24,6 +24,9 @@ declare
   v_subject_id uuid;
   v_assignment_id uuid;
   v_division_id uuid;
+  v_other_division_id uuid;
+  v_campus_id uuid;
+  v_other_campus_id uuid;
   v_staff_id uuid;
   v_second_staff_id uuid;
   v_second_class_id uuid;
@@ -139,6 +142,40 @@ begin
 
   select id into v_division_id from public.divisions
   where institution_id = v_institution_id order by name limit 1;
+
+  select id into v_other_division_id from public.divisions
+  where institution_id = v_institution_id and id <> v_division_id
+  order by name limit 1;
+
+  select id into v_campus_id from public.campuses
+  where institution_id = v_institution_id and code = 'MAIN';
+
+  insert into public.campuses (institution_id, name, code)
+  values (v_institution_id, 'Satellite Campus', 'SATELLITE')
+  returning id into v_other_campus_id;
+
+  update public.demo_access_packages
+  set campus_id = v_campus_id, division_id = v_division_id
+  where id = v_package_id;
+
+  if not public.has_demo_workspace_scope(
+    v_institution_id, v_campus_id, v_division_id,
+    array['school_administrator']::text[]
+  ) then
+    raise exception 'scoped demo package should allow its assigned campus and division';
+  end if;
+  if public.has_demo_workspace_scope(
+    v_institution_id, v_other_campus_id, v_division_id,
+    array['school_administrator']::text[]
+  ) then
+    raise exception 'scoped demo package must not allow another campus';
+  end if;
+  if public.has_demo_workspace_scope(
+    v_institution_id, v_campus_id, v_other_division_id,
+    array['school_administrator']::text[]
+  ) then
+    raise exception 'scoped demo package must not allow another division';
+  end if;
 
   insert into public.academic_years (
     institution_id, name, starts_on, ends_on, status
@@ -273,7 +310,17 @@ begin
     v_package_id, repeat('c', 64), 'Renewed preview', now() + interval '21 days', 5, 2
   );
 
-  -- Renewal must preserve the trusted role assigned by the owner.
+  -- Renewal must preserve the trusted role and campus/division scope.
+  if not exists (
+    select 1 from public.demo_access_packages dap
+    where dap.id = v_new_package_id
+      and dap.campus_id = v_campus_id
+      and dap.division_id = v_division_id
+      and dap.demo_role = 'school_administrator'
+  ) then
+    raise exception 'package renewal did not preserve its role and campus/division scope';
+  end if;
+
   v_teacher_renewed_package_id := public.renew_demo_access_package(
     v_second_package_id, repeat('e', 64), 'Teacher renewal', now() + interval '21 days', 3, 1
   );
