@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ThemeToggle from "./components/ThemeToggle";
 
 const asset = (name: string) => {
   const uploadedImages: Record<string, string> = {
@@ -43,6 +44,9 @@ export default function HomePage() {
           <Link href="#divisions">Divisions</Link>
           <Link href="#institution">How it works</Link>
           <Link href="#capabilities">Capabilities</Link>
+          <Link href="#gallery">Gallery</Link>
+          <Link href="#parent-faq">Parent FAQ</Link>
+          <ThemeToggle />
           <Link href="/redeem">Explore platform</Link>
           <Link className="school-platform-login" href="/login">Portal sign in ↗</Link>
         </nav>
@@ -108,6 +112,39 @@ export default function HomePage() {
         </div>
         <div className="principle-list">
           {principles.map((item) => <article className="principle-row" key={item.number}><span>{item.number}</span><div><h3>{item.title}</h3><p>{item.text}</p></div></article>)}
+        </div>
+      </section>
+
+      <section className="school-gallery-section" id="gallery" aria-labelledby="gallery-title">
+        <div className="section-heading">
+          <div><p className="eyebrow">A GLIMPSE OF SCHOOL LIFE</p><h2 id="gallery-title">Spaces to learn, discover and grow.</h2></div>
+          <p>A visual introduction to the kinds of learning spaces and experiences families can explore. Images are illustrative and do not claim to show actual school events.</p>
+        </div>
+        <div className="school-gallery-grid">
+          <figure className="school-gallery-item school-gallery-wide"><img src="https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1400&q=85" alt="Bright, welcoming classroom learning space" loading="lazy" /><figcaption>Learning spaces</figcaption></figure>
+          <figure className="school-gallery-item"><img src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=900&q=85" alt="Students learning together in a classroom" loading="lazy" /><figcaption>Collaborative learning</figcaption></figure>
+          <figure className="school-gallery-item"><img src="https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=900&q=85" alt="Modern school classroom interior" loading="lazy" /><figcaption>Classroom environment</figcaption></figure>
+          <figure className="school-gallery-item"><img src="https://images.unsplash.com/photo-1560785496-3c9d27877182?auto=format&fit=crop&w=900&q=85" alt="School library and reading area" loading="lazy" /><figcaption>Reading and discovery</figcaption></figure>
+          <figure className="school-gallery-item"><img src="https://images.unsplash.com/photo-1588072432836-e10032774350?auto=format&fit=crop&w=900&q=85" alt="Learning materials arranged for classroom activities" loading="lazy" /><figcaption>Hands-on learning</figcaption></figure>
+          <figure className="school-gallery-item school-gallery-wide"><img src="https://images.unsplash.com/photo-1577896851231-70ef18881754?auto=format&fit=crop&w=1400&q=85" alt="Teacher supporting students during a lesson" loading="lazy" /><figcaption>Guided learning</figcaption></figure>
+        </div>
+        <p className="gallery-disclaimer">Illustrative photography. Replace with verified school photographs when available.</p>
+      </section>
+
+      <section className="parent-faq-section" id="parent-faq" aria-labelledby="parent-faq-title">
+        <div className="section-heading">
+          <div><p className="eyebrow">HELPFUL INFORMATION FOR FAMILIES</p><h2 id="parent-faq-title">Questions parents often ask.</h2></div>
+          <p>Clear starting points for families considering the school. For details specific to a child's circumstances, contact the school directly.</p>
+        </div>
+        <div className="parent-faq-list">
+          <details><summary>Which age groups and classes does the school cater for?</summary><p>The school is structured around Nursery, Primary and Secondary divisions. Age placement and class entry requirements should be confirmed with the admissions team.</p></details>
+          <details><summary>How do I enquire about admission?</summary><p>Begin with an admissions enquiry through the school's official contact channel. The admissions team can explain availability, entry requirements, assessments and the documents needed.</p></details>
+          <details><summary>Can I visit the school before making a decision?</summary><p>Families should contact the school to ask about arranging a visit, meeting the appropriate staff and learning more about the learning environment.</p></details>
+          <details><summary>How can I find out about school fees and payment arrangements?</summary><p>Fee schedules can vary by division, class and school year. Request the current approved fee information directly from the school before making payment.</p></details>
+          <details><summary>What documents may be needed for admission?</summary><p>Requirements can depend on the child's age and previous school history. The admissions team will provide the current checklist, which may include prior academic records and relevant identity or age documentation.</p></details>
+          <details><summary>How will parents receive updates about their child?</summary><p>Ask the school which official channels it uses for notices, meetings, progress updates and urgent communication, and how parent or guardian contact details are verified.</p></details>
+          <details><summary>What support is available if my child needs additional help?</summary><p>Discuss your child's learning needs privately with the school so staff can explain the support, referral or accommodation options they can genuinely provide.</p></details>
+          <details><summary>How do I know which campus or division is right?</summary><p>The admissions team can help clarify the appropriate division and campus based on the child's age, class history, availability and the school's current structure.</p></details>
         </div>
       </section>
 
