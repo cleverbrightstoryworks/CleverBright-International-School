@@ -144,7 +144,7 @@ as $$
       and dap.revoked_at is null
       and dap.starts_at <= now() and dap.expires_at > now()
       and (dap.campus_id is null or dap.campus_id = requested_campus_id)
-      and (requested_division_id is null or dap.division_id is null or dap.division_id = requested_division_id)
+      and (dap.division_id is null or dap.division_id = requested_division_id)
       and (dap.campus_id is null or exists (
         select 1 from public.campuses c
         where c.id = dap.campus_id and c.institution_id = dw.institution_id and c.status = 'active'
