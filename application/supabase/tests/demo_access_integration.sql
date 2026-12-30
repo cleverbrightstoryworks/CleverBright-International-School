@@ -65,12 +65,20 @@ begin
   select provisioned.workspace_id, provisioned.package_id into v_second_workspace_id, v_second_package_id
   from public.provision_demo_workspace(
     v_second_prospect_id, 'second-prospect-school', repeat('d', 64), 'Second preview',
-    now() + interval '14 days', 3, 1, 'teacher'
+    now() + interval '14 days', 3, 1, 'teacher', 'MAIN', 'PRIMARY'
   ) as provisioned;
 
-  if (select dap.demo_role from public.demo_access_packages dap
-      where dap.demo_workspace_id = v_second_workspace_id) <> 'teacher' then
-    raise exception 'owner-selected package role was not persisted';
+  if not exists (
+    select 1
+    from public.demo_access_packages dap
+    join public.campuses c on c.id = dap.campus_id
+    join public.divisions d on d.id = dap.division_id
+    where dap.demo_workspace_id = v_second_workspace_id
+      and dap.demo_role = 'teacher'
+      and c.code = 'MAIN'
+      and d.code = 'PRIMARY'
+  ) then
+    raise exception 'owner-selected role and campus/division scope were not persisted';
   end if;
 
   perform set_config('request.jwt.claim.sub', v_participant_id::text, true);
