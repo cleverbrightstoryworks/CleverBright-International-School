@@ -60,8 +60,13 @@ begin
   select provisioned.workspace_id into v_second_workspace_id
   from public.provision_demo_workspace(
     v_second_prospect_id, 'second-prospect-school', repeat('d', 64), 'Second preview',
-    now() + interval '14 days', 3, 1
+    now() + interval '14 days', 3, 1, 'teacher'
   ) as provisioned;
+
+  if (select dap.demo_role from public.demo_access_packages dap
+      where dap.demo_workspace_id = v_second_workspace_id) <> 'teacher' then
+    raise exception 'owner-selected package role was not persisted';
+  end if;
 
   perform set_config('request.jwt.claim.sub', v_participant_id::text, true);
   perform set_config('request.jwt.claims', jsonb_build_object('sub', v_participant_id, 'email', 'admin@prospect.test')::text, true);
