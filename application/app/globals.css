@@ -707,3 +707,62 @@ html, body { width: 100%; max-width: 100%; overflow-x: clip; }
   .school-platform-nav .school-platform-login { padding-inline: 9px; }
   .school-welcome-ribbon { gap: 7px 8px; font-size: 7px; }
 }
+
+
+/* Family-facing gallery, FAQ and accessible appearance controls. */
+.school-theme-toggle {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 36px; padding: 0 11px; border: 1px solid #d9d2c4; border-radius: 3px;
+  color: #142b4b; background: transparent; font: inherit; font-size: 10px;
+  font-weight: 700; cursor: pointer; white-space: nowrap;
+}
+.school-theme-toggle:hover { background: rgba(20,43,75,.06); }
+.school-theme-toggle > span:first-child { font-size: 15px; line-height: 1; }
+.school-gallery-section, .parent-faq-section { padding: 78px 0 86px; border-top: 1px solid var(--line); }
+.school-gallery-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 190px; gap: 13px; }
+.school-gallery-item { position: relative; min-width: 0; margin: 0; overflow: hidden; background: #e7e9e6; }
+.school-gallery-item.school-gallery-wide { grid-column: span 2; }
+.school-gallery-item img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
+.school-gallery-item:hover img { transform: scale(1.035); }
+.school-gallery-item figcaption { position: absolute; right: 0; bottom: 0; left: 0; padding: 30px 16px 13px; color: #fff; background: linear-gradient(transparent, rgba(10,25,43,.78)); font-size: 11px; font-weight: 700; letter-spacing: .03em; }
+.gallery-disclaimer { margin: 13px 0 0; color: var(--muted); font-size: 9px; line-height: 1.6; }
+.parent-faq-section { padding-top: 72px; }
+.parent-faq-list { border-top: 1px solid var(--line); }
+.parent-faq-list details { border-bottom: 1px solid var(--line); }
+.parent-faq-list summary { position: relative; padding: 20px 42px 20px 2px; color: var(--ink); font-family: "Playfair Display", Georgia, serif; font-size: 18px; line-height: 1.45; cursor: pointer; list-style: none; }
+.parent-faq-list summary::-webkit-details-marker { display: none; }
+.parent-faq-list summary::after { position: absolute; right: 8px; top: 19px; color: #e76b55; content: "+"; font: 24px/1 "DM Sans", Arial, sans-serif; }
+.parent-faq-list details[open] summary::after { content: "−"; }
+.parent-faq-list details p { max-width: 760px; margin: -3px 0 21px; color: var(--muted); font-size: 12px; line-height: 1.85; }
+html[data-theme="dark"] { color-scheme: dark; --ink: #edf1f6; --muted: #aeb8c6; --paper: #101a29; --surface: #172438; --line: #2a3a50; --green: #8fb6ed; --green-soft: #1d3049; --gold: #e4c47b; background: var(--paper); }
+html[data-theme="dark"] body { color: var(--ink); background: var(--paper); }
+html[data-theme="dark"] .public-school-home { color: var(--ink); }
+html[data-theme="dark"] .school-platform-topbar { background: rgba(16,26,41,.97); border-color: var(--line); }
+html[data-theme="dark"] .school-platform-brand, html[data-theme="dark"] .school-platform-nav a { color: #edf1f6; }
+html[data-theme="dark"] .school-platform-brand small { color: #aeb8c6; }
+html[data-theme="dark"] .school-theme-toggle { color: #f2d58f; border-color: #53647b; }
+html[data-theme="dark"] .school-theme-toggle:hover { background: #263952; }
+html[data-theme="dark"] .division-image-card, html[data-theme="dark"] .value-module-card { color: var(--ink); background: var(--surface); border-color: var(--line); }
+html[data-theme="dark"] .division-image-copy p, html[data-theme="dark"] .value-module-card > p, html[data-theme="dark"] .institution-copy > p:not(.eyebrow), html[data-theme="dark"] .governance-heading > p:not(.eyebrow), html[data-theme="dark"] .principle-row p, html[data-theme="dark"] .closing-section > p:not(.eyebrow) { color: var(--muted); }
+html[data-theme="dark"] .institution-section, html[data-theme="dark"] .governance-section, html[data-theme="dark"] .school-gallery-section, html[data-theme="dark"] .parent-faq-section { border-color: var(--line); }
+html[data-theme="dark"] .parent-faq-list details { border-color: var(--line); }
+html[data-theme="dark"] .parent-faq-list summary { color: var(--ink); }
+html[data-theme="dark"] .parent-faq-list details p { color: var(--muted); }
+html[data-theme="dark"] .public-school-home .footer { background: #0b1421; color: #e9edf4; border-color: #2a3a50; }
+html[data-theme="dark"] .institution-note { background: #203d60; }
+html[data-theme="dark"] .module-outcome strong, html[data-theme="dark"] .public-school-home .module-arrow, html[data-theme="dark"] .public-school-home .text-link { color: #a9caff; }
+html[data-theme="dark"] .school-welcome-ribbon { background: #263b57; color: #f4d477; }
+@media (max-width: 900px) {
+  .school-gallery-grid { grid-auto-rows: 170px; }
+  .school-platform-nav { align-items: center; }
+}
+@media (max-width: 640px) {
+  .school-gallery-section, .parent-faq-section { padding: 54px 0 62px; }
+  .school-gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 145px; gap: 9px; }
+  .school-gallery-item.school-gallery-wide { grid-column: span 2; }
+  .school-gallery-item figcaption { padding: 25px 10px 10px; font-size: 9px; }
+  .parent-faq-list summary { padding: 17px 34px 17px 0; font-size: 16px; }
+  .parent-faq-list summary::after { top: 16px; right: 4px; }
+  .school-theme-toggle { width: 100%; justify-content: flex-start; min-height: 38px; margin: 2px 0 8px; }
+}
+@media (prefers-reduced-motion: reduce) { .school-gallery-item img { transition: none; } }
