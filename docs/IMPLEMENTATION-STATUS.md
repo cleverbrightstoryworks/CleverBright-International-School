@@ -1,69 +1,95 @@
 # CleverBright International School — Implementation Status
 
-**Status date:** 2026-12-26  
-**Working branch:** `build/nextjs-foundation`
+**Status date:** 2026-12-30  
+**Primary working branch:** `build/nextjs-foundation`  
+**Main implementation pull request:** [#1](https://github.com/cleverbrightstoryworks/CleverBright-International-School/pull/1)
 
-## Confirmed baseline
+## Confirmed project baseline
 
-- [x] Dedicated repository exists.
-- [x] Existing public school demonstration is present at repository root.
-- [x] Product requirements document is present.
-- [x] Database and permission architecture document is present.
-- [x] Demo access and usage analytics requirements are present.
-- [x] Shared PostgreSQL database with tenant isolation selected as the initial model.
-- [x] Next.js + TypeScript + Supabase baseline selected in the requirements.
-- [x] Preserve the static root website while building the application separately.
+- [x] Dedicated GitHub repository exists.
+- [x] Existing root-level static school website and its assets are preserved.
+- [x] Product requirements and database/permission architecture documents are present.
+- [x] Separate Next.js application lives under `application/`.
+- [x] Stack: Next.js 16.5.3, React 19.3.1, TypeScript and Supabase.
+- [x] School divisions (Nursery, Primary and Secondary) are modelled separately from physical campuses.
+- [x] Multi-campus institutional structure is supported by the tenancy model.
+- [x] Prospect demo workspaces are designed to be isolated by institution.
 
-## Current implementation milestone
+## Implemented application capabilities
 
-- [x] Create isolated Next.js application directory.
-- [x] Add package manifest and development scripts (Next.js 16.5.3, React 19.3.1).
-- [x] Add TypeScript and Next.js configuration.
-- [x] Add application root layout and responsive foundation screen.
-- [x] Add portal sign-in/sign-out server actions and Supabase session-refresh proxy.
-- [x] Add server-protected school portal and owner-only control centre route foundations.
-- [x] Add environment-variable example without real credentials.
-- [x] Add Supabase browser/server client factories using only public client configuration.
-- [x] Add initial Supabase local project configuration and core tenancy/demo SQL migration.
-- [x] Document local setup and security boundaries.
-- [x] Document the one-time first-owner bootstrap procedure.
+- [x] Supabase browser/server client factories and public environment validation.
+- [x] Server-side sign-in/sign-out and session refresh using the Next.js proxy convention.
+- [x] Authenticated school portal route with tenant-scoped workspace access.
+- [x] Private CleverBright owner Control Centre with server-side owner-registry checks.
+- [x] Owner prospect creation and audit logging.
+- [x] Owner demo workspace provisioning, one-time access-code display, hashed code storage, expiry, activation limits, concurrency limits, renewal/rotation and revocation.
+- [x] Code-gated, email-verified demo participant enrolment.
+- [x] Isolated prospect workspace access and module navigation.
+- [x] Demo session start, heartbeat, page-view and end telemetry.
+- [x] Admissions enquiry capture and status pipeline.
+- [x] Student register, generated student numbers and optional linkage to admissions enquiries.
+- [x] Campus and division assignment foundations.
+- [x] Public application homepage content explaining institutional value and the connected platform.
 
-## Current verification and remaining work
+## Database and verification
 
-- [x] Install dependencies, type-check, lint and run a production build in GitHub Actions on commit `6cc2f1d`.
-- [x] Apply migrations 0001–0009 to PostgreSQL 15 in CI and run the demo-access, admissions and student-record integration tests.
-- [ ] Provision Supabase development project.
-- [x] Add public-environment validation and browser/server Supabase client factories.
-- [x] Add versioned database migrations for institutions, owner registry, prospects, demo workspaces/packages, demo participants, sessions, usage events, audit events, campuses, divisions, academic years, terms, profiles, role assignments and explicit control-plane privileges.
-- [x] Add initial RLS policies and explicit control-plane table privileges; access-code hashes, participants, account links and session records have no direct browser table grants.
-- [ ] Apply migrations 0001–0009 to the actual Supabase development project and verify Supabase Auth/redirect configuration.
-- [x] Add PostgreSQL integration coverage for isolated prospect workspaces, verified enrolment, session telemetry, code renewal/revocation, admissions and student creation.
-- [ ] Extend automated tests to exercise Supabase JWT/RLS policies using real authenticated and anon database roles.
-- [x] Add server-checked database RPCs for owner-only provisioning, access-code redemption and participant session telemetry (migrations 0003, 0005–0007).
-- [x] Add atomic owner-only demo workspace provisioning, hashed access-code redemption and revocation RPCs (migrations 0003 and 0005).
-- [x] Enforce code expiry, activation caps, workspace isolation and concurrent-session limits in database functions.
-- [x] Add authenticated session-start, heartbeat, page-view and end-session telemetry functions with bounded active-time increments (migrations 0003, 0005 and 0007).
-- [x] Add owner UI for issuing, listing, renewing/rotating and revoking demo packages; raw codes are displayed once and never persisted.
-- [x] Add owner usage summaries for activations, participants, active minutes and last activity (migration 0006).
-- [x] Build code-gated, email-verified participant enrolment, callback and workspace access flow (migration 0005).
-- [x] Connect workspace/module route telemetry to authenticated session start, heartbeat and end functions.
-- [x] Implement the first role-aware admissions enquiry pipeline and student register with campus/division assignment and tenant-scoped database policies.
-- [ ] Implement academic, finance, staff and communications workflows and extend RLS tests using real Supabase JWT roles.
-- [ ] Configure server-capable hosting and production environment.
-- [ ] Complete security, privacy, backup and restore testing.
+- [x] Migrations 0001–0009 are present in source control.
+- [x] The user applied migrations 0001–0009 to the configured Supabase development project.
+- [x] Supabase email authentication and confirmation were enabled during setup.
+- [x] `application/.env.local` was configured locally in Codespaces and confirmed git-ignored. Never copy its contents into Git or chat.
+- [x] GitHub Actions previously passed TypeScript, lint, production build, migration application and the PostgreSQL integration test suite for the main implementation branch.
+- [x] The user ran `npm run build` successfully in Codespaces after pulling the previous homepage update.
+- [ ] Re-run build and visual checks after the latest homepage identity correction.
+- [ ] Complete hosted Supabase end-to-end tests using real Auth users and JWT claims.
+- [ ] Expand RLS tests for all tenant roles, campus/division scopes and direct API access.
+- [ ] Complete security review, backup/restore validation and operational monitoring.
 
-## Decisions or inputs needed from the product owner
+## Public homepage correction
 
-1. Supabase project creation/authorisation and region selection before connecting a real backend.
-2. Production domain and hosting preference before public launch.
-3. Payment provider and email delivery provider before live integrations.
-4. Approval of final school-specific policies and fee amounts before configuring production records.
+The previous homepage update unintentionally replaced the established school header and hero treatment with a newly authored text hero and a green visual system. That conflicted with the product owner's direction.
 
-## Safety gates
+The current correction on this branch restores:
+- The existing supplied `assets/school-hero.webp` hero artwork and its two navigation hotspots.
+- The school identity's navy, coral, yellow and warm-paper palette.
+- A school-branded navigation treatment, while retaining the newly added institutional content sections below the hero.
+- The existing campus, hallway and hero assets for the image-led sections.
 
-- Do not import real student or family data into the demo.
-- Do not expose service-role credentials in browser code or Git.
-- Do not enable unrestricted public self-registration; demo enrolment must remain code-gated and email-verified.
-- Do not expose the CleverBright owner control plane to school users.
-- Do not launch owner or tenant operations until server-side authorisation and database policies have been tested.
-- Demo payment flows must remain simulated.
+This correction has been committed to the working branch but still needs a fresh local build and browser review. The root-level static website has not been replaced.
+
+## Pull requests and branch position
+
+- [PR #1 — Build Next.js application foundation and initial Supabase tenancy schema](https://github.com/cleverbrightstoryworks/CleverBright-International-School/pull/1): open draft; primary implementation branch. Do not merge without product-owner approval.
+- [PR #2 — Clarify limits on admissions and student dashboard counts](https://github.com/cleverbrightstoryworks/CleverBright-International-School/pull/2): separate open draft based on the PR #1 branch; changes two dashboard labels. Its CI status must be checked before merging or integrating it.
+- The PR #2 branch is not the user's Codespaces working branch. Do not assume its changes are present locally.
+- The latest homepage correction requires fresh CI verification.
+
+## Remaining implementation work
+
+1. Review and complete the public homepage visual system without replacing its established header, hero or palette.
+2. Audit the portal shell, role-based navigation and all implemented workflows.
+3. Implement academic structure, classes, subjects, timetables, attendance, assessments and results.
+4. Implement finance foundations: configurable fee items, invoices, receipts and verified payment workflows. Keep payments simulated in prospect demos until a provider and safeguards are selected.
+5. Implement staff profiles, assignments and permissions.
+6. Implement parent/guardian and student experiences with verified relationship and self-record boundaries.
+7. Implement announcements, notifications, library operations and institutional reporting.
+8. Build robust fictional seed data and owner-controlled demo reset and role-specific access packages.
+9. Complete RLS/JWT tests, hosted Supabase verification, security review and production readiness work.
+10. Configure hosting, production environment, domain, email delivery and any payment provider only after the relevant owner decisions and approvals.
+
+## Product and security rules
+
+- The CleverBright owner Control Centre must remain inaccessible to every school user and prospect, with server-side enforcement on every privileged operation.
+- A prospect must never access another prospect's data or a real school's data.
+- Roles and scopes must be assigned by authorised backend operations, not trusted from browser input.
+- A division (Nursery, Primary, Secondary) is not a physical campus.
+- Demo users and demo records must remain fictional. Never import real children's, family, staff or financial data into prospect demonstrations.
+- External payments, SMS and email effects must remain simulated or sandboxed in prospect demonstrations.
+- Never commit `.env.local`, service-role keys, passwords or other secrets.
+- Do not describe an unfinished module as operational or production-ready.
+- Do not merge pull requests, deploy publicly, or perform other consequential releases without the product owner's approval.
+
+## Working protocol
+
+The assistant owns approximately 85% of the technical execution: repository audit, planning, coding, testing, documentation and progress tracking. The product owner handles approximately 15%: essential local-device actions, private account/credential steps, product decisions and explicit approvals.
+
+At each milestone, update this checkpoint with the verified branch/commit, completed work, test results, outstanding risks and the single next action.
