@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import SchoolMenu from "./components/SchoolMenu";
 
@@ -44,7 +45,7 @@ export default function HomePage() {
       </header>
 
       <section className="school-hero-image" aria-label="CleverBright International School welcome">
-        <img src={asset("school-hero.webp")} alt="CleverBright International School — Your Future Has a Place Here" fetchPriority="high" decoding="async" />
+        <Image src={asset("school-hero.webp")} alt="CleverBright International School — Your Future Has a Place Here" width={1920} height={1080} priority sizes="100vw" />
         <Link className="school-header-hotspot school-header-admissions" href="/redeem" aria-label="Explore platform access" />
         <Link className="school-header-hotspot school-header-campus" href="#divisions" aria-label="Explore school divisions" />
       </section>
@@ -58,7 +59,7 @@ export default function HomePage() {
         <div className="division-grid division-image-grid">
           {divisions.map((division) => (
             <article className="division-card division-image-card" key={division.number}>
-              <div className="division-image-wrap"><img src={asset(division.image)} alt={division.alt} loading="lazy" /><span>{division.number}</span></div>
+              <div className="division-image-wrap"><Image src={asset(division.image)} alt={division.alt} width={900} height={600} loading="lazy" sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 33vw" /><span>{division.number}</span></div>
               <div className="division-image-copy"><h3>{division.title}</h3><p>{division.detail}</p></div>
             </article>
           ))}
@@ -74,7 +75,7 @@ export default function HomePage() {
           <Link className="text-link" href="/redeem">Discover the connected experience <span aria-hidden="true">↗</span></Link>
         </div>
         <div className="institution-visual">
-          <img src={asset("school-primary.webp")} alt="CleverBright primary classroom" loading="lazy" />
+          <Image src={asset("school-primary.webp")} alt="CleverBright primary classroom" width={1200} height={800} loading="lazy" sizes="(max-width: 900px) 100vw, 50vw" />
           <div className="institution-note"><span>THE BIGGER PICTURE</span><strong>Connected information.<br />Clearer decisions.</strong></div>
         </div>
       </section>
@@ -112,12 +113,12 @@ export default function HomePage() {
           <p>A visual introduction to the kinds of learning spaces and experiences families can explore. Images are illustrative and do not claim to show actual school events.</p>
         </div>
         <div className="school-gallery-grid">
-          <figure className="school-gallery-item school-gallery-wide"><img src="https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1400&q=85" alt="Bright, welcoming classroom learning space" loading="lazy" /><figcaption>Learning spaces</figcaption></figure>
-          <figure className="school-gallery-item"><img src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=900&q=85" alt="Students learning together in a classroom" loading="lazy" /><figcaption>Collaborative learning</figcaption></figure>
-          <figure className="school-gallery-item"><img src="https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=900&q=85" alt="Modern school classroom interior" loading="lazy" /><figcaption>Classroom environment</figcaption></figure>
-          <figure className="school-gallery-item"><img src="https://images.unsplash.com/photo-1560785496-3c9d27877182?auto=format&fit=crop&w=900&q=85" alt="School library and reading area" loading="lazy" /><figcaption>Reading and discovery</figcaption></figure>
-          <figure className="school-gallery-item"><img src="https://images.unsplash.com/photo-1588072432836-e10032774350?auto=format&fit=crop&w=900&q=85" alt="Learning materials arranged for classroom activities" loading="lazy" /><figcaption>Hands-on learning</figcaption></figure>
-          <figure className="school-gallery-item school-gallery-wide"><img src="https://images.unsplash.com/photo-1577896851231-70ef18881754?auto=format&fit=crop&w=1400&q=85" alt="Teacher supporting students during a lesson" loading="lazy" /><figcaption>Guided learning</figcaption></figure>
+          <figure className="school-gallery-item school-gallery-wide"><Image src="https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1400&q=85" alt="Bright, welcoming classroom learning space" width={1400} height={900} loading="lazy" sizes="100vw" /><figcaption>Learning spaces</figcaption></figure>
+          <figure className="school-gallery-item"><Image src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=900&q=85" alt="Students learning together in a classroom" width={900} height={700} loading="lazy" sizes="(max-width: 700px) 100vw, 33vw" /><figcaption>Collaborative learning</figcaption></figure>
+          <figure className="school-gallery-item"><Image src="https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=900&q=85" alt="Modern school classroom interior" width={900} height={700} loading="lazy" sizes="(max-width: 700px) 100vw, 33vw" /><figcaption>Classroom environment</figcaption></figure>
+          <figure className="school-gallery-item"><Image src="https://images.unsplash.com/photo-1560785496-3c9d27877182?auto=format&fit=crop&w=900&q=85" alt="School library and reading area" width={900} height={700} loading="lazy" sizes="(max-width: 700px) 100vw, 33vw" /><figcaption>Reading and discovery</figcaption></figure>
+          <figure className="school-gallery-item"><Image src="https://images.unsplash.com/photo-1588072432836-e10032774350?auto=format&fit=crop&w=900&q=85" alt="Learning materials arranged for classroom activities" width={900} height={700} loading="lazy" sizes="(max-width: 700px) 100vw, 33vw" /><figcaption>Hands-on learning</figcaption></figure>
+          <figure className="school-gallery-item school-gallery-wide"><Image src="https://images.unsplash.com/photo-1577896851231-70ef18881754?auto=format&fit=crop&w=1400&q=85" alt="Teacher supporting students during a lesson" width={1400} height={900} loading="lazy" sizes="100vw" /><figcaption>Guided learning</figcaption></figure>
         </div>
         <p className="gallery-disclaimer">Illustrative photography. Replace with verified school photographs when available.</p>
       </section>
