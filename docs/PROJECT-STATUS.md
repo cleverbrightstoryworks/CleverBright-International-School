@@ -157,3 +157,10 @@ At each milestone, update this checkpoint with the verified branch/commit, compl
 - Corrected the theme preference state synchronization and escaped the affected FAQ text in commits `8767e4670e368073392ea7c1b31d0e1c6242efa2` and `ce1302cadbd65261da567448baf8a996aa1f5c81`.
 - A new CI run for the corrected commits has not yet been returned. Do not mark lint/build as passing until a fresh run confirms them.
 - The connected Codespaces browser currently shows the new navigation menu and public homepage content. Desktop/mobile visual review and image loading verification remain outstanding; the browser text view does not establish viewport fit or image rendering.
+
+
+### Homepage image optimisation — 2026-12-30
+- Replaced all nine homepage native image elements (hero, division cards, institutional feature and six gallery images) with Next.js Image.
+- Added explicit image dimensions and responsive `sizes` hints to reduce layout shift and serve appropriately sized assets.
+- Configured the approved GitHub raw asset host and Unsplash image host in Next.js remote image patterns, with AVIF/WebP output formats.
+- Local production build and lint verification are pending after these changes; the previous successful build predates image optimisation.
