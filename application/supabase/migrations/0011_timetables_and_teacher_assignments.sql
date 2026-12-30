@@ -83,6 +83,10 @@ declare
   staff_user_profile_id uuid;
   term_id uuid;
 begin
+  -- Serialize schedule writes for this school/day so concurrent requests cannot
+  -- both pass the overlap checks and create conflicting periods.
+  perform pg_advisory_xact_lock(hashtextextended(new.institution_id::text || ':' || new.day_of_week::text, 0));
+
   select sc.campus_id, sc.division_id, cs.term_id
     into class_campus_id, class_division_id, term_id
   from public.class_subjects cs
