@@ -189,3 +189,17 @@ At each milestone, update this checkpoint with the verified branch/commit, compl
 - [ ] Apply migration 0010 to the Supabase development project before opening the academic module; migrations 0001–0009 remain the only confirmed applied migrations.
 - [ ] Run fresh lint, production build and database integration CI against the current branch head.
 - [ ] Scheduling, teacher assignment, attendance and assessment/result workflows remain future academic slices; they are not represented as complete.
+
+
+## Teacher assignment and timetable milestone — 2026-12-30
+
+- [x] Added migration 0011 for institution-scoped teacher records and weekly timetable entries.
+- [x] Teacher records support optional campus/division scope and can exist before a staff portal account is linked.
+- [x] Timetable entries link a class-subject-term assignment to a teacher, weekday, time range and optional room.
+- [x] Database validation rejects inactive or scope-incompatible teachers, class-period overlaps and teacher-period overlaps.
+- [x] Schedule writes are serialized per institution/day to reduce concurrent overlap races.
+- [x] Added demo workflows to register teachers, assign teachers to teaching periods, review the weekly schedule and cancel periods.
+- [x] Extended SQL integration coverage for teacher assignment and both class/teacher overlap rejection.
+- [ ] Apply migration 0011 after migration 0010 to the Supabase development project.
+- [ ] Run fresh lint, production build and database CI against the latest branch head.
+- [ ] Attendance and assessment/result workflows remain the next academic slices.
