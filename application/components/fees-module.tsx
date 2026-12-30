@@ -43,7 +43,7 @@ export default async function FeesModule({ workspaceId, searchParams }: Props) {
       .eq("institution_id", context.institution_id).order("created_at", { ascending: false }).limit(100),
     supabase.from("student_fee_invoices").select("id,invoice_number,student_id,description,amount_due,currency_code,due_date,campus_id,division_id,created_at")
       .eq("institution_id", context.institution_id).order("created_at", { ascending: false }).limit(100),
-    supabase.from("students").select("id,student_number,first_name,last_name,campus_id,division_id")
+    supabase.from("students").select("id,student_number,first_name,last_name,campus_id,division_id,status")
       .eq("institution_id", context.institution_id).order("last_name").limit(200),
   ]);
   const schedules = (scheduleRows ?? []) as Schedule[];
