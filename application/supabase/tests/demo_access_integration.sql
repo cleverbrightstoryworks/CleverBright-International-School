@@ -10,6 +10,7 @@ declare
   v_second_prospect_id uuid;
   v_workspace_id uuid;
   v_second_workspace_id uuid;
+  v_second_package_id uuid;
   v_package_id uuid;
   v_new_package_id uuid;
   v_session_id uuid;
@@ -57,7 +58,7 @@ begin
     raise exception 'school application was not attached to demo workspace';
   end if;
 
-  select provisioned.workspace_id into v_second_workspace_id
+  select provisioned.workspace_id, provisioned.package_id into v_second_workspace_id, v_second_package_id
   from public.provision_demo_workspace(
     v_second_prospect_id, 'second-prospect-school', repeat('d', 64), 'Second preview',
     now() + interval '14 days', 3, 1, 'teacher'
@@ -270,6 +271,15 @@ begin
   v_new_package_id := public.renew_demo_access_package(
     v_package_id, repeat('c', 64), 'Renewed preview', now() + interval '21 days', 5, 2
   );
+
+  -- Renewal must preserve the trusted role assigned by the owner.
+  v_new_package_id := public.renew_demo_access_package(
+    v_second_package_id, repeat('e', 64), 'Teacher renewal', now() + interval '21 days', 3, 1
+  );
+  if (select dap.demo_role from public.demo_access_packages dap
+      where dap.id = v_new_package_id) <> 'teacher' then
+    raise exception 'package renewal did not preserve its owner-assigned role';
+  end if;
 
   if not exists (select 1 from public.demo_access_packages where id = v_package_id and revoked_at is not null) then
     raise exception 'previous code was not revoked during renewal';
