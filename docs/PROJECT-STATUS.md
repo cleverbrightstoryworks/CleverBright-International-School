@@ -203,3 +203,17 @@ At each milestone, update this checkpoint with the verified branch/commit, compl
 - [ ] Apply migration 0011 after migration 0010 to the Supabase development project.
 - [ ] Run fresh lint, production build and database CI against the latest branch head.
 - [ ] Attendance and assessment/result workflows remain the next academic slices.
+
+
+## Verification checkpoint — 2026-12-30 (latest)
+
+- [x] GitHub Actions Application CI run #145 passed on current branch head `d933e3410b5ce61c856f88d90ccb5ddc4c8de090`.
+- [x] CI `verify` job passed TypeScript, ESLint and the optimized Next.js production build.
+- [x] CI `database` job successfully applied all eleven migrations to an isolated PostgreSQL 15 test database and passed `supabase/tests/demo_access_integration.sql`.
+- [x] User confirmed the public homepage opens in the Codespaces preview and that navigation, images and light/dark theme toggle display correctly.
+- [x] Preview access issue was traced to the development server not remaining active; after starting `npm run dev -- --hostname 0.0.0.0` and leaving it running, the preview opened.
+- [ ] Migrations 0010 and 0011 are still not applied to the hosted Supabase development project. Apply them in numeric order only after reviewing the migration changes and confirming the project backup/recovery position.
+- [ ] Complete functional browser testing of demo enrolment, workspace isolation, academic setup, teacher register and timetable flows.
+- [ ] Complete hosted Supabase Auth/JWT/RLS verification and security review before any real school data or production use.
+- [ ] Continue desktop/mobile visual QA; homepage confirmation so far is not a substitute for testing every viewport and workflow.
+- Current implementation branch remains `build/nextjs-foundation`; PR #1 remains an open draft. No merge or public deployment has been performed.
