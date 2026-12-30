@@ -174,6 +174,9 @@ end;
 $$;
 
 revoke all on function public.request_demo_enrollment(text, text, text, text, text) from public;
+-- Disable the legacy immediate-redemption RPC; new enrolment must pass
+-- through verified email and the package-bound role.
+revoke all on function public.redeem_demo_access_code(text, text, text) from public, anon, authenticated;
 grant execute on function public.request_demo_enrollment(text, text, text, text, text) to anon, authenticated;
 
 comment on column public.demo_access_packages.demo_role is
