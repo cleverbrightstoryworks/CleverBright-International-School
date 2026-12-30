@@ -39,7 +39,9 @@
 - [x] `application/.env.local` was configured locally in Codespaces and confirmed git-ignored. Never copy its contents into Git or chat.
 - [x] GitHub Actions previously passed TypeScript, lint, production build, migration application and the PostgreSQL integration test suite for the main implementation branch.
 - [x] The user ran `npm run build` successfully in Codespaces after pulling the previous homepage update.
-- [ ] Re-run build and visual checks after the latest homepage identity correction.
+- [x] Latest homepage correction passed GitHub Actions Application CI (run #107, commit `fc5874459ecc33b94ab9149e11fc2a5e4d2a6bbe`).
+- [x] User confirmed all three replacement division images load and display correctly.
+- [ ] Complete desktop/mobile layout and crop review after the latest homepage identity correction.
 - [ ] Complete hosted Supabase end-to-end tests using real Auth users and JWT claims.
 - [ ] Expand RLS tests for all tenant roles, campus/division scopes and direct API access.
 - [ ] Complete security review, backup/restore validation and operational monitoring.
@@ -100,5 +102,6 @@ At each milestone, update this checkpoint with the verified branch/commit, compl
 - [x] Removed the repeated use of the hero artwork as the Secondary division image.
 - [x] Kept the original school hero artwork unchanged.
 - [x] Updated the institutional visual to use the new Primary classroom photograph.
-- [ ] Verify image loading and crop quality in the running browser at desktop and mobile widths.
+- [x] User confirmed all three division images load and display correctly.
+- [ ] Verify responsive layout and crop quality at desktop and mobile widths.
 - [ ] After PR #1 is merged into `main`, consider relocating these image files into the app's managed `assets/` directory and updating the asset helper to remove the cross-branch URL dependency.
