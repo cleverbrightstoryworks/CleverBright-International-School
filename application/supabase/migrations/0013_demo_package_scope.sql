@@ -175,6 +175,7 @@ as $$
       and dw.status = 'active'
       and dw.starts_at <= now() and dw.expires_at > now()
       and i.status = 'active'
+      and dap.demo_workspace_id = dp.demo_workspace_id
       and dap.revoked_at is null
       and dap.starts_at <= now() and dap.expires_at > now()
       and dp.demo_role = dap.demo_role
@@ -241,6 +242,7 @@ as $$
       select 1 from public.demo_account_links dal
       join public.demo_access_packages dap on dap.id = dal.package_id
       where dal.participant_id = dp.id
+        and dap.demo_workspace_id = dp.demo_workspace_id
         and dap.revoked_at is null and dap.starts_at <= now() and dap.expires_at > now()
     );
 $$;
