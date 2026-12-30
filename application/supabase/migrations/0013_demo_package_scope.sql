@@ -153,7 +153,9 @@ create or replace function public.has_demo_workspace_scope(
   requested_institution_id uuid,
   requested_campus_id uuid,
   requested_division_id uuid,
-  allowed_roles text[] default null
+  allowed_roles text[] default null,
+  ignore_campus_scope boolean default false,
+  allow_unscoped_division boolean default false
 )
 returns boolean
 language sql
@@ -180,13 +182,13 @@ as $$
       and dap.starts_at <= now() and dap.expires_at > now()
       and dp.demo_role = dap.demo_role
       and (allowed_roles is null or dp.demo_role = any(allowed_roles))
-      and (dap.campus_id is null or requested_campus_id is null or dap.campus_id = requested_campus_id)
-      and (dap.division_id is null or requested_division_id is null or dap.division_id = requested_division_id)
+      and (ignore_campus_scope or dap.campus_id is null or dap.campus_id = requested_campus_id)
+      and (allow_unscoped_division or dap.division_id is null or dap.division_id = requested_division_id)
   );
 $$;
 
-revoke all on function public.has_demo_workspace_scope(uuid,uuid,uuid,text[]) from public, anon;
-grant execute on function public.has_demo_workspace_scope(uuid,uuid,uuid,text[]) to authenticated;
+revoke all on function public.has_demo_workspace_scope(uuid,uuid,uuid,text[],boolean,boolean) from public, anon;
+grant execute on function public.has_demo_workspace_scope(uuid,uuid,uuid,text[],boolean,boolean) to authenticated;
 
 -- Keep the demo context lists consistent with the package's enforced scope.
 create or replace function public.get_my_demo_workspace_context(p_workspace_id uuid)
@@ -407,7 +409,7 @@ using (
   or (division_id is not null and public.has_institution_division_role(institution_id, division_id,
     array['proprietor','school_administrator','principal','teacher']::text[]))
   or public.has_demo_workspace_scope(institution_id, null, division_id,
-    array['proprietor','school_administrator','principal','teacher']::text[])
+    array['proprietor','school_administrator','principal','teacher']::text[], true, true)
 );
 
 drop policy subjects_insert on public.subjects;
@@ -418,7 +420,7 @@ with check (
   or (division_id is not null and public.has_institution_division_role(institution_id, division_id,
     array['principal']::text[]))
   or public.has_demo_workspace_scope(institution_id, null, division_id,
-    array['proprietor','school_administrator','principal']::text[])
+    array['proprietor','school_administrator','principal']::text[], true, true)
 );
 
 drop policy subjects_update on public.subjects;
@@ -429,14 +431,14 @@ using (
   or (division_id is not null and public.has_institution_division_role(institution_id, division_id,
     array['principal']::text[]))
   or public.has_demo_workspace_scope(institution_id, null, division_id,
-    array['proprietor','school_administrator','principal']::text[])
+    array['proprietor','school_administrator','principal']::text[], true, true)
 )
 with check (
   public.has_institution_role(institution_id, array['proprietor','school_administrator']::text[])
   or (division_id is not null and public.has_institution_division_role(institution_id, division_id,
     array['principal']::text[]))
   or public.has_demo_workspace_scope(institution_id, null, division_id,
-    array['proprietor','school_administrator','principal']::text[])
+    array['proprietor','school_administrator','principal']::text[], true, true)
 );
 
 drop policy subjects_delete on public.subjects;
@@ -445,7 +447,7 @@ for delete to authenticated
 using (
   public.has_institution_role(institution_id, array['proprietor','school_administrator']::text[])
   or public.has_demo_workspace_scope(institution_id, null, division_id,
-    array['proprietor','school_administrator']::text[])
+    array['proprietor','school_administrator']::text[], true, true)
 );
 
 -- Class/subject assignments inherit the class campus and division scope.
