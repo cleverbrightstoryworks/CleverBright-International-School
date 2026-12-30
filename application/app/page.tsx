@@ -1,12 +1,18 @@
 import Link from "next/link";
 
-const asset = (name: string) =>
-  `https://raw.githubusercontent.com/cleverbrightstoryworks/CleverBright-International-School/build/nextjs-foundation/assets/${name}`;
+const asset = (name: string) => {
+  const uploadedImages: Record<string, string> = {
+    "school-nursery.webp": "https://raw.githubusercontent.com/cleverbrightstoryworks/CleverBright-International-School/main/cleverbright%20nursery%20class%20room.webp",
+    "school-primary.webp": "https://raw.githubusercontent.com/cleverbrightstoryworks/CleverBright-International-School/main/cleverbright%20primary%20class.webp",
+    "school-secondary.webp": "https://raw.githubusercontent.com/cleverbrightstoryworks/CleverBright-International-School/main/cleverbright%20international%20science%20lap.webp",
+  };
+  return uploadedImages[name] ?? `https://raw.githubusercontent.com/cleverbrightstoryworks/CleverBright-International-School/build/nextjs-foundation/assets/${name}`;
+};
 
 const divisions = [
-  { number: "01", title: "Nursery", detail: "A considered foundation for early learning, care and discovery.", image: "school-campus.webp", alt: "School campus and learning environment" },
-  { number: "02", title: "Primary", detail: "A connected environment for foundational learning and progress.", image: "school-hallway.webp", alt: "Bright school interior and corridor" },
-  { number: "03", title: "Secondary", detail: "A structured pathway for academic development and preparation.", image: "school-hero.webp", alt: "School learning environment" },
+  { number: "01", title: "Nursery", detail: "A considered foundation for early learning, care and discovery.", image: "school-nursery.webp", alt: "CleverBright nursery classroom" },
+  { number: "02", title: "Primary", detail: "A connected environment for foundational learning and progress.", image: "school-primary.webp", alt: "CleverBright primary classroom" },
+  { number: "03", title: "Secondary", detail: "A structured pathway for academic development and preparation.", image: "school-secondary.webp", alt: "CleverBright secondary science laboratory" },
 ];
 
 const capabilities = [
@@ -73,7 +79,7 @@ export default function HomePage() {
           <Link className="text-link" href="/redeem">Discover the connected experience <span aria-hidden="true">↗</span></Link>
         </div>
         <div className="institution-visual">
-          <img src={asset("school-campus.webp")} alt="School campus environment" loading="lazy" />
+          <img src={asset("school-primary.webp")} alt="CleverBright primary classroom" loading="lazy" />
           <div className="institution-note"><span>THE BIGGER PICTURE</span><strong>Connected information.<br />Clearer decisions.</strong></div>
         </div>
       </section>
