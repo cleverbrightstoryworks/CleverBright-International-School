@@ -184,7 +184,7 @@ At each milestone, update this checkpoint with the verified branch/commit, compl
 - [x] Kept Nursery, Primary and Secondary as divisions and physical campuses as a separate scope dimension.
 - [x] Enforced class-to-academic-year and class-to-term consistency, division-compatible subject assignments, tenant foreign keys, uniqueness and indexes.
 - [x] Added RLS for class, subject and curriculum assignment access, including role-gated demo workspace access and production campus/division scope checks.
-- [x] Added a functional demo academic workspace for creating classes and subjects, assigning subjects to terms, and reviewing/removing assignments.
+- [x] Added a functional demo academic workspace for creating academic years, terms, classes and subjects, assigning subjects to terms, and reviewing/removing assignments.
 - [x] Extended the SQL integration test with an academic-year, term, class, subject and assignment flow.
 - [ ] Apply migration 0010 to the Supabase development project before opening the academic module; migrations 0001–0009 remain the only confirmed applied migrations.
 - [ ] Run fresh lint, production build and database integration CI against the current branch head.
