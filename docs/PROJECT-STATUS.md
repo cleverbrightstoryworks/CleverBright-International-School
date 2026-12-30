@@ -96,6 +96,15 @@ The assistant owns approximately 85% of the technical execution: repository audi
 
 At each milestone, update this checkpoint with the verified branch/commit, completed work, test results, outstanding risks and the single next action.
 
+## Premium responsive homepage refinement
+
+- [x] Added the missing Cormorant Garamond and Manrope font imports used by the school identity.
+- [x] Refined the mobile navigation into a compact two-column structure with a clear portal sign-in action.
+- [x] Improved responsive spacing, typography, image sizing and section layout for narrow screens.
+- [x] Added overflow safeguards while preserving the supplied hero artwork, navy/coral/yellow identity and existing desktop structure.
+- [ ] Verify the new CSS in the live Codespaces preview at desktop and phone widths; visual QA is not yet confirmed.
+- [ ] Check GitHub Actions for this CSS commit after workflow dispatch/PR CI becomes available.
+
 ## Division photography update
 
 - [x] Integrated the three owner-uploaded images from the repository's `main` branch into the public homepage: Nursery classroom, Primary classroom and Secondary science laboratory.
