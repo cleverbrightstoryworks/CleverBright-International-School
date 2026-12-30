@@ -1,4 +1,4 @@
--- Database integration test for migrations 0001–0012.
+-- Database integration test for migrations 0001–0013.
 -- Runs against PostgreSQL with a minimal Supabase Auth compatibility schema.
 
 do $$
@@ -162,9 +162,13 @@ begin
   values (v_institution_id, 'Satellite Campus', 'SATELLITE')
   returning id into v_other_campus_id;
 
+  perform set_config('request.jwt.claim.sub', v_owner_id::text, true);
+  perform set_config('request.jwt.claims', jsonb_build_object('sub', v_owner_id, 'email', 'owner@cleverbright.test')::text, true);
   update public.demo_access_packages
   set campus_id = v_campus_id, division_id = v_division_id
   where id = v_package_id;
+  perform set_config('request.jwt.claim.sub', v_participant_id::text, true);
+  perform set_config('request.jwt.claims', jsonb_build_object('sub', v_participant_id, 'email', 'admin@prospect.test')::text, true);
 
   if not public.has_demo_workspace_scope(
     v_institution_id, v_campus_id, v_division_id,
@@ -192,18 +196,16 @@ begin
     raise exception 'scoped demo package must not access unassigned campus/division records';
   end if;
 
-  if not public.has_demo_workspace_scope(
-    v_institution_id, null, null,
-    array['school_administrator']::text[], true, true
+  if not public.has_demo_workspace_division_scope(
+    v_institution_id, v_division_id, array['school_administrator']::text[]
   ) then
-    raise exception 'scoped demo package should retain access to shared subject catalogue entries';
+    raise exception 'campus-scoped package should retain access to its shared division subject catalogue';
   end if;
 
-  if public.has_demo_workspace_scope(
-    v_institution_id, null, v_other_division_id,
-    array['school_administrator']::text[], true, true
+  if public.has_demo_workspace_division_scope(
+    v_institution_id, v_other_division_id, array['school_administrator']::text[]
   ) then
-    raise exception 'shared catalogue access must not bypass a specific division restriction';
+    raise exception 'shared subject catalogue access must not bypass a specific division restriction';
   end if;
 
   insert into public.academic_years (
@@ -220,9 +222,9 @@ begin
   ) returning id into v_term_id;
 
   insert into public.school_classes (
-    institution_id, division_id, academic_year_id, name, code, capacity
+    institution_id, campus_id, division_id, academic_year_id, name, code, capacity
   ) values (
-    v_institution_id, v_division_id, v_academic_year_id,
+    v_institution_id, v_campus_id, v_division_id, v_academic_year_id,
     'Primary Test Class', 'PT-01', 30
   ) returning id into v_class_id;
 
@@ -251,15 +253,15 @@ begin
   end if;
 
   insert into public.school_staff (
-    institution_id, division_id, staff_number, display_name
+    institution_id, campus_id, division_id, staff_number, display_name
   ) values (
-    v_institution_id, v_division_id, 'TCH-001', 'Sample Teacher One'
+    v_institution_id, v_campus_id, v_division_id, 'TCH-001', 'Sample Teacher One'
   ) returning id into v_staff_id;
 
   insert into public.school_staff (
-    institution_id, division_id, staff_number, display_name
+    institution_id, campus_id, division_id, staff_number, display_name
   ) values (
-    v_institution_id, v_division_id, 'TCH-002', 'Sample Teacher Two'
+    v_institution_id, v_campus_id, v_division_id, 'TCH-002', 'Sample Teacher Two'
   ) returning id into v_second_staff_id;
 
   insert into public.timetable_entries (
@@ -278,9 +280,9 @@ begin
   end if;
 
   insert into public.school_classes (
-    institution_id, division_id, academic_year_id, name, code
+    institution_id, campus_id, division_id, academic_year_id, name, code
   ) values (
-    v_institution_id, v_division_id, v_academic_year_id,
+    v_institution_id, v_campus_id, v_division_id, v_academic_year_id,
     'Primary Second Test Class', 'PT-02'
   ) returning id into v_second_class_id;
 
