@@ -9,7 +9,7 @@ const managers = ["proprietor", "school_administrator", "principal"];
 const admins = ["proprietor", "school_administrator"];
 const staffTypes = new Set(["teacher", "academic_support"]);
 const statuses = new Set(["active", "inactive", "archived"]);
-const path = (id: string, query = "") => `/demo/${id}/staff`;
+const path = (id: string, query = "") => `/demo/${id}/staff${query}`;
 
 async function getContext(workspaceId: string, roles: string[]) {
   const supabase = await createClient();
