@@ -164,3 +164,15 @@ At each milestone, update this checkpoint with the verified branch/commit, compl
 - Added explicit image dimensions and responsive `sizes` hints to reduce layout shift and serve appropriately sized assets.
 - Configured the approved GitHub raw asset host and Unsplash image host in Next.js remote image patterns, with AVIF/WebP output formats.
 - Local production build and lint verification are pending after these changes; the previous successful build predates image optimisation.
+
+
+## Verification checkpoint — 2026-12-30
+
+- [x] GitHub Actions Application CI run #122 passed on commit `1b8bcc27e6a8db2deb36df5822bd8ea56f0875c5`; both `verify` (typecheck, lint and production build) and `database` (migration application and integration test) jobs succeeded.
+- [x] Converted all nine homepage image elements to `next/image`, added explicit dimensions and responsive size hints, and configured the approved remote image hosts plus AVIF/WebP output.
+- [x] Corrected admissions and student summary labels to disclose that the visible lists are capped at 100 and 150 recent records respectively. These corrections are now directly on `build/nextjs-foundation`.
+- [ ] Re-run CI after the two count-label commits and confirm a local Codespaces pull/build.
+- [ ] Complete desktop/mobile visual QA, including actual viewport fit and image crops.
+- [ ] Continue the academic administration vertical slice; academic years and terms exist, while class, subject, timetable, attendance and assessment workflows are not yet implemented.
+- PR #2 remains an open draft on a branch that was 29 commits behind the current implementation branch during this audit. Its two label changes have been applied directly to PR #1's branch; do not merge the stale PR #2 branch as-is.
+- Latest verified CI commit: `1b8bcc27e6a8db2deb36df5822bd8ea56f0875c5` (run #122). Later label commits are not yet covered by that run.
