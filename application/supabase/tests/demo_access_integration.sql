@@ -612,7 +612,8 @@ begin
   perform set_config('request.jwt.claims', jsonb_build_object('sub', v_owner_id, 'email', 'owner@cleverbright.test')::text, true);
   -- Expiry must immediately disable existing-session telemetry and new sessions.
   update public.demo_access_packages
-  set expires_at = now() - interval '1 minute'
+  set starts_at = now() - interval '2 minutes',
+      expires_at = now() - interval '1 minute'
   where id = v_new_package_id;
 
   perform set_config('request.jwt.claim.sub', v_participant_id::text, true);
@@ -639,7 +640,8 @@ begin
   perform set_config('request.jwt.claim.sub', v_owner_id::text, true);
   perform set_config('request.jwt.claims', jsonb_build_object('sub', v_owner_id, 'email', 'owner@cleverbright.test')::text, true);
   update public.demo_access_packages
-  set expires_at = now() + interval '21 days'
+  set starts_at = now() - interval '1 minute',
+      expires_at = now() + interval '21 days'
   where id = v_new_package_id;
 
   perform public.revoke_demo_access_package(v_new_package_id);
