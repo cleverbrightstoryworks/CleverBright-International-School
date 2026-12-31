@@ -7,6 +7,7 @@ declare
   v_participant_id uuid := '22222222-2222-4222-8222-222222222222';
   v_demo_participant_id uuid;
   v_other_participant_id uuid := '33333333-3333-4333-8333-333333333333';
+  v_scoped_user_id uuid := '44444444-4444-4444-8444-444444444444';
   v_prospect_id uuid;
   v_second_prospect_id uuid;
   v_workspace_id uuid;
@@ -43,7 +44,8 @@ begin
   values
     (v_owner_id, 'owner@cleverbright.test', now()),
     (v_participant_id, 'admin@prospect.test', now()),
-    (v_other_participant_id, 'outsider@other.test', now());
+    (v_other_participant_id, 'outsider@other.test', now()),
+    (v_scoped_user_id, 'scoped.principal@cleverbright.test', now());
 
   insert into public.platform_owners (auth_user_id) values (v_owner_id);
   insert into public.prospects (school_name) values ('Test Prospect Academy') returning id into v_prospect_id;
@@ -413,6 +415,72 @@ begin
   insert into public.campuses (institution_id, name, code)
   values (v_institution_id, 'Satellite Campus', 'SATELLITE')
   returning id into v_other_campus_id;
+
+  -- Verify real institution-role helpers enforce campus/division boundaries
+  -- and refuse inactive or foreign scope identifiers.
+  insert into public.user_profiles (auth_user_id, institution_id, display_name)
+  values (v_scoped_user_id, v_institution_id, 'Scoped Principal')
+  returning id into v_assignment_id;
+  insert into public.role_assignments (
+    institution_id, user_profile_id, role, campus_id, division_id
+  ) values (
+    v_institution_id, v_assignment_id, 'principal', v_campus_id, v_division_id
+  );
+
+  perform set_config('request.jwt.claim.sub', v_scoped_user_id::text, true);
+  perform set_config('request.jwt.claims', jsonb_build_object('sub', v_scoped_user_id, 'email', 'scoped.principal@cleverbright.test')::text, true);
+
+  if not public.has_institution_scope(
+    v_institution_id, v_campus_id, v_division_id, array['principal']::text[]
+  ) then
+    raise exception 'scoped institution role should allow its active campus and division';
+  end if;
+  if public.has_institution_scope(
+    v_institution_id, v_other_campus_id, v_division_id, array['principal']::text[]
+  ) then
+    raise exception 'scoped institution role must not allow another campus';
+  end if;
+  if public.has_institution_scope(
+    v_institution_id, v_campus_id, v_other_division_id, array['principal']::text[]
+  ) then
+    raise exception 'scoped institution role must not allow another division';
+  end if;
+  if public.has_institution_scope(
+    v_institution_id, null, null, array['principal']::text[]
+  ) then
+    raise exception 'scoped institution role must not allow unscoped records';
+  end if;
+  if not public.has_institution_division_role(
+    v_institution_id, v_division_id, array['principal']::text[]
+  ) then
+    raise exception 'division role helper should allow the assigned active division';
+  end if;
+  if public.has_institution_division_role(
+    v_institution_id, v_other_division_id, array['principal']::text[]
+  ) then
+    raise exception 'division role helper must not allow another division';
+  end if;
+
+  update public.campuses set status = 'inactive' where id = v_campus_id;
+  if public.has_institution_scope(
+    v_institution_id, v_campus_id, v_division_id, array['principal']::text[]
+  ) then
+    raise exception 'institution scope helper allowed an inactive campus';
+  end if;
+  update public.campuses set status = 'active' where id = v_campus_id;
+
+  update public.divisions set status = 'inactive' where id = v_division_id;
+  if public.has_institution_scope(
+    v_institution_id, v_campus_id, v_division_id, array['principal']::text[]
+  ) then
+    raise exception 'institution scope helper allowed an inactive division';
+  end if;
+  if public.has_institution_division_role(
+    v_institution_id, v_division_id, array['principal']::text[]
+  ) then
+    raise exception 'division role helper allowed an inactive division';
+  end if;
+  update public.divisions set status = 'active' where id = v_division_id;
 
   perform set_config('request.jwt.claim.sub', v_owner_id::text, true);
   perform set_config('request.jwt.claims', jsonb_build_object('sub', v_owner_id, 'email', 'owner@cleverbright.test')::text, true);
