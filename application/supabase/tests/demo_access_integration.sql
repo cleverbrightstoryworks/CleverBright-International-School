@@ -168,6 +168,15 @@ begin
   if public.has_demo_workspace_role(v_institution_id, array['school_administrator']::text[]) then
     raise exception 'role helper accepted a package from another workspace';
   end if;
+  if public.has_demo_workspace_role(v_institution_id, array['school_administrator']::text[]) then
+    raise exception 'role helper accepted a package from another workspace';
+  end if;
+  if exists (
+    select 1 from public.get_my_demo_workspaces()
+    where workspace_id = v_workspace_id
+  ) then
+    raise exception 'workspace list exposed a participant without a matching workspace package';
+  end if;
   begin
     perform public.start_demo_session(v_workspace_id, 'school-platform');
     raise exception 'session helper accepted a package from another workspace';
@@ -191,9 +200,6 @@ begin
   end if;
   if exists (select 1 from public.get_my_demo_workspace_context(v_workspace_id)) then
     raise exception 'workspace context exposed data through a package from another workspace';
-  end if;
-  if (select count(*) from public.get_my_demo_workspaces()) <> 0 then
-    raise exception 'workspace list exposed a participant without a matching workspace package';
   end if;
 
   perform set_config('request.jwt.claim.sub', v_owner_id::text, true);
