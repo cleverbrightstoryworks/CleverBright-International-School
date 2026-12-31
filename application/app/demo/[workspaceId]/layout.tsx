@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import DemoTelemetry from "@/components/demo-telemetry";
 import SecureWorkspaceMenu from "@/components/secure-workspace-menu";
@@ -27,9 +28,9 @@ export default async function DemoWorkspaceLayout({ children, params }: LayoutPr
 
 function LinkBrand() {
   return (
-    <a className="secure-workspace-brand" href="/demo">
+    <Link className="secure-workspace-brand" href="/demo">
       <span className="secure-workspace-brand-mark">C</span>
       <span><strong>CLEVERBRIGHT</strong><small>SECURE SCHOOL WORKSPACE</small></span>
-    </a>
+    </Link>
   );
 }
