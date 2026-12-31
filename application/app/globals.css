@@ -1104,3 +1104,80 @@ html[data-theme="dark"] .secure-theme-toggle {
   border-color: #526887;
 }
 html[data-theme="dark"] .secure-theme-state { color: #f2d27a; }
+
+
+/* Complete dark treatment for authenticated workspace cards and nested surfaces. */
+html[data-theme="dark"] .workspace-content > :is(section, article, div),
+html[data-theme="dark"] .workspace-content :is(
+  .admissions-summary > div,
+  .admissions-layout > section,
+  .admissions-list,
+  .admission-row,
+  .admission-row-top,
+  .control-panel,
+  .prospect-form,
+  .fee-payment-form,
+  .module-preview-panel,
+  .module-outcome,
+  .workspace-card,
+  .metric-card,
+  .workspace-empty,
+  .empty-note,
+  .workspace-table,
+  .data-table,
+  .table-wrap,
+  .form-success,
+  .form-alert
+) {
+  color: var(--ink) !important;
+  background-color: var(--surface) !important;
+  border-color: var(--line) !important;
+  box-shadow: none;
+}
+
+html[data-theme="dark"] .workspace-content :is(.admission-row, .admissions-summary > div, .control-panel, .admissions-list, .prospect-form, .fee-payment-form, .module-preview-panel, .module-outcome) :is(h1,h2,h3,h4,p,label,strong,span,small,a,li,th,td) {
+  color: var(--ink) !important;
+}
+
+html[data-theme="dark"] .workspace-content :is(input, select, textarea) {
+  color: var(--ink) !important;
+  background-color: #10213b !important;
+  border-color: #526887 !important;
+  accent-color: var(--gold);
+  color-scheme: dark;
+}
+
+html[data-theme="dark"] .workspace-content :is(input, textarea)::placeholder {
+  color: #c5b783 !important;
+  opacity: 1;
+}
+
+html[data-theme="dark"] .workspace-content :is(table, thead, tbody, tr, th, td) {
+  color: var(--ink) !important;
+  background-color: var(--surface) !important;
+  border-color: var(--line) !important;
+}
+
+html[data-theme="dark"] .workspace-content :is(.form-success, [role="status"]) {
+  border-color: #52745f !important;
+  background-color: #183b39 !important;
+}
+
+html[data-theme="dark"] .workspace-content :is(.form-alert, [role="alert"]) {
+  border-color: #80634b !important;
+  background-color: #3b2c2a !important;
+}
+
+html[data-theme="dark"] .workspace-content :is(button, [role="button"]) {
+  color: var(--gold) !important;
+  background-color: #1d3b63 !important;
+  border-color: #526887 !important;
+}
+
+html[data-theme="dark"] .workspace-content :is(button, [role="button"]):hover {
+  background-color: #294a72 !important;
+}
+
+html[data-theme="dark"] .workspace-content :is(.eyebrow, .workspace-kicker, .workspace-footnote, .empty-note) {
+  color: #d8c58f !important;
+}
