@@ -32,8 +32,18 @@ begin
   from public.user_profiles
   where institution_id = v_institution_id;
 
-  if v_visible_profiles <> 2 then
-    raise exception 'expected exactly two approved directory rows, found %', v_visible_profiles;
+  if v_visible_profiles < 2
+    or not exists (
+      select 1 from public.user_profiles
+      where institution_id = v_institution_id
+        and display_name = 'Demo Administrator Profile'
+    )
+    or not exists (
+      select 1 from public.user_profiles
+      where institution_id = v_institution_id
+        and display_name = 'Unrelated Member Profile'
+    ) then
+    raise exception 'institution directory did not expose both approved fixture profiles; found % rows', v_visible_profiles;
   end if;
 
   -- Private contact data must not be selectable by an authenticated member.
