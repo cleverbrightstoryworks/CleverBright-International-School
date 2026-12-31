@@ -602,6 +602,35 @@ begin
     raise exception 'active participant was not carried into renewed package';
   end if;
 
+  -- The owner can move an exact expiry later or earlier, and both records stay synchronised.
+  perform public.set_demo_access_expiry(v_new_package_id, now() + interval '30 days');
+  if (select dap.expires_at <> dw.expires_at
+      from public.demo_access_packages dap
+      join public.demo_workspaces dw on dw.id = dap.demo_workspace_id
+      where dap.id = v_new_package_id) then
+    raise exception 'owner expiry extension did not synchronise package and workspace';
+  end if;
+
+  perform public.set_demo_access_expiry(v_new_package_id, now() - interval '1 minute');
+  if not exists (
+    select 1 from public.demo_access_packages dap
+    join public.demo_workspaces dw on dw.id = dap.demo_workspace_id
+    where dap.id = v_new_package_id
+      and dap.expires_at <= now()
+      and dap.expires_at = dw.expires_at
+  ) then
+    raise exception 'owner expiry reduction did not synchronise immediate expiry';
+  end if;
+
+  perform public.set_demo_access_expiry(v_new_package_id, now() + interval '21 days');
+  if not exists (
+    select 1 from public.demo_workspaces dw
+    where dw.id = v_workspace_id and dw.status = 'active'
+      and dw.expires_at > now()
+  ) then
+    raise exception 'owner could not restore a non-revoked expired workspace';
+  end if;
+
   -- A session opened under a renewed package must lose all telemetry
   -- privileges immediately when that package is revoked.
   perform set_config('request.jwt.claim.sub', v_participant_id::text, true);
