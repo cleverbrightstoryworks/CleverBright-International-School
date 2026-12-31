@@ -1,4 +1,4 @@
--- Database integration test for migrations 0001–0018.
+-- Database integration test for migrations 0001–0021.
 -- Runs against PostgreSQL with a minimal Supabase Auth compatibility schema.
 
 do $$
@@ -800,6 +800,26 @@ begin
   end if;
   if has_function_privilege('anon', 'public.complete_demo_enrollment(text)', 'EXECUTE') then
     raise exception 'anon users must not be able to complete demo enrolment';
+  end if;
+
+  -- Profile and role tables expose only approved directory columns to browser users.
+  if has_table_privilege('authenticated', 'public.user_profiles', 'SELECT') then
+    raise exception 'authenticated users must not have unrestricted profile table SELECT';
+  end if;
+  if has_table_privilege('authenticated', 'public.role_assignments', 'SELECT') then
+    raise exception 'authenticated users must not have unrestricted role assignment table SELECT';
+  end if;
+  if not has_column_privilege('authenticated', 'public.user_profiles', 'display_name', 'SELECT') then
+    raise exception 'approved profile directory display_name column must remain readable';
+  end if;
+  if has_column_privilege('authenticated', 'public.user_profiles', 'auth_user_id', 'SELECT') then
+    raise exception 'profile auth_user_id must not be directly readable by authenticated users';
+  end if;
+  if has_column_privilege('authenticated', 'public.user_profiles', 'phone', 'SELECT') then
+    raise exception 'profile phone must not be directly readable by authenticated users';
+  end if;
+  if not has_column_privilege('authenticated', 'public.role_assignments', 'role', 'SELECT') then
+    raise exception 'approved role metadata must remain readable';
   end if;
 end;
 $$;
