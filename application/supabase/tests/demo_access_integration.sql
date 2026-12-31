@@ -193,6 +193,42 @@ begin
     raise exception 'self role RPC did not return the second member role independently';
   end if;
 
+  -- Suspended role assignments and suspended profiles must not be returned
+  -- by either self-scoped lookup.
+  update public.role_assignments ra
+  set status = 'suspended'
+  from public.user_profiles up
+  where ra.user_profile_id = up.id
+    and up.auth_user_id = v_other_participant_id
+    and ra.institution_id = v_institution_id;
+  select count(*) into v_visible_count from public.get_my_institution_roles();
+  if v_visible_count <> 0 then
+    raise exception 'self role RPC returned a suspended role assignment';
+  end if;
+  update public.role_assignments ra
+  set status = 'active'
+  from public.user_profiles up
+  where ra.user_profile_id = up.id
+    and up.auth_user_id = v_other_participant_id
+    and ra.institution_id = v_institution_id;
+
+  update public.user_profiles
+  set status = 'suspended'
+  where auth_user_id = v_other_participant_id
+    and institution_id = v_institution_id;
+  select count(*) into v_visible_count from public.get_my_institution_profiles();
+  if v_visible_count <> 0 then
+    raise exception 'self profile RPC returned a suspended profile';
+  end if;
+  select count(*) into v_visible_count from public.get_my_institution_roles();
+  if v_visible_count <> 0 then
+    raise exception 'self role RPC returned roles for a suspended profile';
+  end if;
+  update public.user_profiles
+  set status = 'active'
+  where auth_user_id = v_other_participant_id
+    and institution_id = v_institution_id;
+
   perform set_config('request.jwt.claim.sub', v_participant_id::text, true);
   perform set_config('request.jwt.claims', jsonb_build_object('sub', v_participant_id, 'email', 'admin@prospect.test')::text, true);
 
