@@ -12,7 +12,7 @@
 - Preview deployment on `build/nextjs-foundation` is READY. SSO protection remains enabled.
 - The preview deployment currently uses the development Supabase project. It must not be used with real school records.
 - The development Supabase project is active and reports the current migration history through the owner-expiry correction (migration 0020).
-- Source-controlled SQL migrations are numbered 0001–0021 on the readiness branch. Migration 0021 is not applied to the hosted development database.
+- Source-controlled SQL migrations are numbered 0001–0021 on the readiness branch. Migration 0021 is not applied to the hosted development database. Its isolated CI migration and regression tests passed in run 241.
 
 ## 2. Latest automated verification
 
