@@ -147,6 +147,48 @@ begin
     raise exception 'restored matching package role should restore participant access';
   end if;
 
+  -- A participant must not inherit access from a package belonging to another
+  -- prospect workspace, even if that package is changed to the same role.
+  update public.demo_access_packages
+  set demo_role = 'school_administrator'
+  where id = v_second_package_id;
+
+  update public.demo_account_links
+  set package_id = v_second_package_id
+  where participant_id = v_participant_id and package_id = v_package_id;
+
+  if public.has_demo_workspace_role(v_institution_id, array['school_administrator']::text[]) then
+    raise exception 'role helper accepted a package from another workspace';
+  end if;
+  if public.has_demo_workspace_scope(
+    v_institution_id, null, null, array['school_administrator']::text[]
+  ) then
+    raise exception 'scope helper accepted a package from another workspace';
+  end if;
+  if public.has_demo_workspace_global_role(
+    v_institution_id, array['school_administrator']::text[]
+  ) then
+    raise exception 'global-role helper accepted a package from another workspace';
+  end if;
+  if public.has_demo_workspace_division_scope(
+    v_institution_id, v_division_id, array['school_administrator']::text[]
+  ) then
+    raise exception 'division helper accepted a package from another workspace';
+  end if;
+  if exists (select 1 from public.get_my_demo_workspace_context(v_workspace_id)) then
+    raise exception 'workspace context exposed data through a package from another workspace';
+  end if;
+  if (select count(*) from public.get_my_demo_workspaces()) <> 0 then
+    raise exception 'workspace list exposed a participant without a matching workspace package';
+  end if;
+
+  update public.demo_account_links
+  set package_id = v_package_id
+  where participant_id = v_participant_id and package_id = v_second_package_id;
+  update public.demo_access_packages
+  set demo_role = 'teacher'
+  where id = v_second_package_id;
+
   insert into public.admission_enquiries (
     institution_id, student_first_name, student_last_name,
     guardian_name, guardian_email, source, created_by
