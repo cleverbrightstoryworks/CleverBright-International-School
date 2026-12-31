@@ -1,4 +1,4 @@
--- Database integration test for migrations 0001–0015.
+-- Database integration test for migrations 0001–0018.
 -- Runs against PostgreSQL with a minimal Supabase Auth compatibility schema.
 
 do $$
@@ -165,9 +165,6 @@ begin
   perform set_config('request.jwt.claim.sub', v_participant_id::text, true);
   perform set_config('request.jwt.claims', jsonb_build_object('sub', v_participant_id, 'email', 'admin@prospect.test')::text, true);
 
-  if public.has_demo_workspace_role(v_institution_id, array['school_administrator']::text[]) then
-    raise exception 'role helper accepted a package from another workspace';
-  end if;
   if public.has_demo_workspace_role(v_institution_id, array['school_administrator']::text[]) then
     raise exception 'role helper accepted a package from another workspace';
   end if;
