@@ -34,6 +34,11 @@
 | TENANT-02 | Workspace isolation | Identity in workspace A attempts a write using a workspace B identifier | Write is rejected; no cross-workspace mutation occurs |
 | TENANT-03 | Campus/division scope | User assigned to one campus/division attempts to read or mutate another scope | Access follows explicit assignment; unrelated scopes remain inaccessible |
 | TENANT-04 | Institution isolation | Institution A administrator attempts to access institution B records | Access denied at database/RLS boundary |
+| TENANT-05 | Campus boundary | A user assigned only to campus A reads and writes campus B records within the same institution | Campus B rows remain inaccessible; writes are rejected |
+| TENANT-06 | Division boundary | A user assigned only to division A reads and writes division B records within the same institution | Division B rows remain inaccessible; writes are rejected |
+| TENANT-07 | Profile and role privacy | A campus-scoped user queries profiles and role assignments for users outside their authorised scope | Only the profile/role information approved by the institution's access policy is exposed; phone numbers and account identifiers are not exposed unnecessarily |
+| ROLE-04 | Scope helper semantics | Compare global, campus-scoped and division-scoped assignments against matching, non-matching and null-scope rows | Access follows the documented global/specific-scope rules; no scoped identity gains unrelated campus/division access |
+| ROLE-05 | Membership validity | Use an identity with no active assignment, a disabled profile, or an inactive institution | Role/scope helper checks return false and protected rows are inaccessible |
 | FIN-01 | Finance role | Read-only principal attempts to create or alter invoices/payments | Write denied |
 | FIN-02 | Finance role | Accountant/admin performs an allowed fee workflow in the test tenant | Allowed operation succeeds and audit evidence is recorded |
 | PKG-01 | Package lifecycle | Use an active package within its configured window and activation cap | Valid enrolment proceeds |
