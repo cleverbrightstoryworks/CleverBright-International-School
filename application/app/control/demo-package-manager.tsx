@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { renewDemoPackage, revokeDemoPackage, type DemoRenewState } from "./actions";
+import { renewDemoPackage, revokeDemoPackage, setDemoAccessExpiry, type DemoRenewState, type DemoExpiryState } from "./actions";
 
 type DemoPackage = {
   package_id: string;
@@ -20,9 +20,18 @@ type DemoPackage = {
 };
 
 const initialState: DemoRenewState = { status: "idle" };
+const initialExpiryState: DemoExpiryState = { status: "idle" };
+
+function toLocalDateTime(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
+  return local.toISOString().slice(0, 16);
+}
 
 function PackageCard({ item }: { item: DemoPackage }) {
   const [state, action, pending] = useActionState(renewDemoPackage, initialState);
+  const [expiryState, expiryAction, expiryPending] = useActionState(setDemoAccessExpiry, initialExpiryState);
   const revoked = Boolean(item.revoked_at);
   return (
     <article className="demo-package-card">
@@ -39,6 +48,25 @@ function PackageCard({ item }: { item: DemoPackage }) {
       {item.last_activity_at && <small className="package-last-active">Last activity: {new Date(item.last_activity_at).toLocaleString("en-NG")}</small>}
       {!revoked && (
         <>
+          <form action={expiryAction} className="package-renew-form" onSubmit={(event) => {
+            const offset = event.currentTarget.elements.namedItem("timezone_offset");
+            if (offset instanceof HTMLInputElement) offset.value = String(new Date().getTimezoneOffset());
+          }}>
+            <input type="hidden" name="package_id" value={item.package_id} />
+            <input type="hidden" name="timezone_offset" value="0" />
+            <label>Exact access expiry (your local time)
+              <input name="expires_at" type="datetime-local" defaultValue={toLocalDateTime(item.package_expires_at)} required />
+            </label>
+            <button type="submit" disabled={expiryPending}>{expiryPending ? "Updating expiry…" : "Save exact expiry"}</button>
+          </form>
+          {expiryState.status === "error" && <p className="form-alert" role="alert">{expiryState.message}</p>}
+          {expiryState.status === "success" && (
+            <div className="issued-code" role="status">
+              <strong>Expiry updated</strong>
+              <p>{expiryState.message}</p>
+              <small>New expiry: {expiryState.expiresAt ? new Date(expiryState.expiresAt).toLocaleString("en-NG") : "—"}</small>
+            </div>
+          )}
           <form action={action} className="package-renew-form">
             <input type="hidden" name="package_id" value={item.package_id} />
             <label>New package label<input name="package_label" defaultValue={item.package_label} minLength={2} maxLength={100} required /></label>
