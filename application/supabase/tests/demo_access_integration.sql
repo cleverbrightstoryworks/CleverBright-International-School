@@ -640,6 +640,44 @@ begin
     raise exception 'participant should lose access after final package revocation';
   end if;
 
+  -- Non-owner participants must not reach owner-only package inventory or lifecycle RPCs.
+  perform set_config('request.jwt.claim.sub', v_other_participant_id::text, true);
+  perform set_config('request.jwt.claims', jsonb_build_object('sub', v_other_participant_id, 'email', 'outsider@other.test')::text, true);
+
+  begin
+    perform public.list_demo_access_packages();
+    raise exception 'non-owner was allowed to list owner package inventory';
+  exception when insufficient_privilege then
+    null;
+  end;
+  begin
+    perform public.provision_demo_workspace(
+      v_prospect_id, 'unauthorised-provision', repeat('f', 64),
+      'Unauthorised package', now() + interval '7 days', 1, 1
+    );
+    raise exception 'non-owner was allowed to provision a demo workspace';
+  exception when insufficient_privilege then
+    null;
+  end;
+  begin
+    perform public.renew_demo_access_package(
+      v_package_id, repeat('d', 64), 'Unauthorised renewal',
+      now() + interval '7 days', 1, 1
+    );
+    raise exception 'non-owner was allowed to renew a demo package';
+  exception when insufficient_privilege then
+    null;
+  end;
+  begin
+    perform public.revoke_demo_access_package(v_package_id);
+    raise exception 'non-owner was allowed to revoke a demo package';
+  exception when insufficient_privilege then
+    null;
+  end;
+
+  perform set_config('request.jwt.claim.sub', v_owner_id::text, true);
+  perform set_config('request.jwt.claims', jsonb_build_object('sub', v_owner_id, 'email', 'owner@cleverbright.test')::text, true);
+
   if has_table_privilege('authenticated', 'public.demo_access_packages', 'SELECT') then
     raise exception 'authenticated users must not have direct access to access-code hashes';
   end if;
