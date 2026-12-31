@@ -149,6 +149,9 @@ begin
 
   -- A participant must not inherit access from a package belonging to another
   -- prospect workspace, even if that package is changed to the same role.
+  -- Perform owner-managed mutations under the owner JWT; then test as participant.
+  perform set_config('request.jwt.claim.sub', v_owner_id::text, true);
+  perform set_config('request.jwt.claims', jsonb_build_object('sub', v_owner_id, 'email', 'owner@cleverbright.test')::text, true);
   update public.demo_access_packages
   set demo_role = 'school_administrator'
   where id = v_second_package_id;
@@ -156,6 +159,9 @@ begin
   update public.demo_account_links
   set package_id = v_second_package_id
   where participant_id = v_participant_id and package_id = v_package_id;
+
+  perform set_config('request.jwt.claim.sub', v_participant_id::text, true);
+  perform set_config('request.jwt.claims', jsonb_build_object('sub', v_participant_id, 'email', 'admin@prospect.test')::text, true);
 
   if public.has_demo_workspace_role(v_institution_id, array['school_administrator']::text[]) then
     raise exception 'role helper accepted a package from another workspace';
@@ -182,12 +188,17 @@ begin
     raise exception 'workspace list exposed a participant without a matching workspace package';
   end if;
 
+  perform set_config('request.jwt.claim.sub', v_owner_id::text, true);
+  perform set_config('request.jwt.claims', jsonb_build_object('sub', v_owner_id, 'email', 'owner@cleverbright.test')::text, true);
   update public.demo_account_links
   set package_id = v_package_id
   where participant_id = v_participant_id and package_id = v_second_package_id;
   update public.demo_access_packages
   set demo_role = 'teacher'
   where id = v_second_package_id;
+
+  perform set_config('request.jwt.claim.sub', v_participant_id::text, true);
+  perform set_config('request.jwt.claims', jsonb_build_object('sub', v_participant_id, 'email', 'admin@prospect.test')::text, true);
 
   insert into public.admission_enquiries (
     institution_id, student_first_name, student_last_name,
