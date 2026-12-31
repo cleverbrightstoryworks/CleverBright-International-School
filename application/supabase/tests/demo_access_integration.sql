@@ -147,10 +147,11 @@ begin
     (v_other_participant_id, v_institution_id, 'Unrelated Member Profile', '555-0102');
 
   insert into public.role_assignments (institution_id, user_profile_id, role)
-  select v_institution_id, up.id, 'school_administrator'
+  select v_institution_id, up.id,
+    case when up.auth_user_id = v_participant_id then 'school_administrator' else 'teacher' end
   from public.user_profiles up
   where up.institution_id = v_institution_id
-    and up.auth_user_id = v_participant_id;
+    and up.auth_user_id in (v_participant_id, v_other_participant_id);
 
   select count(*) into v_visible_count from public.get_my_institution_profiles();
   if v_visible_count <> 1 or not exists (
@@ -165,6 +166,16 @@ begin
   ) then
     raise exception 'self profile RPC exposed another institution member profile';
   end if;
+  select count(*) into v_visible_count from public.get_my_institution_roles();
+  if v_visible_count <> 1 or not exists (
+    select 1 from public.get_my_institution_roles()
+    where role = 'school_administrator'
+  ) then
+    raise exception 'self role RPC did not return exactly the authenticated participant role';
+  end if;
+  if exists (select 1 from public.get_my_institution_roles() where role = 'teacher') then
+    raise exception 'self role RPC exposed another member role assignment';
+  end if;
 
   perform set_config('request.jwt.claim.sub', v_other_participant_id::text, true);
   perform set_config('request.jwt.claims', jsonb_build_object('sub', v_other_participant_id, 'email', 'outsider@other.test')::text, true);
@@ -174,6 +185,12 @@ begin
     where display_name = 'Unrelated Member Profile'
   ) then
     raise exception 'self profile RPC did not resolve the second authenticated member independently';
+  end if;
+  select count(*) into v_visible_count from public.get_my_institution_roles();
+  if v_visible_count <> 1 or not exists (
+    select 1 from public.get_my_institution_roles() where role = 'teacher'
+  ) then
+    raise exception 'self role RPC did not return the second member role independently';
   end if;
 
   perform set_config('request.jwt.claim.sub', v_participant_id::text, true);
