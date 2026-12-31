@@ -134,6 +134,49 @@ export async function renewDemoPackage(_previous: DemoRenewState, formData: Form
   };
 }
 
+export type DemoExpiryState = { status: "idle" | "error" | "success"; message?: string; expiresAt?: string };
+
+export async function setDemoAccessExpiry(_previous: DemoExpiryState, formData: FormData): Promise<DemoExpiryState> {
+  const packageId = String(formData.get("package_id") ?? "").trim();
+  const localExpiry = String(formData.get("expires_at") ?? "").trim();
+  const timezoneOffset = Number(formData.get("timezone_offset") ?? "0");
+  if (!packageId || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(localExpiry) ||
+      !Number.isInteger(timezoneOffset) || timezoneOffset < -840 || timezoneOffset > 840) {
+    return { status: "error", message: "Enter a valid expiry date and time." };
+  }
+
+  const localAsUtc = new Date(`${localExpiry}:00Z`).getTime();
+  if (!Number.isFinite(localAsUtc)) return { status: "error", message: "Enter a valid expiry date and time." };
+  const expiresAt = new Date(localAsUtc + timezoneOffset * 60_000).toISOString();
+
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { status: "error", message: "Your owner session has expired. Sign in again." };
+  const { data: owner } = await supabase.from("platform_owners").select("id")
+    .eq("auth_user_id", user.id).eq("status", "active").maybeSingle();
+  if (!owner) return { status: "error", message: "You are not authorised to change demo expiry." };
+
+  const { error } = await supabase.rpc("set_demo_access_expiry", {
+    p_package_id: packageId,
+    p_expires_at: expiresAt,
+  });
+  if (error) {
+    const message = error.message.includes("revoked_package_cannot_be_reactivated")
+      ? "This package was revoked. Issue a new package to restore access."
+      : error.message.includes("workspace_unavailable")
+        ? "This workspace is revoked or archived and cannot be reactivated by changing its expiry."
+        : "The expiry could not be updated. Refresh the page and try again.";
+    return { status: "error", message };
+  }
+
+  revalidatePath("/control");
+  return {
+    status: "success",
+    message: "The package and workspace now share the new expiry. Existing access is checked against it immediately.",
+    expiresAt,
+  };
+}
+
 export async function revokeDemoPackage(formData: FormData) {
   const packageId = String(formData.get("package_id") ?? "").trim();
   if (!packageId) redirect("/control?error=invalid_package");
