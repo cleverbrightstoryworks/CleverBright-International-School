@@ -773,6 +773,12 @@ begin
   exception when insufficient_privilege then
     null;
   end;
+  begin
+    perform public.set_demo_access_expiry(v_teacher_renewed_package_id, now() + interval '30 days');
+    raise exception 'non-owner was allowed to change demo expiry';
+  exception when insufficient_privilege then
+    null;
+  end;
 
   perform set_config('request.jwt.claim.sub', v_owner_id::text, true);
   perform set_config('request.jwt.claims', jsonb_build_object('sub', v_owner_id, 'email', 'owner@cleverbright.test')::text, true);
