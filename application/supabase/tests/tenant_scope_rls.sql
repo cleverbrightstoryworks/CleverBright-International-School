@@ -188,7 +188,7 @@ begin
       institution_id, campus_id, division_id,
       student_first_name, student_last_name, guardian_name, source, created_by
     )
-    select institution_id, campus_id, division_id,
+    select institution_id, null::uuid, null::uuid,
       'RLS Scope Forbidden Write', 'Fixture', 'RLS Test Guardian', 'other',
       (select auth.uid())
     from public.admission_enquiries
