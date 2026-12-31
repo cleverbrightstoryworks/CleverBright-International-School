@@ -1,0 +1,115 @@
+# CleverBright International School — Production Readiness
+
+**Checkpoint date:** 2026-12-31  
+**Status:** Preparation only. The application is not approved for public release or real school data.
+
+## 1. Verified deployment baseline
+
+- GitHub repository: `cleverbrightstoryworks/CleverBright-International-School`.
+- Application root: `application/`; framework: Next.js 16.
+- Vercel project: `cleverbright-school-platform`, correctly linked to this repository.
+- Control Centre remains separate: `clever-bright-control-centre` → `CleverBright-Control-Centre`.
+- Preview deployment on `build/nextjs-foundation` is READY. SSO protection remains enabled.
+- The preview deployment currently uses the development Supabase project. It must not be used with real school records.
+- The development Supabase project is active and reports the current migration history through the owner-expiry correction (migration 0020).
+- Source-controlled SQL migrations are numbered 0001–0020.
+
+## 2. Current blockers — do not release
+
+| Area | Current state | Required before launch |
+|---|---|---|
+| Production database | No separate production Supabase project exists | Create a separate production project after authorised account-owner approval |
+| Vercel production variables | No production environment variables are configured | Configure only after the production project and canonical domain/origin are approved |
+| Preview isolation | Preview variables point to development Supabase | Keep preview on development; never point previews at production data |
+| Site origin | `NEXT_PUBLIC_SITE_URL` is documented and required by the demo email-verification flow, but is not configured in Vercel | Set the correct preview/production origin and Auth redirect allowlist |
+| Auth redirects | Callback route is `/auth/callback` | Set the production Site URL and exact production callback URL; add only the required preview URLs |
+| Owner bootstrap | Requires a verified Auth user and an explicit owner-registry insert | Perform once, securely, against the production project; verify recovery access |
+| Hosted QA | CI covers migration application and selected SQL integration tests, not full hosted Auth/browser flows | Test actual Auth users, email delivery, JWT claims, role/scope isolation and owner controls |
+| Backups and recovery | Not yet validated for a production project | Confirm plan, backup retention, restore procedure and recovery ownership |
+| Public access | Vercel SSO protection is enabled | Keep protection until all launch gates pass and release is explicitly authorised |
+
+## 3. Environment variable inventory
+
+The current application uses the following public configuration:
+
+- `NEXT_PUBLIC_SUPABASE_URL`: Supabase project URL.
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`: public anonymous/publishable key. The browser may use this public key; never substitute a service-role or secret key.
+- `NEXT_PUBLIC_SITE_URL`: canonical application origin used to construct the verified-email callback URL.
+
+The current Vercel preview environment has the Supabase URL and public key only. `NEXT_PUBLIC_SITE_URL` is absent. The Vercel project has no production variables configured.
+
+The current application client factories use the public Supabase URL/key. No service-role key is required by the inspected browser/server client factories. Do not add a service-role or secret key unless a separately reviewed server-only requirement is established.
+
+## 4. Authentication and owner bootstrap
+
+The email enrolment flow constructs:
+
+`{NEXT_PUBLIC_SITE_URL}/auth/callback?next=/demo/complete...`
+
+The callback exchanges the Supabase Auth code for a session and only accepts a same-origin destination at `/demo/complete`; other destinations fall back to `/demo`.
+
+Before production use:
+
+1. Choose and control the canonical production origin.
+2. Set the Supabase Auth Site URL to that exact origin.
+3. Add the exact production `/auth/callback` URL to allowed redirects.
+4. Add only the required preview and local development redirect patterns.
+5. Verify email delivery, confirmation, sign-in, sign-out, password recovery and session refresh.
+6. Bootstrap the platform owner only after verifying the intended Auth identity. Never grant owner status through browser-controlled input.
+7. Verify that a prospect or school account cannot access `/control`, owner functions or another tenant.
+
+Supabase recommends exact redirect URLs for production rather than broad wildcards. See [Supabase redirect URL guidance](https://supabase.com/docs/guides/auth/redirect-urls).
+
+## 5. Development database security review
+
+The current development project’s Supabase security checks completed with **zero critical findings**. This is not a production security certification.
+
+Warnings requiring explicit review:
+
+- One anonymous-executable `SECURITY DEFINER` function: `request_demo_enrollment`. This is intentionally public for access-code-gated prospect enrolment. Preserve the flow, but review abuse resistance and rate limiting before public launch.
+- Twenty-four authenticated-executable `SECURITY DEFINER` functions. These include role/scope helpers and owner operations. Review each function’s authorization contract; do not blanket-revoke execution because that can break RLS policies and intended workflows.
+- Leaked-password protection is disabled. Confirm whether it can be enabled for the selected plan and enable it before real accounts are invited.
+- Eight Auth/RLS initialization-plan findings and ten multiple-permissive-policy findings need review and, where appropriate, query/policy tuning.
+- Eleven RLS-enabled tables without policies are in the private `control` schema or the private enrolment-intent table. Confirm they remain inaccessible through direct grants and exposed API schemas.
+- Performance checks report unindexed foreign keys and unused indexes. Prioritise indexes based on query plans and expected workloads; do not add every suggested index blindly.
+
+The security review must be repeated on the separate production project after migrations are applied. Verify RLS on every exposed table, function grants, fixed search paths, owner checks, tenant boundaries, campus/division scope and direct API access.
+
+Relevant Supabase guidance:
+- [Database security linter](https://supabase.com/docs/guides/database/database-linter)
+- [Row Level Security](https://supabase.com/docs/guides/database/postgres/row-level-security)
+- [Password security](https://supabase.com/docs/guides/auth/password-security)
+
+## 6. Migration and test plan
+
+1. Create a clean, separate production Supabase project only after the authorised account owner approves any cost or billing implications.
+2. Review the full ordered migration set 0001–0020 and the current development migration history before applying anything.
+3. Apply migrations to the empty production project in order; never copy prospect/demo records or the development database wholesale.
+4. Confirm every migration is recorded and the expected tables, functions, grants, RLS and indexes exist.
+5. Run the repository’s PostgreSQL migration/integration tests and add hosted tests for actual Supabase Auth/JWT behaviour.
+6. Verify owner-only package creation, exact expiry changes, renewal and revocation; confirm expiry never affects the platform owner’s own access.
+7. Verify prospect package role binding, activation caps, email verification, session expiry and cross-workspace denial.
+8. Verify admissions, students, academic structure, timetable, fees and payment-ledger permissions with separate test identities.
+9. Use fictional records only in prospect demonstrations. Do not import real children’s, family, staff or financial records into demos.
+
+Supabase CLI v3 changes hosted command defaults: database commands now target the local stack unless `--remote` is specified, and hosted changes require explicit confirmation. Any future migration automation must account for this. See [Supabase CLI v3 breaking change](https://supabase.com/changelog/supabase-cli-v3).
+
+## 7. Release gates
+
+A public release requires all of the following:
+
+- Production database exists, migrations are verified, and backups/restore have been tested.
+- Production and preview environment variables are isolated correctly.
+- Canonical domain, Auth Site URL, exact redirect allowlist and email delivery are verified.
+- Owner bootstrap and recovery are verified.
+- Critical security findings are zero; remaining warnings are reviewed, documented and accepted or remediated.
+- Hosted tenant/RLS/auth tests pass.
+- Monitoring, incident response, data retention and school-data handling are documented.
+- The authorised account owner approves any paid plan/billing changes.
+- The product owner explicitly approves removing deployment protection and making the application public.
+
+## 8. Commercial and account safeguards
+
+This checkpoint does not authorise purchases, plan upgrades, billing changes, domain purchases, disabling SSO, production database creation or public release. Those steps require the account owner’s informed approval. Vercel currently reports the team on Hobby; commercial operation must wait until the account owner confirms an appropriate plan.
+
+**Current decision:** keep the development project and protected preview intact. Continue code review, test coverage and documentation while production provisioning remains on hold for explicit account-owner approval.
