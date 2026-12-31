@@ -496,6 +496,32 @@ begin
   end;
 
   v_session_id := public.start_demo_session(v_workspace_id, 'school-platform');
+
+  -- A different authenticated user must not record telemetry or terminate
+  -- another participant's session, even when they know its UUID.
+  perform set_config('request.jwt.claim.sub', v_other_participant_id::text, true);
+  perform set_config('request.jwt.claims', jsonb_build_object('sub', v_other_participant_id, 'email', 'outsider@other.test')::text, true);
+  begin
+    perform public.record_demo_heartbeat(v_session_id, 'unauthorised');
+    raise exception 'another user was allowed to heartbeat a participant session';
+  exception when insufficient_privilege then
+    null;
+  end;
+  begin
+    perform public.record_demo_page_view(v_session_id, 'unauthorised');
+    raise exception 'another user was allowed to record a participant page view';
+  exception when insufficient_privilege then
+    null;
+  end;
+  begin
+    perform public.end_demo_session(v_session_id);
+    raise exception 'another user was allowed to end a participant session';
+  exception when insufficient_privilege then
+    null;
+  end;
+
+  perform set_config('request.jwt.claim.sub', v_participant_id::text, true);
+  perform set_config('request.jwt.claims', jsonb_build_object('sub', v_participant_id, 'email', 'admin@prospect.test')::text, true);
   perform public.record_demo_page_view(v_session_id, '/demo/' || v_workspace_id::text || '/admissions');
   perform public.record_demo_heartbeat(v_session_id, '/demo/' || v_workspace_id::text || '/admissions');
   perform public.end_demo_session(v_session_id);
