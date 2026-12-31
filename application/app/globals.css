@@ -963,3 +963,144 @@ html[data-theme="dark"] .school-menu-utilities .school-platform-login { color: #
   .secure-menu-icon span { transition: none; }
   .secure-menu-drawer { animation: none; }
 }
+
+
+/* Secure workspace dark theme: deep navy, lighter navy panels and warm gold typography. */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #f2d27a;
+  --muted: #c5b783;
+  --paper: #0b1730;
+  --surface: #172b4a;
+  --line: #304766;
+  --green: #1d3b63;
+  --green-soft: #203a5b;
+  --gold: #f2d27a;
+  background: var(--paper);
+}
+html[data-theme="dark"] body,
+html[data-theme="dark"] .workspace-shell,
+html[data-theme="dark"] .demo-shell {
+  color: var(--ink);
+  background: var(--paper);
+}
+html[data-theme="dark"] .secure-workspace-bar {
+  color: var(--ink);
+  background: rgba(11, 23, 48, .96);
+  border-color: var(--line);
+}
+html[data-theme="dark"] .secure-workspace-brand-mark {
+  color: #f2d27a;
+  background: #1d3b63;
+}
+html[data-theme="dark"] .secure-workspace-brand strong,
+html[data-theme="dark"] .secure-workspace-brand small,
+html[data-theme="dark"] .workspace-content,
+html[data-theme="dark"] .workspace-empty,
+html[data-theme="dark"] .workspace-content h1,
+html[data-theme="dark"] .workspace-content h2,
+html[data-theme="dark"] .workspace-content h3,
+html[data-theme="dark"] .workspace-content label,
+html[data-theme="dark"] .workspace-content strong,
+html[data-theme="dark"] .workspace-content a,
+html[data-theme="dark"] .workspace-content p,
+html[data-theme="dark"] .workspace-content span,
+html[data-theme="dark"] .workspace-empty h1,
+html[data-theme="dark"] .workspace-empty p {
+  color: var(--ink);
+}
+html[data-theme="dark"] .workspace-content [class*="card"],
+html[data-theme="dark"] .workspace-content [class*="panel"],
+html[data-theme="dark"] .workspace-content [class*="surface"],
+html[data-theme="dark"] .workspace-content [class*="table"],
+html[data-theme="dark"] .workspace-content [class*="summary"],
+html[data-theme="dark"] .workspace-content [class*="register"],
+html[data-theme="dark"] .workspace-content [class*="schedule"],
+html[data-theme="dark"] .workspace-content [class*="invoice"],
+html[data-theme="dark"] .workspace-content [class*="payment"],
+html[data-theme="dark"] .workspace-content [class*="balance"],
+html[data-theme="dark"] .metric-card,
+html[data-theme="dark"] .workspace-card,
+html[data-theme="dark"] .control-panel,
+html[data-theme="dark"] .demo-workspace-card,
+html[data-theme="dark"] .demo-overview-strip,
+html[data-theme="dark"] .module-preview-panel,
+html[data-theme="dark"] .demo-package-card {
+  color: var(--ink);
+  background: var(--surface);
+  border-color: var(--line);
+}
+html[data-theme="dark"] .workspace-content input,
+html[data-theme="dark"] .workspace-content select,
+html[data-theme="dark"] .workspace-content textarea {
+  color: var(--ink);
+  background: #10213b;
+  border-color: #405778;
+}
+html[data-theme="dark"] .workspace-content input::placeholder,
+html[data-theme="dark"] .workspace-content textarea::placeholder {
+  color: #b4a77d;
+}
+html[data-theme="dark"] .workspace-content button,
+html[data-theme="dark"] .workspace-content [role="button"] {
+  color: var(--ink);
+  background: #1d3b63;
+  border-color: #526887;
+}
+html[data-theme="dark"] .workspace-content button:hover,
+html[data-theme="dark"] .workspace-content [role="button"]:hover {
+  background: #294a72;
+}
+html[data-theme="dark"] .secure-menu-drawer {
+  color: var(--ink);
+  background: #101f38;
+  border-color: var(--line);
+}
+html[data-theme="dark"] .secure-menu-heading,
+html[data-theme="dark"] .secure-menu-footer {
+  border-color: var(--line);
+}
+html[data-theme="dark"] .secure-menu-heading > strong,
+html[data-theme="dark"] .secure-menu-heading p,
+html[data-theme="dark"] .secure-menu-link-copy strong,
+html[data-theme="dark"] .secure-menu-link-copy small,
+html[data-theme="dark"] .secure-menu-footer a,
+html[data-theme="dark"] .secure-menu-footer span {
+  color: var(--ink);
+}
+html[data-theme="dark"] .secure-menu-link:hover,
+html[data-theme="dark"] .secure-menu-link.is-active {
+  background: #203a5b;
+  border-color: #526887;
+}
+.secure-theme-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 46px;
+  padding: 0 12px;
+  border: 1px solid #d6c28e;
+  border-radius: 3px;
+  color: #233a5a;
+  background: #eee5d0;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  text-align: left;
+  cursor: pointer;
+}
+.secure-theme-toggle > span:first-child { font-size: 16px; }
+.secure-theme-state {
+  margin-left: auto;
+  color: #9a7c3d;
+  font-size: 9px;
+  letter-spacing: .12em;
+}
+html[data-theme="dark"] .secure-theme-toggle {
+  color: #f2d27a;
+  background: #1d3b63;
+  border-color: #526887;
+}
+html[data-theme="dark"] .secure-theme-state { color: #f2d27a; }
