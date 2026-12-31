@@ -1,27 +1,43 @@
 # CleverBright International School
 
-Public school website concept and the foundation for a connected, role-based school management portal, developed by CleverBright StoryWorks.
+A fictional school website and a protected demonstration of the CleverBright school-management platform, developed by CleverBright StoryWorks.
 
-## Explore the demonstration
+## Explore the project
 
 - [School website](./index.html)
-- [Secure portal login and demo activation](./portal-access.html)
-- [Authenticated role-based workspace](./portal-home.html)
+- [Portal access](./portal-access.html)
 - [Interactive school portal preview](./portal-preview.html)
-- [Product experience standard](./docs/PRODUCT-EXPERIENCE-STANDARD.md)
 - [Product requirements](./docs/PRODUCT-REQUIREMENTS.md)
 - [Database and permission architecture](./docs/DATABASE-AND-PERMISSION-ARCHITECTURE.md)
-- [Demo access and usage analytics](./docs/DEMO-ACCESS-AND-USAGE-ANALYTICS.md)
-- [Secure portal integration guide](./docs/PORTAL-INTEGRATION.md)
+- [Current implementation status](./docs/IMPLEMENTATION-STATUS.md)
+- [Production readiness](./docs/PRODUCTION-READINESS.md)
+- [Latest QA checkpoint](./docs/QA-CHECKPOINT-2026-12-31.md)
 
-## Current implementation status
+## What is implemented
 
-The public school website is a fictional demonstration. The portal preview is an interactive, front-end concept with role-specific sample screens and fictional data. Its buttons illustrate intended workflows; they do not yet perform authenticated database operations.
+The Next.js application lives in `application/` and uses Supabase authentication and database access.
 
-The secure portal access page is connected to the current Supabase project and deployed CleverBright Control Centre. It supports sign-in, invitation-link password setup, and role-specific demo-code redemption. The server derives the role from the invitation bound to the signed-in account and checks the account email; participants cannot choose their own role. A separate authenticated workspace landing page loads only the participant's verified active assignments. The role-specific module cards are still a demonstration shell: operational school data workflows, write operations, complete audit coverage, automated tenant-isolation tests, backup restoration and final security testing remain outstanding. Do not enter real student, staff or financial records.
+The private prospect demonstration workspace includes database-backed workflows for:
+- Admissions enquiry capture and status updates.
+- Student records, identifiers and enrolment status.
+- Academic years, terms, classes, subjects, class-subject assignments, timetables and teacher assignments.
+- Fee schedules, student invoices, manually recorded payments and outstanding balances. This is a ledger workflow, not a payment gateway.
+- Staff directory records and staff status management. Staff directory entries do not create portal accounts or send invitations.
 
-## Product principle
+The private CleverBright owner Control Centre supports prospect records and owner-managed demonstration access packages, including role-bound access, workspace scope, expiry and revocation controls. Owner checks are enforced server-side and in the database.
 
-This project is not intended to be a decorative website plus a list of features. It is being developed as a connected school experience: help families discover and enquire about the school, then help authorised school users manage admissions, academics, attendance, finance, communication and reporting through role-appropriate workflows.
+## What is not yet implemented or verified
 
-All sample people, records, figures and school details in the demonstration are fictional. Do not use this demo to submit real student or financial information.
+- The authenticated `/portal` institution landing page is currently a membership/workspace shell, not the complete operational school portal.
+- The School overview and Communications areas in the prospect workspace are informational previews.
+- Attendance, assessment/result management, parent/guardian portals, messaging delivery, reporting and staff account invitations are not complete operational workflows.
+- No live payment gateway or real payment processing is connected.
+- Hosted Supabase Auth/JWT and full tenant-isolation testing remains outstanding.
+
+## Safety and environment
+
+All demonstration people, records and figures must be fictional. Do not enter real student, family, staff or financial information.
+
+The Vercel deployment is protected by Vercel Authentication (SSO) for all deployment targets. A deployment marked READY is not the same as a public release. The development Supabase project is not approved for real school data. There is no separate production Supabase project or production environment configuration yet.
+
+Do not treat this demonstration as production-ready or use it to manage a real school. See the current [QA checkpoint](./docs/QA-CHECKPOINT-2026-12-31.md) and [production readiness gates](./docs/PRODUCTION-READINESS.md).
