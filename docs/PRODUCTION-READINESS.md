@@ -101,7 +101,11 @@ Relevant Supabase guidance:
 
 Supabase CLI v3 changes hosted command defaults: database commands now target the local stack unless `--remote` is specified, and hosted changes require explicit confirmation. Any future migration automation must account for this. See [Supabase CLI v3 breaking change](https://supabase.com/changelog/supabase-cli-v3).
 
-## 8. Release gates
+## 8. Hosted Auth test plan
+
+The detailed hosted Auth and tenant-isolation test matrix is maintained in [HOSTED-AUTH-TEST-MATRIX.md](./HOSTED-AUTH-TEST-MATRIX.md). It is a prepared plan, not an executed test report. Execution requires a separately approved staging project, controlled test inboxes, and isolated fictional identities. The existing development project and repository CI do not establish hosted Auth or production tenant-isolation readiness.
+
+## 9. Release gates
 
 A public release requires all of the following:
 
@@ -115,7 +119,7 @@ A public release requires all of the following:
 - The authorised account owner approves any paid plan/billing changes.
 - The product owner explicitly approves removing deployment protection and making the application public.
 
-## 9. Commercial and account safeguards
+## 10. Commercial and account safeguards
 
 This checkpoint does not authorise purchases, plan upgrades, billing changes, domain purchases, disabling SSO, production database creation or public release. Those steps require the account owner’s informed approval. Vercel currently reports the team on Hobby; commercial operation must wait until the account owner confirms an appropriate plan.
 
