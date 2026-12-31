@@ -591,10 +591,10 @@ begin
   perform set_config('request.jwt.claim.sub', v_participant_id::text, true);
   perform set_config('request.jwt.claims', jsonb_build_object('sub', v_participant_id, 'email', 'admin@prospect.test')::text, true);
 
-  if not public.has_demo_workspace_division_scope(
+  if public.has_demo_workspace_division_scope(
     v_institution_id, v_division_id, array['school_administrator']::text[]
   ) then
-    raise exception 'campus-scoped package should retain access to its shared division subject catalogue';
+    raise exception 'campus-scoped package must not access campus-less division subject records';
   end if;
 
   if not public.has_demo_workspace_division_scope(
