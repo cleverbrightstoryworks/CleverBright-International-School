@@ -57,12 +57,17 @@ begin
   old_package_expiry := package_row.expires_at;
   old_workspace_expiry := workspace_row.expires_at;
 
+  -- Keep the validity-window constraint intact when the owner moves expiry
+  -- into the past (or before a scheduled start). A past expiry is an immediate
+  -- end, so the corresponding start boundary must remain earlier than it.
   update public.demo_access_packages
-  set expires_at = p_expires_at
+  set expires_at = p_expires_at,
+      starts_at = least(starts_at, p_expires_at - interval '1 microsecond')
   where id = package_row.id;
 
   update public.demo_workspaces
   set expires_at = p_expires_at,
+      starts_at = least(starts_at, p_expires_at - interval '1 microsecond'),
       status = case
         when status = 'expired' and p_expires_at > now() then 'active'
         else status
