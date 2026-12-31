@@ -18,8 +18,31 @@ const items = [
 
 export default function SecureWorkspaceMenu({ workspaceId }: Props) {
   const [open, setOpen] = useState(false);
+  const [darkMode, setDarkMode] = useState(false);
   const pathname = usePathname();
   const base = `/demo/${workspaceId}`;
+
+  useEffect(() => {
+    try {
+      const savedTheme = window.localStorage.getItem("cleverbright-secure-theme");
+      const isDark = savedTheme === "dark";
+      setDarkMode(isDark);
+      document.documentElement.dataset.theme = isDark ? "dark" : "light";
+    } catch {
+      document.documentElement.dataset.theme = "light";
+    }
+  }, []);
+
+  function toggleTheme() {
+    const nextIsDark = !darkMode;
+    setDarkMode(nextIsDark);
+    document.documentElement.dataset.theme = nextIsDark ? "dark" : "light";
+    try {
+      window.localStorage.setItem("cleverbright-secure-theme", nextIsDark ? "dark" : "light");
+    } catch {
+      // Theme remains active for the current page even when storage is unavailable.
+    }
+  }
 
   useEffect(() => {
     if (!open) return;
@@ -79,6 +102,16 @@ export default function SecureWorkspaceMenu({ workspaceId }: Props) {
               })}
             </div>
             <div className="secure-menu-footer">
+              <button
+                className="secure-theme-toggle"
+                type="button"
+                onClick={toggleTheme}
+                aria-pressed={darkMode}
+              >
+                <span aria-hidden="true">{darkMode ? "☀" : "☾"}</span>
+                <span>{darkMode ? "Switch to light mode" : "Switch to dark mode"}</span>
+                <span className="secure-theme-state">{darkMode ? "ON" : "OFF"}</span>
+              </button>
               <Link href="/demo" onClick={() => setOpen(false)}>← All my school workspaces</Link>
               <span>Access remains subject to your assigned role and permissions.</span>
             </div>
