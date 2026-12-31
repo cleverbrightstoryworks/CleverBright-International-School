@@ -3,7 +3,7 @@ export default async function PortalPage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return null;
-  const { data: profiles } = await supabase.from("user_profiles").select("id, institution_id, display_name").eq("auth_user_id", user.id).eq("status", "active");
+  const { data: profiles } = await supabase.rpc("get_my_institution_profiles");
   const institutionIds = (profiles ?? []).map((profile) => profile.institution_id);
   const { data: institutions } = institutionIds.length ? await supabase.from("institutions").select("id, name").in("id", institutionIds) : { data: [] };
   const { data: assignments } = profiles?.length ? await supabase.from("role_assignments").select("institution_id, role").in("user_profile_id", profiles.map((profile) => profile.id)).eq("status", "active") : { data: [] };
