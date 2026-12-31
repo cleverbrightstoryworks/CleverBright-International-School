@@ -168,6 +168,12 @@ begin
   if public.has_demo_workspace_role(v_institution_id, array['school_administrator']::text[]) then
     raise exception 'role helper accepted a package from another workspace';
   end if;
+  begin
+    perform public.start_demo_session(v_workspace_id, 'school-platform');
+    raise exception 'session helper accepted a package from another workspace';
+  exception when insufficient_privilege then
+    null;
+  end;
   if public.has_demo_workspace_scope(
     v_institution_id, null, null, array['school_administrator']::text[]
   ) then
