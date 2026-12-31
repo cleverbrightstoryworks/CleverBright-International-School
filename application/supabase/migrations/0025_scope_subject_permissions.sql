@@ -191,7 +191,7 @@ with check (
   or (division_id is not null and public.has_institution_division_role(
     institution_id, division_id, array['principal']::text[]
   ))
-  or public.has_demo_workspace_division_scope(
+  or (division_id is not null and public.has_demo_workspace_division_scope(
     institution_id, division_id, array['proprietor','school_administrator','principal']::text[]
-  )
+  ))
 );
