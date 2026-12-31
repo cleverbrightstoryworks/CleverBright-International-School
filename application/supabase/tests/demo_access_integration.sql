@@ -1,4 +1,4 @@
--- Database integration test for migrations 0001–0014.
+-- Database integration test for migrations 0001–0015.
 -- Runs against PostgreSQL with a minimal Supabase Auth compatibility schema.
 
 do $$
@@ -119,6 +119,32 @@ begin
   end if;
   if public.has_demo_workspace_role(v_institution_id, array['student']::text[]) then
     raise exception 'school administrator must not be treated as a student role';
+  end if;
+
+  -- Role checks must stop authorising a participant if the owner-issued
+  -- package role no longer matches the participant's bound role.
+  perform set_config('request.jwt.claim.sub', v_owner_id::text, true);
+  perform set_config('request.jwt.claims', jsonb_build_object('sub', v_owner_id, 'email', 'owner@cleverbright.test')::text, true);
+  update public.demo_access_packages
+  set demo_role = 'teacher'
+  where id = v_package_id;
+
+  perform set_config('request.jwt.claim.sub', v_participant_id::text, true);
+  perform set_config('request.jwt.claims', jsonb_build_object('sub', v_participant_id, 'email', 'admin@prospect.test')::text, true);
+  if public.has_demo_workspace_role(v_institution_id, array['school_administrator']::text[]) then
+    raise exception 'participant role must not remain authorised after package role changes';
+  end if;
+
+  perform set_config('request.jwt.claim.sub', v_owner_id::text, true);
+  perform set_config('request.jwt.claims', jsonb_build_object('sub', v_owner_id, 'email', 'owner@cleverbright.test')::text, true);
+  update public.demo_access_packages
+  set demo_role = 'school_administrator'
+  where id = v_package_id;
+
+  perform set_config('request.jwt.claim.sub', v_participant_id::text, true);
+  perform set_config('request.jwt.claims', jsonb_build_object('sub', v_participant_id, 'email', 'admin@prospect.test')::text, true);
+  if not public.has_demo_workspace_role(v_institution_id, array['school_administrator']::text[]) then
+    raise exception 'restored matching package role should restore participant access';
   end if;
 
   insert into public.admission_enquiries (
