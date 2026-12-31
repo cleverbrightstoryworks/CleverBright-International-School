@@ -1,6 +1,6 @@
 # Hosted Supabase Auth and Tenant-Isolation Test Matrix
 
-**Status:** Prepared test plan; not executed against hosted Auth.
+**Status:** Prepared test plan; hosted development database permission checks have been performed, but this matrix has not been executed against hosted Auth.
 **Environment:** Use a dedicated non-production/staging Supabase project with isolated test accounts and fictional records. Do not use real student, parent, staff, patient, or financial data. Do not run these tests against the existing prospect workspace or its saved access package.
 
 ## Entry conditions
@@ -39,8 +39,8 @@
 | TENANT-07 | Profile and role privacy | A campus-scoped user queries `user_profiles` and `role_assignments` for users outside their campus/division; explicitly select `auth_user_id`, `phone`, role and scope fields | Direct table access must not expose account identifiers or private contact fields beyond the approved role/scope. A minimal directory projection may expose only approved fields. Verify both row and column access through PostgREST/RLS; deny unauthorised private-field reads |
 | TENANT-08 | Self profile lookup | Two authenticated identities in the same institution call `get_my_institution_profiles()` | Each identity receives only its own active profile rows; anonymous execution is denied; no `auth_user_id` or phone values are returned |
 | TENANT-09 | Self role lookup | Two authenticated identities in the same institution call `get_my_institution_roles()`; attempt direct table reads | Each identity receives only its own active role assignments; direct authenticated SELECT and anonymous RPC execution are denied |
-| ROLE-04 | Scope helper semantics | Compare global, campus-scoped and division-scoped assignments against matching, non-matching and null-scope rows | Access follows the documented global/specific-scope rules; no scoped identity gains unrelated campus/division access |
-| ROLE-05 | Membership validity | Use an identity with no active assignment, a disabled profile, or an inactive institution | Role/scope helper checks return false and protected rows are inaccessible |
+| ROLE-04 | Scope helper semantics | Compare global, campus-scoped and division-scoped assignments against matching, non-matching and null-scope rows; test inactive and foreign campus/division IDs | Access follows documented scope rules; inactive/foreign scopes are denied; no scoped identity gains unrelated access |
+| ROLE-05 | Membership validity | Use an identity with no active assignment, a suspended profile/assignment, or an inactive institution | Role/scope helper checks return false and protected rows are inaccessible |
 | FIN-01 | Finance role | Read-only principal attempts to create or alter invoices/payments | Write denied |
 | FIN-02 | Finance role | Accountant/admin performs an allowed fee workflow in the test tenant | Allowed operation succeeds and audit evidence is recorded |
 | PKG-01 | Package lifecycle | Use an active package within its configured window and activation cap | Valid enrolment proceeds |
@@ -78,4 +78,4 @@ Use separate browser profiles or isolated test clients for each identity. Do not
 
 ## Current execution status
 
-This matrix is **not yet executed**. The current development project is not a substitute for a separate staging project. Repository CI success validates migrations and isolated PostgreSQL tests; it does not prove hosted Supabase Auth email delivery, real callback behaviour, or hosted cross-tenant isolation.
+This matrix is **not yet executed**. The current development project is not a substitute for a separate staging project. Repository CI success validates migrations and isolated PostgreSQL tests, including scoped-role checks for inactive and foreign campus/division IDs. Hosted development SQL checks confirmed the new self-profile and self-role RPC grants, but CI does not prove hosted Supabase Auth email delivery, real callback behaviour, or hosted cross-tenant isolation.
