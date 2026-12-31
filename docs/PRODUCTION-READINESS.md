@@ -14,7 +14,13 @@
 - The development Supabase project is active and reports the current migration history through the owner-expiry correction (migration 0020).
 - Source-controlled SQL migrations are numbered 0001–0020.
 
-## 2. Current blockers — do not release
+## 2. Latest automated verification
+
+- GitHub Actions Application CI run 230 completed successfully: both `verify` (type-check, lint and production build) and `database` (all migrations applied to isolated PostgreSQL and demo-access integration tests) passed for this documentation branch.
+- Vercel preview deployment for this documentation commit reached READY. It remains an SSO-protected preview and is not a production release.
+- The CI result validates repository checks and an isolated database test environment; it does not validate hosted Supabase Auth, real email delivery or production tenant isolation.
+
+## 3. Current blockers — do not release
 
 | Area | Current state | Required before launch |
 |---|---|---|
@@ -28,7 +34,7 @@
 | Backups and recovery | Not yet validated for a production project | Confirm plan, backup retention, restore procedure and recovery ownership |
 | Public access | Vercel SSO protection is enabled | Keep protection until all launch gates pass and release is explicitly authorised |
 
-## 3. Environment variable inventory
+## 4. Environment variable inventory
 
 The current application uses the following public configuration:
 
@@ -40,7 +46,7 @@ The current Vercel preview environment has the Supabase URL and public key only.
 
 The current application client factories use the public Supabase URL/key. No service-role key is required by the inspected browser/server client factories. Do not add a service-role or secret key unless a separately reviewed server-only requirement is established.
 
-## 4. Authentication and owner bootstrap
+## 5. Authentication and owner bootstrap
 
 The email enrolment flow constructs:
 
@@ -60,7 +66,7 @@ Before production use:
 
 Supabase recommends exact redirect URLs for production rather than broad wildcards. See [Supabase redirect URL guidance](https://supabase.com/docs/guides/auth/redirect-urls).
 
-## 5. Development database security review
+## 6. Development database security review
 
 The current development project’s Supabase security checks completed with **zero critical findings**. This is not a production security certification.
 
@@ -80,7 +86,7 @@ Relevant Supabase guidance:
 - [Row Level Security](https://supabase.com/docs/guides/database/postgres/row-level-security)
 - [Password security](https://supabase.com/docs/guides/auth/password-security)
 
-## 6. Migration and test plan
+## 7. Migration and test plan
 
 1. Create a clean, separate production Supabase project only after the authorised account owner approves any cost or billing implications.
 2. Review the full ordered migration set 0001–0020 and the current development migration history before applying anything.
@@ -94,7 +100,7 @@ Relevant Supabase guidance:
 
 Supabase CLI v3 changes hosted command defaults: database commands now target the local stack unless `--remote` is specified, and hosted changes require explicit confirmation. Any future migration automation must account for this. See [Supabase CLI v3 breaking change](https://supabase.com/changelog/supabase-cli-v3).
 
-## 7. Release gates
+## 8. Release gates
 
 A public release requires all of the following:
 
@@ -108,7 +114,7 @@ A public release requires all of the following:
 - The authorised account owner approves any paid plan/billing changes.
 - The product owner explicitly approves removing deployment protection and making the application public.
 
-## 8. Commercial and account safeguards
+## 9. Commercial and account safeguards
 
 This checkpoint does not authorise purchases, plan upgrades, billing changes, domain purchases, disabling SSO, production database creation or public release. Those steps require the account owner’s informed approval. Vercel currently reports the team on Hobby; commercial operation must wait until the account owner confirms an appropriate plan.
 
