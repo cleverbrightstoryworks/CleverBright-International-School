@@ -1,6 +1,7 @@
 -- Migration 0025: distinguish institution-wide roles from campus/division-scoped roles.
--- Subjects have no campus_id. Only institution-wide assignments and division-only
--- assignments can authorize subject access; campus-bound roles cannot escape scope.
+-- Subjects have no campus_id. Division-only roles may read the shared (NULL division)
+-- catalogue and their own division's entries; campus-bound roles cannot escape scope.
+-- Shared catalogue rows remain writable only by institution-global roles.
 
 create or replace function public.has_demo_workspace_division_scope(
   requested_institution_id uuid,
@@ -36,7 +37,11 @@ as $$
       and i.status = 'active'
       and (allowed_roles is null or dp.demo_role = any(allowed_roles))
       and dap.campus_id is null
-      and (dap.division_id is null or dap.division_id = requested_division_id)
+      and (
+        requested_division_id is null
+        or dap.division_id is null
+        or dap.division_id = requested_division_id
+      )
       and (
         requested_division_id is null
         or exists (
@@ -136,9 +141,9 @@ using (
   or (division_id is not null and public.has_institution_division_role(
     institution_id, division_id, array['proprietor','school_administrator']::text[]
   ))
-  or public.has_demo_workspace_division_scope(
+  or (division_id is not null and public.has_demo_workspace_division_scope(
     institution_id, division_id, array['proprietor','school_administrator']::text[]
-  )
+  ))
 );
 
 drop policy if exists subjects_insert on public.subjects;
@@ -149,9 +154,9 @@ with check (
   or (division_id is not null and public.has_institution_division_role(
     institution_id, division_id, array['principal']::text[]
   ))
-  or public.has_demo_workspace_division_scope(
+  or (division_id is not null and public.has_demo_workspace_division_scope(
     institution_id, division_id, array['proprietor','school_administrator','principal']::text[]
-  )
+  ))
 );
 
 drop policy if exists subjects_read on public.subjects;
@@ -177,9 +182,9 @@ using (
   or (division_id is not null and public.has_institution_division_role(
     institution_id, division_id, array['principal']::text[]
   ))
-  or public.has_demo_workspace_division_scope(
+  or (division_id is not null and public.has_demo_workspace_division_scope(
     institution_id, division_id, array['proprietor','school_administrator','principal']::text[]
-  )
+  ))
 )
 with check (
   public.has_institution_global_role(institution_id, array['proprietor','school_administrator']::text[])
