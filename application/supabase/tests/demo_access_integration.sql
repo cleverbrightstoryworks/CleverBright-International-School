@@ -1,4 +1,4 @@
--- Database integration test for migrations 0001–0018.
+-- Database integration test for migrations 0001–0025.
 -- Runs against PostgreSQL with a minimal Supabase Auth compatibility schema.
 
 do $$
@@ -7,6 +7,8 @@ declare
   v_participant_id uuid := '22222222-2222-4222-8222-222222222222';
   v_demo_participant_id uuid;
   v_other_participant_id uuid := '33333333-3333-4333-8333-333333333333';
+  v_scoped_user_id uuid := '44444444-4444-4444-8444-444444444444';
+  v_division_user_id uuid := '55555555-5555-4555-8555-555555555555';
   v_prospect_id uuid;
   v_second_prospect_id uuid;
   v_workspace_id uuid;
@@ -43,7 +45,9 @@ begin
   values
     (v_owner_id, 'owner@cleverbright.test', now()),
     (v_participant_id, 'admin@prospect.test', now()),
-    (v_other_participant_id, 'outsider@other.test', now());
+    (v_other_participant_id, 'outsider@other.test', now()),
+    (v_scoped_user_id, 'scoped.principal@cleverbright.test', now()),
+    (v_division_user_id, 'division.principal@cleverbright.test', now());
 
   insert into public.platform_owners (auth_user_id) values (v_owner_id);
   insert into public.prospects (school_name) values ('Test Prospect Academy') returning id into v_prospect_id;
@@ -138,6 +142,99 @@ begin
 
   select institution_id into v_institution_id
   from public.demo_workspaces where id = v_workspace_id;
+
+  -- The self-scoped profile RPC must return only the caller's own active
+  -- institution profile while keeping auth_user_id and phone private.
+  insert into public.user_profiles (auth_user_id, institution_id, display_name, phone)
+  values
+    (v_participant_id, v_institution_id, 'Demo Administrator Profile', '555-0101'),
+    (v_other_participant_id, v_institution_id, 'Unrelated Member Profile', '555-0102');
+
+  insert into public.role_assignments (institution_id, user_profile_id, role)
+  select v_institution_id, up.id,
+    case when up.auth_user_id = v_participant_id then 'school_administrator' else 'teacher' end
+  from public.user_profiles up
+  where up.institution_id = v_institution_id
+    and up.auth_user_id in (v_participant_id, v_other_participant_id);
+
+  select count(*) into v_visible_count from public.get_my_institution_profiles();
+  if v_visible_count <> 1 or not exists (
+    select 1 from public.get_my_institution_profiles()
+    where display_name = 'Demo Administrator Profile'
+  ) then
+    raise exception 'self profile RPC did not return exactly the authenticated participant profile';
+  end if;
+  if exists (
+    select 1 from public.get_my_institution_profiles()
+    where display_name = 'Unrelated Member Profile'
+  ) then
+    raise exception 'self profile RPC exposed another institution member profile';
+  end if;
+  select count(*) into v_visible_count from public.get_my_institution_roles();
+  if v_visible_count <> 1 or not exists (
+    select 1 from public.get_my_institution_roles()
+    where role = 'school_administrator'
+  ) then
+    raise exception 'self role RPC did not return exactly the authenticated participant role';
+  end if;
+  if exists (select 1 from public.get_my_institution_roles() where role = 'teacher') then
+    raise exception 'self role RPC exposed another member role assignment';
+  end if;
+
+  perform set_config('request.jwt.claim.sub', v_other_participant_id::text, true);
+  perform set_config('request.jwt.claims', jsonb_build_object('sub', v_other_participant_id, 'email', 'outsider@other.test')::text, true);
+  select count(*) into v_visible_count from public.get_my_institution_profiles();
+  if v_visible_count <> 1 or not exists (
+    select 1 from public.get_my_institution_profiles()
+    where display_name = 'Unrelated Member Profile'
+  ) then
+    raise exception 'self profile RPC did not resolve the second authenticated member independently';
+  end if;
+  select count(*) into v_visible_count from public.get_my_institution_roles();
+  if v_visible_count <> 1 or not exists (
+    select 1 from public.get_my_institution_roles() where role = 'teacher'
+  ) then
+    raise exception 'self role RPC did not return the second member role independently';
+  end if;
+
+  -- Suspended role assignments and suspended profiles must not be returned
+  -- by either self-scoped lookup.
+  update public.role_assignments ra
+  set status = 'suspended'
+  from public.user_profiles up
+  where ra.user_profile_id = up.id
+    and up.auth_user_id = v_other_participant_id
+    and ra.institution_id = v_institution_id;
+  select count(*) into v_visible_count from public.get_my_institution_roles();
+  if v_visible_count <> 0 then
+    raise exception 'self role RPC returned a suspended role assignment';
+  end if;
+  update public.role_assignments ra
+  set status = 'active'
+  from public.user_profiles up
+  where ra.user_profile_id = up.id
+    and up.auth_user_id = v_other_participant_id
+    and ra.institution_id = v_institution_id;
+
+  update public.user_profiles
+  set status = 'suspended'
+  where auth_user_id = v_other_participant_id
+    and institution_id = v_institution_id;
+  select count(*) into v_visible_count from public.get_my_institution_profiles();
+  if v_visible_count <> 0 then
+    raise exception 'self profile RPC returned a suspended profile';
+  end if;
+  select count(*) into v_visible_count from public.get_my_institution_roles();
+  if v_visible_count <> 0 then
+    raise exception 'self role RPC returned roles for a suspended profile';
+  end if;
+  update public.user_profiles
+  set status = 'active'
+  where auth_user_id = v_other_participant_id
+    and institution_id = v_institution_id;
+
+  perform set_config('request.jwt.claim.sub', v_participant_id::text, true);
+  perform set_config('request.jwt.claims', jsonb_build_object('sub', v_participant_id, 'email', 'admin@prospect.test')::text, true);
 
   if not public.has_demo_workspace_role(
     v_institution_id, array['school_administrator','admissions_officer']::text[]
@@ -321,6 +418,108 @@ begin
   values (v_institution_id, 'Satellite Campus', 'SATELLITE')
   returning id into v_other_campus_id;
 
+  -- Verify real institution-role helpers enforce campus/division boundaries
+  -- and refuse inactive or foreign scope identifiers.
+  insert into public.user_profiles (auth_user_id, institution_id, display_name)
+  values (v_scoped_user_id, v_institution_id, 'Scoped Principal')
+  returning id into v_assignment_id;
+  insert into public.role_assignments (
+    institution_id, user_profile_id, role, campus_id, division_id
+  ) values (
+    v_institution_id, v_assignment_id, 'principal', v_campus_id, v_division_id
+  );
+
+  perform set_config('request.jwt.claim.sub', v_scoped_user_id::text, true);
+  perform set_config('request.jwt.claims', jsonb_build_object('sub', v_scoped_user_id, 'email', 'scoped.principal@cleverbright.test')::text, true);
+
+  if not public.has_institution_scope(
+    v_institution_id, v_campus_id, v_division_id, array['principal']::text[]
+  ) then
+    raise exception 'scoped institution role should allow its active campus and division';
+  end if;
+  if public.has_institution_scope(
+    v_institution_id, v_other_campus_id, v_division_id, array['principal']::text[]
+  ) then
+    raise exception 'scoped institution role must not allow another campus';
+  end if;
+  if public.has_institution_scope(
+    v_institution_id, v_campus_id, v_other_division_id, array['principal']::text[]
+  ) then
+    raise exception 'scoped institution role must not allow another division';
+  end if;
+  if public.has_institution_scope(
+    v_institution_id, null, null, array['principal']::text[]
+  ) then
+    raise exception 'scoped institution role must not allow unscoped records';
+  end if;
+  if public.has_institution_scope(
+    (select institution_id from public.demo_workspaces where id = v_second_workspace_id),
+    v_campus_id, v_division_id, array['principal']::text[]
+  ) then
+    raise exception 'institution scope helper accepted a different tenant';
+  end if;
+  if public.has_institution_division_role(
+    v_institution_id, v_division_id, array['principal']::text[]
+  ) then
+    raise exception 'campus-scoped principal must not escape campus scope into campus-less subjects';
+  end if;
+  if public.has_institution_global_role(
+    v_institution_id, array['principal']::text[]
+  ) then
+    raise exception 'campus/division-scoped principal must not be treated as institution-global';
+  end if;
+
+  insert into public.user_profiles (auth_user_id, institution_id, display_name)
+  values (v_division_user_id, v_institution_id, 'Division Principal')
+  returning id into v_assignment_id;
+  insert into public.role_assignments (
+    institution_id, user_profile_id, role, campus_id, division_id
+  ) values (
+    v_institution_id, v_assignment_id, 'principal', null, v_division_id
+  );
+
+  perform set_config('request.jwt.claim.sub', v_division_user_id::text, true);
+  perform set_config('request.jwt.claims', jsonb_build_object('sub', v_division_user_id, 'email', 'division.principal@cleverbright.test')::text, true);
+  if not public.has_institution_division_role(
+    v_institution_id, v_division_id, array['principal']::text[]
+  ) then
+    raise exception 'division-only principal should access its assigned division';
+  end if;
+  if public.has_institution_division_role(
+    v_institution_id, v_other_division_id, array['principal']::text[]
+  ) then
+    raise exception 'division-only principal must not access another division';
+  end if;
+  if public.has_institution_global_role(
+    v_institution_id, array['principal']::text[]
+  ) then
+    raise exception 'division-only principal must not be treated as institution-global';
+  end if;
+
+  perform set_config('request.jwt.claim.sub', v_scoped_user_id::text, true);
+  perform set_config('request.jwt.claims', jsonb_build_object('sub', v_scoped_user_id, 'email', 'scoped.principal@cleverbright.test')::text, true);
+
+  update public.campuses set status = 'inactive' where id = v_campus_id;
+  if public.has_institution_scope(
+    v_institution_id, v_campus_id, v_division_id, array['principal']::text[]
+  ) then
+    raise exception 'institution scope helper allowed an inactive campus';
+  end if;
+  update public.campuses set status = 'active' where id = v_campus_id;
+
+  update public.divisions set status = 'inactive' where id = v_division_id;
+  if public.has_institution_scope(
+    v_institution_id, v_campus_id, v_division_id, array['principal']::text[]
+  ) then
+    raise exception 'institution scope helper allowed an inactive division';
+  end if;
+  if public.has_institution_division_role(
+    v_institution_id, v_division_id, array['principal']::text[]
+  ) then
+    raise exception 'division role helper allowed an inactive division';
+  end if;
+  update public.divisions set status = 'active' where id = v_division_id;
+
   perform set_config('request.jwt.claim.sub', v_owner_id::text, true);
   perform set_config('request.jwt.claims', jsonb_build_object('sub', v_owner_id, 'email', 'owner@cleverbright.test')::text, true);
   update public.demo_access_packages
@@ -392,11 +591,20 @@ begin
   perform set_config('request.jwt.claim.sub', v_participant_id::text, true);
   perform set_config('request.jwt.claims', jsonb_build_object('sub', v_participant_id, 'email', 'admin@prospect.test')::text, true);
 
-  if not public.has_demo_workspace_division_scope(
+  if public.has_demo_workspace_division_scope(
     v_institution_id, v_division_id, array['school_administrator']::text[]
   ) then
-    raise exception 'campus-scoped package should retain access to its shared division subject catalogue';
+    raise exception 'campus-scoped package must not access campus-less division subject records';
   end if;
+
+  -- Remove the campus binding to model a genuinely division-only package.
+  perform set_config('request.jwt.claim.sub', v_owner_id::text, true);
+  perform set_config('request.jwt.claims', jsonb_build_object('sub', v_owner_id, 'email', 'owner@cleverbright.test')::text, true);
+  update public.demo_access_packages
+  set campus_id = null, division_id = v_division_id
+  where id = v_package_id;
+  perform set_config('request.jwt.claim.sub', v_participant_id::text, true);
+  perform set_config('request.jwt.claims', jsonb_build_object('sub', v_participant_id, 'email', 'admin@prospect.test')::text, true);
 
   if not public.has_demo_workspace_division_scope(
     v_institution_id, null, array['school_administrator']::text[]
@@ -409,6 +617,15 @@ begin
   ) then
     raise exception 'shared subject catalogue access must not bypass a specific division restriction';
   end if;
+
+  -- Restore the original campus-and-division package scope for renewal tests.
+  perform set_config('request.jwt.claim.sub', v_owner_id::text, true);
+  perform set_config('request.jwt.claims', jsonb_build_object('sub', v_owner_id, 'email', 'owner@cleverbright.test')::text, true);
+  update public.demo_access_packages
+  set campus_id = v_campus_id, division_id = v_division_id
+  where id = v_package_id;
+  perform set_config('request.jwt.claim.sub', v_participant_id::text, true);
+  perform set_config('request.jwt.claims', jsonb_build_object('sub', v_participant_id, 'email', 'admin@prospect.test')::text, true);
 
   insert into public.academic_years (
     institution_id, name, starts_on, ends_on, status
@@ -800,6 +1017,38 @@ begin
   end if;
   if has_function_privilege('anon', 'public.complete_demo_enrollment(text)', 'EXECUTE') then
     raise exception 'anon users must not be able to complete demo enrolment';
+  end if;
+
+  -- Profile and role tables expose only approved directory columns to browser users.
+  if has_table_privilege('authenticated', 'public.user_profiles', 'SELECT') then
+    raise exception 'authenticated users must not have unrestricted profile table SELECT';
+  end if;
+  if has_table_privilege('authenticated', 'public.role_assignments', 'SELECT') then
+    raise exception 'authenticated users must not have unrestricted role assignment table SELECT';
+  end if;
+  if not has_column_privilege('authenticated', 'public.user_profiles', 'display_name', 'SELECT') then
+    raise exception 'approved profile directory display_name column must remain readable';
+  end if;
+  if has_column_privilege('authenticated', 'public.user_profiles', 'auth_user_id', 'SELECT') then
+    raise exception 'profile auth_user_id must not be directly readable by authenticated users';
+  end if;
+  if has_column_privilege('authenticated', 'public.user_profiles', 'phone', 'SELECT') then
+    raise exception 'profile phone must not be directly readable by authenticated users';
+  end if;
+  if has_column_privilege('authenticated', 'public.role_assignments', 'role', 'SELECT') then
+    raise exception 'role assignments must not be directly readable by authenticated users';
+  end if;
+  if not has_function_privilege('authenticated', 'public.get_my_institution_profiles()', 'EXECUTE') then
+    raise exception 'authenticated portal users must be able to call the self profile RPC';
+  end if;
+  if has_function_privilege('anon', 'public.get_my_institution_profiles()', 'EXECUTE') then
+    raise exception 'anonymous users must not be able to call the self profile RPC';
+  end if;
+  if not has_function_privilege('authenticated', 'public.get_my_institution_roles()', 'EXECUTE') then
+    raise exception 'authenticated portal users must be able to call the self role RPC';
+  end if;
+  if has_function_privilege('anon', 'public.get_my_institution_roles()', 'EXECUTE') then
+    raise exception 'anonymous users must not be able to call the self role RPC';
   end if;
 end;
 $$;

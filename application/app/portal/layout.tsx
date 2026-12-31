@@ -6,7 +6,7 @@ export default async function PortalLayout({ children }: Readonly<{ children: Re
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
-  const { data: profiles, error } = await supabase.from("user_profiles").select("id").eq("auth_user_id", user.id).eq("status", "active");
+  const { data: profiles, error } = await supabase.rpc("get_my_institution_profiles");
   if (!profiles?.length) {
     const { data: demoWorkspaces } = await supabase.rpc("get_my_demo_workspaces");
     if (demoWorkspaces?.length) redirect("/demo");
