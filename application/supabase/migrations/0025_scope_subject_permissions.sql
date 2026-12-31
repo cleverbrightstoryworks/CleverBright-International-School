@@ -13,7 +13,7 @@ stable
 security definer
 set search_path = public, auth, pg_temp
 set row_security = off
-as $
+as $$
   select exists (
     select 1
     from public.demo_participants dp
@@ -56,7 +56,7 @@ as $
         )
       )
   );
-$;
+$$;
 
 revoke all on function public.has_demo_workspace_division_scope(uuid, uuid, text[]) from public;
 grant execute on function public.has_demo_workspace_division_scope(uuid, uuid, text[]) to authenticated;
