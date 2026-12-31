@@ -1,4 +1,4 @@
--- Database integration test for migrations 0001–0021.
+-- Database integration test for migrations 0001–0024.
 -- Runs against PostgreSQL with a minimal Supabase Auth compatibility schema.
 
 do $$
@@ -449,6 +449,12 @@ begin
     v_institution_id, null, null, array['principal']::text[]
   ) then
     raise exception 'scoped institution role must not allow unscoped records';
+  end if;
+  if public.has_institution_scope(
+    (select institution_id from public.demo_workspaces where id = v_second_workspace_id),
+    v_campus_id, v_division_id, array['principal']::text[]
+  ) then
+    raise exception 'institution scope helper accepted a different tenant';
   end if;
   if not public.has_institution_division_role(
     v_institution_id, v_division_id, array['principal']::text[]
