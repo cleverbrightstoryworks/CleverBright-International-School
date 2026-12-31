@@ -35,6 +35,7 @@ as $
       and dw.expires_at > now()
       and i.status = 'active'
       and (allowed_roles is null or dp.demo_role = any(allowed_roles))
+      and dap.campus_id is null
       and (dap.division_id is null or dap.division_id = requested_division_id)
       and (
         requested_division_id is null
