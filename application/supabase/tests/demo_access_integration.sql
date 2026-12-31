@@ -107,6 +107,30 @@ begin
     raise exception 'recipient-controlled role escalation was not blocked';
   end if;
 
+  -- The public enrollment endpoint allows at most three pending requests
+  -- for one email and package in a rolling 15-minute window.
+  perform public.request_demo_enrollment(
+    repeat('a', 64), 'throttle@prospect.test', 'Throttle Test',
+    'school_administrator', repeat('1', 64)
+  );
+  perform public.request_demo_enrollment(
+    repeat('a', 64), 'throttle@prospect.test', 'Throttle Test',
+    'school_administrator', repeat('2', 64)
+  );
+  perform public.request_demo_enrollment(
+    repeat('a', 64), 'throttle@prospect.test', 'Throttle Test',
+    'school_administrator', repeat('3', 64)
+  );
+  begin
+    perform public.request_demo_enrollment(
+      repeat('a', 64), 'throttle@prospect.test', 'Throttle Test',
+      'school_administrator', repeat('4', 64)
+    );
+    raise exception 'fourth pending enrollment request bypassed the email rate limit';
+  exception when sqlstate '42900' then
+    null;
+  end;
+
   select count(*) into v_visible_count from public.get_my_demo_workspaces();
   if v_visible_count <> 1 then
     raise exception 'participant must see only their own prospect workspace; saw %', v_visible_count;
