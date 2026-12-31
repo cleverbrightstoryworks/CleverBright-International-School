@@ -5,6 +5,7 @@ do $$
 declare
   v_owner_id uuid := '11111111-1111-4111-8111-111111111111';
   v_participant_id uuid := '22222222-2222-4222-8222-222222222222';
+  v_demo_participant_id uuid;
   v_other_participant_id uuid := '33333333-3333-4333-8333-333333333333';
   v_prospect_id uuid;
   v_second_prospect_id uuid;
@@ -91,7 +92,8 @@ begin
     repeat('a', 64), 'admin@prospect.test', 'Demo Administrator',
     'school_administrator', repeat('b', 64)
   );
-  perform public.complete_demo_enrollment(repeat('b', 64));
+  select participant_id into v_demo_participant_id
+  from public.complete_demo_enrollment(repeat('b', 64));
 
   -- A recipient attempting to request a proprietor role must still receive
   -- the owner-assigned role bound to the package.
@@ -158,7 +160,7 @@ begin
 
   update public.demo_account_links
   set package_id = v_second_package_id
-  where participant_id = v_participant_id and package_id = v_package_id;
+  where participant_id = v_demo_participant_id and package_id = v_package_id;
 
   perform set_config('request.jwt.claim.sub', v_participant_id::text, true);
   perform set_config('request.jwt.claims', jsonb_build_object('sub', v_participant_id, 'email', 'admin@prospect.test')::text, true);
@@ -192,7 +194,7 @@ begin
   perform set_config('request.jwt.claims', jsonb_build_object('sub', v_owner_id, 'email', 'owner@cleverbright.test')::text, true);
   update public.demo_account_links
   set package_id = v_package_id
-  where participant_id = v_participant_id and package_id = v_second_package_id;
+  where participant_id = v_demo_participant_id and package_id = v_second_package_id;
   update public.demo_access_packages
   set demo_role = 'teacher'
   where id = v_second_package_id;
