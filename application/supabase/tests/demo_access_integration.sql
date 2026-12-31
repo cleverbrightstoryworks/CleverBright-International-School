@@ -597,6 +597,15 @@ begin
     raise exception 'campus-scoped package must not access campus-less division subject records';
   end if;
 
+  -- Remove the campus binding to model a genuinely division-only package.
+  perform set_config('request.jwt.claim.sub', v_owner_id::text, true);
+  perform set_config('request.jwt.claims', jsonb_build_object('sub', v_owner_id, 'email', 'owner@cleverbright.test')::text, true);
+  update public.demo_access_packages
+  set campus_id = null, division_id = v_division_id
+  where id = v_package_id;
+  perform set_config('request.jwt.claim.sub', v_participant_id::text, true);
+  perform set_config('request.jwt.claims', jsonb_build_object('sub', v_participant_id, 'email', 'admin@prospect.test')::text, true);
+
   if not public.has_demo_workspace_division_scope(
     v_institution_id, null, array['school_administrator']::text[]
   ) then
