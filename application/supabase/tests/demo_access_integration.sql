@@ -875,14 +875,20 @@ begin
   if has_column_privilege('authenticated', 'public.user_profiles', 'phone', 'SELECT') then
     raise exception 'profile phone must not be directly readable by authenticated users';
   end if;
-  if not has_column_privilege('authenticated', 'public.role_assignments', 'role', 'SELECT') then
-    raise exception 'approved role metadata must remain readable';
+  if has_column_privilege('authenticated', 'public.role_assignments', 'role', 'SELECT') then
+    raise exception 'role assignments must not be directly readable by authenticated users';
   end if;
   if not has_function_privilege('authenticated', 'public.get_my_institution_profiles()', 'EXECUTE') then
     raise exception 'authenticated portal users must be able to call the self profile RPC';
   end if;
   if has_function_privilege('anon', 'public.get_my_institution_profiles()', 'EXECUTE') then
     raise exception 'anonymous users must not be able to call the self profile RPC';
+  end if;
+  if not has_function_privilege('authenticated', 'public.get_my_institution_roles()', 'EXECUTE') then
+    raise exception 'authenticated portal users must be able to call the self role RPC';
+  end if;
+  if has_function_privilege('anon', 'public.get_my_institution_roles()', 'EXECUTE') then
+    raise exception 'anonymous users must not be able to call the self role RPC';
   end if;
 end;
 $$;
