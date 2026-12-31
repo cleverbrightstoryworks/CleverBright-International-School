@@ -16,9 +16,9 @@
 
 ## 2. Latest automated verification
 
-- GitHub Actions Application CI run 230 passed both `verify` (type-check, lint and production build) and `database` (ordered migrations applied to isolated PostgreSQL and demo-access integration tests) for the initial documentation commit `3672865d02a89de01e2905e50e34c3e84c9b316f`.
-- A subsequent documentation correction commit was created after that run. It has not yet been independently verified by CI or a new Vercel deployment; do not treat run 230 or the earlier READY preview as verification of that later commit.
-- The earlier Vercel documentation preview remains SSO-protected and is not a production release.
+- GitHub Actions Application CI run 234 passed both `verify` (type-check, lint and production build) and `database` (ordered migrations applied to isolated PostgreSQL and demo-access integration tests) for the current documentation head `0536a2b32d5b2e569790d289b130b978bb91be12`.
+- The current Vercel preview for that exact commit is READY at `https://cleverbright-school-platform-ag24ezcx4.vercel.app`; deployment protection remains enabled.
+- Earlier CI run 233 for the preceding test-matrix commit was cancelled when a newer commit superseded it. Run 234 is the successful verification for the current head.
 - CI validates repository checks and an isolated database test environment; it does not validate hosted Supabase Auth, real email delivery or production tenant isolation.
 
 ## 3. Current blockers — do not release
