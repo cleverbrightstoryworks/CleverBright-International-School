@@ -1,0 +1,133 @@
+-- Migration 0025: distinguish institution-wide roles from campus/division-scoped roles.
+-- Subjects have no campus_id. Only institution-wide assignments and division-only
+-- assignments can authorize subject access; campus-bound roles cannot escape scope.
+
+create or replace function public.has_institution_global_role(
+  requested_institution_id uuid,
+  allowed_roles text[] default null
+)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public, auth, pg_temp
+set row_security = off
+as $$
+  select exists (
+    select 1
+    from public.user_profiles up
+    join public.role_assignments ra
+      on ra.institution_id = up.institution_id
+     and ra.user_profile_id = up.id
+    join public.institutions i on i.id = up.institution_id
+    where up.auth_user_id = (select auth.uid())
+      and up.institution_id = requested_institution_id
+      and up.status = 'active'
+      and ra.status = 'active'
+      and ra.campus_id is null
+      and ra.division_id is null
+      and i.status = 'active'
+      and (allowed_roles is null or ra.role = any(allowed_roles))
+  );
+$$;
+
+create or replace function public.has_institution_division_role(
+  requested_institution_id uuid,
+  requested_division_id uuid,
+  allowed_roles text[] default null
+)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public, auth, pg_temp
+set row_security = off
+as $$
+  select requested_division_id is not null
+    and exists (
+      select 1
+      from public.user_profiles up
+      join public.role_assignments ra
+        on ra.institution_id = up.institution_id
+       and ra.user_profile_id = up.id
+      join public.institutions i on i.id = up.institution_id
+      join public.divisions d
+        on d.id = requested_division_id
+       and d.institution_id = requested_institution_id
+       and d.status = 'active'
+      where up.auth_user_id = (select auth.uid())
+        and up.institution_id = requested_institution_id
+        and up.status = 'active'
+        and ra.status = 'active'
+        and ra.campus_id is null
+        and i.status = 'active'
+        and (allowed_roles is null or ra.role = any(allowed_roles))
+        and (ra.division_id is null or ra.division_id = requested_division_id)
+    );
+$$;
+
+revoke all on function public.has_institution_global_role(uuid, text[]) from public;
+grant execute on function public.has_institution_global_role(uuid, text[]) to authenticated;
+
+drop policy if exists subjects_delete on public.subjects;
+create policy subjects_delete on public.subjects
+for delete to authenticated
+using (
+  public.has_institution_global_role(institution_id, array['proprietor','school_administrator']::text[])
+  or (division_id is not null and public.has_institution_division_role(
+    institution_id, division_id, array['proprietor','school_administrator']::text[]
+  ))
+  or public.has_demo_workspace_division_scope(
+    institution_id, division_id, array['proprietor','school_administrator']::text[]
+  )
+);
+
+drop policy if exists subjects_insert on public.subjects;
+create policy subjects_insert on public.subjects
+for insert to authenticated
+with check (
+  public.has_institution_global_role(institution_id, array['proprietor','school_administrator']::text[])
+  or (division_id is not null and public.has_institution_division_role(
+    institution_id, division_id, array['principal']::text[]
+  ))
+  or public.has_demo_workspace_division_scope(
+    institution_id, division_id, array['proprietor','school_administrator','principal']::text[]
+  )
+);
+
+drop policy if exists subjects_read on public.subjects;
+create policy subjects_read on public.subjects
+for select to authenticated
+using (
+  public.has_institution_global_role(
+    institution_id, array['proprietor','school_administrator','principal','teacher']::text[]
+  )
+  or (division_id is not null and public.has_institution_division_role(
+    institution_id, division_id, array['principal','teacher']::text[]
+  ))
+  or public.has_demo_workspace_division_scope(
+    institution_id, division_id, array['proprietor','school_administrator','principal','teacher']::text[]
+  )
+);
+
+drop policy if exists subjects_update on public.subjects;
+create policy subjects_update on public.subjects
+for update to authenticated
+using (
+  public.has_institution_global_role(institution_id, array['proprietor','school_administrator']::text[])
+  or (division_id is not null and public.has_institution_division_role(
+    institution_id, division_id, array['principal']::text[]
+  ))
+  or public.has_demo_workspace_division_scope(
+    institution_id, division_id, array['proprietor','school_administrator','principal']::text[]
+  )
+)
+with check (
+  public.has_institution_global_role(institution_id, array['proprietor','school_administrator']::text[])
+  or (division_id is not null and public.has_institution_division_role(
+    institution_id, division_id, array['principal']::text[]
+  ))
+  or public.has_demo_workspace_division_scope(
+    institution_id, division_id, array['proprietor','school_administrator','principal']::text[]
+  )
+);
