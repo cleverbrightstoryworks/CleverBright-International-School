@@ -139,6 +139,46 @@ begin
   select institution_id into v_institution_id
   from public.demo_workspaces where id = v_workspace_id;
 
+  -- The self-scoped profile RPC must return only the caller's own active
+  -- institution profile while keeping auth_user_id and phone private.
+  insert into public.user_profiles (auth_user_id, institution_id, display_name, phone)
+  values
+    (v_participant_id, v_institution_id, 'Demo Administrator Profile', '555-0101'),
+    (v_other_participant_id, v_institution_id, 'Unrelated Member Profile', '555-0102');
+
+  insert into public.role_assignments (institution_id, user_profile_id, role)
+  select v_institution_id, up.id, 'school_administrator'
+  from public.user_profiles up
+  where up.institution_id = v_institution_id
+    and up.auth_user_id = v_participant_id;
+
+  select count(*) into v_visible_count from public.get_my_institution_profiles();
+  if v_visible_count <> 1 or not exists (
+    select 1 from public.get_my_institution_profiles()
+    where display_name = 'Demo Administrator Profile'
+  ) then
+    raise exception 'self profile RPC did not return exactly the authenticated participant profile';
+  end if;
+  if exists (
+    select 1 from public.get_my_institution_profiles()
+    where display_name = 'Unrelated Member Profile'
+  ) then
+    raise exception 'self profile RPC exposed another institution member profile';
+  end if;
+
+  perform set_config('request.jwt.claim.sub', v_other_participant_id::text, true);
+  perform set_config('request.jwt.claims', jsonb_build_object('sub', v_other_participant_id, 'email', 'outsider@other.test')::text, true);
+  select count(*) into v_visible_count from public.get_my_institution_profiles();
+  if v_visible_count <> 1 or not exists (
+    select 1 from public.get_my_institution_profiles()
+    where display_name = 'Unrelated Member Profile'
+  ) then
+    raise exception 'self profile RPC did not resolve the second authenticated member independently';
+  end if;
+
+  perform set_config('request.jwt.claim.sub', v_participant_id::text, true);
+  perform set_config('request.jwt.claims', jsonb_build_object('sub', v_participant_id, 'email', 'admin@prospect.test')::text, true);
+
   if not public.has_demo_workspace_role(
     v_institution_id, array['school_administrator','admissions_officer']::text[]
   ) then
@@ -820,6 +860,12 @@ begin
   end if;
   if not has_column_privilege('authenticated', 'public.role_assignments', 'role', 'SELECT') then
     raise exception 'approved role metadata must remain readable';
+  end if;
+  if not has_function_privilege('authenticated', 'public.get_my_institution_profiles()', 'EXECUTE') then
+    raise exception 'authenticated portal users must be able to call the self profile RPC';
+  end if;
+  if has_function_privilege('anon', 'public.get_my_institution_profiles()', 'EXECUTE') then
+    raise exception 'anonymous users must not be able to call the self profile RPC';
   end if;
 end;
 $$;
