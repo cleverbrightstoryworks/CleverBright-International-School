@@ -618,6 +618,15 @@ begin
     raise exception 'shared subject catalogue access must not bypass a specific division restriction';
   end if;
 
+  -- Restore the original campus-and-division package scope for renewal tests.
+  perform set_config('request.jwt.claim.sub', v_owner_id::text, true);
+  perform set_config('request.jwt.claims', jsonb_build_object('sub', v_owner_id, 'email', 'owner@cleverbright.test')::text, true);
+  update public.demo_access_packages
+  set campus_id = v_campus_id, division_id = v_division_id
+  where id = v_package_id;
+  perform set_config('request.jwt.claim.sub', v_participant_id::text, true);
+  perform set_config('request.jwt.claims', jsonb_build_object('sub', v_participant_id, 'email', 'admin@prospect.test')::text, true);
+
   insert into public.academic_years (
     institution_id, name, starts_on, ends_on, status
   ) values (
