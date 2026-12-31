@@ -16,9 +16,10 @@
 
 ## 2. Latest automated verification
 
-- GitHub Actions Application CI run 230 completed successfully: both `verify` (type-check, lint and production build) and `database` (all migrations applied to isolated PostgreSQL and demo-access integration tests) passed for this documentation branch.
-- Vercel preview deployment for this documentation commit reached READY. It remains an SSO-protected preview and is not a production release.
-- The CI result validates repository checks and an isolated database test environment; it does not validate hosted Supabase Auth, real email delivery or production tenant isolation.
+- GitHub Actions Application CI run 230 passed both `verify` (type-check, lint and production build) and `database` (ordered migrations applied to isolated PostgreSQL and demo-access integration tests) for the initial documentation commit `3672865d02a89de01e2905e50e34c3e84c9b316f`.
+- A subsequent documentation correction commit was created after that run. It has not yet been independently verified by CI or a new Vercel deployment; do not treat run 230 or the earlier READY preview as verification of that later commit.
+- The earlier Vercel documentation preview remains SSO-protected and is not a production release.
+- CI validates repository checks and an isolated database test environment; it does not validate hosted Supabase Auth, real email delivery or production tenant isolation.
 
 ## 3. Current blockers — do not release
 
@@ -70,14 +71,14 @@ Supabase recommends exact redirect URLs for production rather than broad wildcar
 
 The current development project’s Supabase security checks completed with **zero critical findings**. This is not a production security certification.
 
-Warnings requiring explicit review:
+Current findings and authorization review:
 
-- One anonymous-executable `SECURITY DEFINER` function: `request_demo_enrollment`. This is intentionally public for access-code-gated prospect enrolment. Preserve the flow, but review abuse resistance and rate limiting before public launch.
-- Twenty-four authenticated-executable `SECURITY DEFINER` functions. These include role/scope helpers and owner operations. Review each function’s authorization contract; do not blanket-revoke execution because that can break RLS policies and intended workflows.
-- Leaked-password protection is disabled. Confirm whether it can be enabled for the selected plan and enable it before real accounts are invited.
-- Eight Auth/RLS initialization-plan findings and ten multiple-permissive-policy findings need review and, where appropriate, query/policy tuning.
-- Eleven RLS-enabled tables without policies are in the private `control` schema or the private enrolment-intent table. Confirm they remain inaccessible through direct grants and exposed API schemas.
-- Performance checks report unindexed foreign keys and unused indexes. Prioritise indexes based on query plans and expected workloads; do not add every suggested index blindly.
+- The latest security advisor reports **zero critical findings**, one anonymous-executable `SECURITY DEFINER` function, 24 authenticated-executable `SECURITY DEFINER` functions, and leaked-password protection disabled.
+- `request_demo_enrollment` is intentionally callable by anonymous prospects so access-code-gated enrolment can begin before sign-in. Its current database controls validate hashes and input lengths/formats, lock the package and workspace rows, enforce active package/workspace windows and activation caps, and limit pending requests to three per normalized email and package in a rolling 15-minute window. **No IP-level rate limiting has been verified.** Review edge/WAF or platform-level abuse controls before public launch; do not trust spoofable client headers as identity.
+- The 24 authenticated-executable functions comprise identity-bound workspace/role/scope helpers, authenticated enrolment and session telemetry, and platform-owner package operations. Reviewed definitions use fixed `search_path` and `row_security=off`. Role/scope helpers bind checks to `auth.uid()` and active institution/participant assignments. Owner operations check an active `platform_owners` row for `auth.uid()`. The three `provision_demo_workspace` overloads delegate to the owner-checked base function. Session telemetry checks session ownership and active package/workspace validity. Continue negative tests for non-owner and cross-workspace calls; do not blanket-revoke helpers required by RLS.
+- Leaked-password protection is disabled. Confirm plan eligibility and enable it before real accounts are invited; no plan or billing change is authorised by this checkpoint.
+- A live catalog check found 40 RLS-enabled tables. Eleven have no policies: ten are in the `control` schema and one is `public.demo_enrollment_intents`. The same check confirmed no direct SELECT or INSERT privileges for `anon` or `authenticated` on those eleven tables. Keep these tables out of direct client access and continue verifying schema/API exposure.
+- The latest Supabase health check completed with **zero health findings**. Do not carry forward earlier Auth/RLS policy-count or performance-warning totals; they are not present in the current health result. Re-run the advisor after future schema changes.
 
 The security review must be repeated on the separate production project after migrations are applied. Verify RLS on every exposed table, function grants, fixed search paths, owner checks, tenant boundaries, campus/division scope and direct API access.
 
