@@ -16,6 +16,7 @@ declare
   v_new_package_id uuid;
   v_teacher_renewed_package_id uuid;
   v_session_id uuid;
+  v_revoked_session_id uuid;
   v_institution_id uuid;
   v_admission_id uuid;
   v_student_id uuid;
@@ -577,7 +578,36 @@ begin
     raise exception 'active participant was not carried into renewed package';
   end if;
 
+  -- A session opened under a renewed package must lose all telemetry
+  -- privileges immediately when that package is revoked.
+  perform set_config('request.jwt.claim.sub', v_participant_id::text, true);
+  perform set_config('request.jwt.claims', jsonb_build_object('sub', v_participant_id, 'email', 'admin@prospect.test')::text, true);
+  v_revoked_session_id := public.start_demo_session(v_workspace_id, 'school-platform');
+
+  perform set_config('request.jwt.claim.sub', v_owner_id::text, true);
+  perform set_config('request.jwt.claims', jsonb_build_object('sub', v_owner_id, 'email', 'owner@cleverbright.test')::text, true);
   perform public.revoke_demo_access_package(v_new_package_id);
+
+  perform set_config('request.jwt.claim.sub', v_participant_id::text, true);
+  perform set_config('request.jwt.claims', jsonb_build_object('sub', v_participant_id, 'email', 'admin@prospect.test')::text, true);
+  begin
+    perform public.record_demo_heartbeat(v_revoked_session_id, 'after-revocation');
+    raise exception 'revoked package retained heartbeat access';
+  exception when insufficient_privilege then
+    null;
+  end;
+  begin
+    perform public.record_demo_page_view(v_revoked_session_id, 'after-revocation');
+    raise exception 'revoked package retained page-view access';
+  exception when insufficient_privilege then
+    null;
+  end;
+  begin
+    perform public.start_demo_session(v_workspace_id, 'school-platform');
+    raise exception 'revoked package allowed a new session';
+  exception when insufficient_privilege then
+    null;
+  end;
 
   if (select status from public.demo_workspaces where id = v_workspace_id) <> 'revoked' then
     raise exception 'workspace should be revoked after its final package is revoked';
