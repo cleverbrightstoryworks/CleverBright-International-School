@@ -26,8 +26,9 @@ export default function SecureWorkspaceMenu({ workspaceId }: Props) {
     try {
       const savedTheme = window.localStorage.getItem("cleverbright-secure-theme");
       const isDark = savedTheme === "dark";
-      setDarkMode(isDark);
       document.documentElement.dataset.theme = isDark ? "dark" : "light";
+      const syncThemeState = window.setTimeout(() => setDarkMode(isDark), 0);
+      return () => window.clearTimeout(syncThemeState);
     } catch {
       document.documentElement.dataset.theme = "light";
     }
@@ -54,7 +55,8 @@ export default function SecureWorkspaceMenu({ workspaceId }: Props) {
   }, [open]);
 
   useEffect(() => {
-    setOpen(false);
+    const closeAfterNavigation = window.setTimeout(() => setOpen(false), 0);
+    return () => window.clearTimeout(closeAfterNavigation);
   }, [pathname]);
 
   return (
