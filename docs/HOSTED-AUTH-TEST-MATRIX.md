@@ -78,4 +78,6 @@ Use separate browser profiles or isolated test clients for each identity. Do not
 
 ## Current execution status
 
-This matrix is **not yet executed**. The current development project is not a substitute for a separate staging project. Repository CI success validates migrations and isolated PostgreSQL tests, including scoped-role checks for inactive and foreign campus/division IDs. Hosted development SQL checks confirmed the new self-profile and self-role RPC grants, but CI does not prove hosted Supabase Auth email delivery, real callback behaviour, or hosted cross-tenant isolation.
+This matrix is **not yet executed**. The disposable CI database suite also exercises migration 0026's invoice-scope trigger on INSERT and UPDATE: it rejects student/schedule campus or division mismatches and missing linked student/fee-schedule records. These checks validate trigger behaviour in CI, not hosted PostgREST/JWT behaviour.
+
+The current development project is not a substitute for a separate staging project. Repository CI success validates migrations and isolated PostgreSQL tests, including scoped-role checks for inactive and foreign campus/division IDs. Hosted development SQL checks confirmed the new self-profile and self-role RPC grants, but CI does not prove hosted Supabase Auth email delivery, real callback behaviour, or hosted cross-tenant isolation.
