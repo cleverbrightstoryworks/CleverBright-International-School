@@ -1,7 +1,7 @@
 # CleverBright International School — Production Readiness
 
 **Checkpoint:** 2027-01-01  
-**Verified main commit:** `a10d08bd253cad5df2ff1422b98a3b299d589f51`  
+**Verified main commit:** `9300f10e94b5c4b4b1e5c2099e740388fdddc22c`  
 **Decision:** Preparation only. Not approved for public release or real school data.
 
 ## Repository, CI and deployment
@@ -12,7 +12,7 @@
 - PR #9 corrects owner guidance for demo-package management.
 - PR #10 documents workspace workflow authorization boundaries.
 - PR #11 adds strict calendar-date validation and regression tests for student enrolment.
-- Latest main-branch CI run #325 passed both application and database jobs.
+- Latest main-branch CI run #338 passed both application and database jobs.
 - Vercel's latest deployment is READY and targets production, but SSO protection applies to all deployment targets and the project is not marked live. READY is not public availability.
 - Preview configuration still uses the development Supabase project. No separate production Supabase project or production environment variables exist.
 
@@ -29,7 +29,7 @@ Limits:
 
 ## Hosted development database
 
-- Hosted migration history is recorded through source migration 0025 (`scope_subject_permissions`). Migration 0026 is merged into GitHub `main` but is **not applied** to hosted Supabase.
+- Hosted development migration history is applied through source migration 0026 (`validate_student_fee_invoice_scope`). Migration 0026 is applied to the hosted **development** Supabase project only; it has not been applied to a production project.
 - Read-only preflight for migration 0026 found one existing invoice and zero missing-student, student-scope, missing-fee-schedule or fee-schedule-scope mismatches. This is a useful baseline, not authorisation to apply the migration.
 - 30/30 public tables have RLS enabled. All 10 `control` tables have RLS enabled; no direct SELECT grant to `anon` or `authenticated` was found on those control tables.
 - Current public catalogue: 33 SECURITY DEFINER functions; all 33 have fixed `search_path` and `row_security=off`; one is executable by `anon`, 27 by `authenticated`.
@@ -75,3 +75,11 @@ A public release requires isolated staging Auth/JWT and browser negative tests, 
 ## Approval boundary
 
 This checkpoint does not authorise purchases, plan upgrades, billing changes, domain purchases, staging/production project creation, hosted migration execution, disabling SSO or public release. Keep the existing development project and protected deployment intact.
+
+
+## Post-merge verification addendum — 2027-01-01
+
+- School PR #14 is merged to `main` at `9300f10e94b5c4b4b1e5c2099e740388fdddc22c`; main-branch Application CI run #338 passed.
+- Vercel deployment `dpl_6ToJM1Rp4tBgfxYEW6LP8XJf2B2V` is READY, targets `production`, and was built from that exact main commit. Project `live` remains `false`; SSO protection remains enabled for all deployment targets. A READY deployment is not proof of public availability or release approval.
+- Hosted development migration 0026 is applied and its function/trigger presence was verified. There is still no separate production Supabase project or production environment configuration.
+- PR #12 and #13 readiness notes are merged, and PR #14 updates visitor-facing concept wording only. None of these merges authorises public release or real school data.
