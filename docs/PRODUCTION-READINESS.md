@@ -8,7 +8,7 @@
 - PR #1, #3, #4 and #5 are merged into `main`.
 - PR #6 (main-branch CI trigger and authenticated tenant RLS tests) is merged into `main` as `0100ad21c35b68eaee481c5e498ee84adeae163a`; PR CI run #279 passed.
 - PR #7 (invoice scope integrity and finance/staff/academic RLS tests) remains open and unmerged. Its latest head `33a2146ac9a93a846a02d24996ac21d7bfc37bdc` passed CI run #310, including invoice INSERT/UPDATE scope assertions and SECURITY DEFINER owner-boundary tests.
-- PR #8's latest documentation head passed CI run #306; the PR remains open and unmerged.
+- PR #8's latest documentation head `d8796f0bf40b3f33ee630bfe8f9ac4228d37569e` passed CI run #312; the PR remains open and unmerged.
 - PR #6 is now part of `main`. PR #7 remains a proposal, not part of `main` or the hosted development database.
 - Vercel deployment is marked READY, but SSO protects all deployment targets. READY is not a public release.
 - Preview configuration uses the development Supabase project. No separate production Supabase project or production environment variables exist.
@@ -41,7 +41,7 @@ Limits:
 ## Hosted Auth and tenant-isolation QA
 The [36-case hosted Auth/JWT matrix](./HOSTED-AUTH-TEST-MATRIX.md) is prepared but **not executed**. A separate staging project, controlled test inboxes and isolated fictional identities are not yet available. The [staging execution plan](./STAGING-AUTH-EXECUTION-PLAN.md) defines prerequisites and sequence. Do not use the existing Christian Fellowship prospect workspace or saved package for QA.
 
-CI runs #279, #310 and #306 cover application verification and isolated PostgreSQL tests; they do not establish hosted Auth email delivery, real callback behaviour or hosted JWT tenant isolation.
+CI runs #279, #310 and #312 cover application verification and isolated PostgreSQL tests; they do not establish hosted Auth email delivery, real callback behaviour or hosted JWT tenant isolation.
 
 ## Environment and release blockers
 | Area | Current state | Required before release |
