@@ -1,8 +1,8 @@
 # Authentication, Role and Demo-Access Security Review
 
-**Review date:** 2026-12-31  
+**Review date:** 2027-01-01  
 **Environment:** Hosted Supabase development project; read-only SQL inspection and repository source/CI evidence.  
-**Status:** Review findings documented; no hosted schema, data, Auth settings or deployment settings changed.
+**Status:** Read-only hosted review refreshed after school PRs #7–#11 were merged. No hosted schema, data, Auth settings or deployment settings changed.
 
 ## Confirmed controls
 
@@ -22,7 +22,7 @@
 
 Authenticated execution is intentional for functions used by RLS policies and authenticated application workflows. The role/scope predicates bind their checks to `auth.uid()`; callers can query only whether their own identity satisfies a requested institution/workspace/role predicate. These functions should remain subject to negative tests for inactive memberships, foreign scope identifiers, expired packages and revoked participants.
 
-Owner RPCs are also callable by authenticated clients because the owner Control Centre uses them. Database-side owner checks must remain the decisive control; hiding the Control Centre route is not sufficient. The SECURITY DEFINER grants and non-owner rejection regression test passed in PR #7 CI runs #297 and #304. The invoice UPDATE assertion was separated from the accountant permission test: accountant INSERT and finance RLS checks remain under the authenticated accountant role, while the trigger-specific UPDATE assertion runs under the disposable database test owner after `RESET ROLE`. The corrected test passed in PR #7 run #297 and the rebased suite passed again in run #304, including the full application and database jobs. PR #7 remains open and unmerged; its changes are not part of `main` or the hosted development database.
+Owner RPCs are also callable by authenticated clients because the owner Control Centre uses them. Database-side owner checks must remain the decisive control; hiding the Control Centre route is not sufficient. The SECURITY DEFINER grants and non-owner rejection regression test passed in PR #7 CI runs #297 and #304. The invoice UPDATE assertion was separated from the accountant permission test: accountant INSERT and finance RLS checks remain under the authenticated accountant role, while the trigger-specific UPDATE assertion runs under the disposable database test owner after `RESET ROLE`. The corrected test passed in PR #7 run #310 after rebasing; the merged main-branch CI run #325 also passed both application and database jobs, including invoice scope regression tests. PR #7 is now merged into `main`; its migration 0026 is still not applied to the hosted development database.
 
 ## Current advisor findings
 
@@ -48,12 +48,18 @@ The current Supabase security checks report:
 - PR #6 run #279 passed both application and database jobs, including authenticated tenant/campus/division RLS regression tests. PR #6 merged into `main` as `0100ad21c35b68eaee481c5e498ee84adeae163a`; its PR-head CI run #279 passed.
 - PR #8 rebased documentation head run #305 passed both application and database jobs.
 
+## Additional hosted verification — 2027-01-01
+
+- Read-only migration 0026 preflight found one existing invoice and zero missing-student, student-scope, missing-fee-schedule or fee-schedule-scope mismatches. Migration 0026 remains unapplied; the preflight does not authorise execution.
+- Supabase currently lists no development branches for this project. No staging identities or test inboxes exist.
+- Current Vercel project state remains `live: false`; its latest production-target deployment is READY but SSO protection remains enabled for all deployments.
+
 ## Required next steps
 
-1. Obtain account-owner approval for a separate staging project and controlled test inboxes/identities.
+1. Obtain account-owner approval for a separate staging project, region, cost, controlled test inboxes and test identities.
 2. Execute the 36-case matrix in `HOSTED-AUTH-TEST-MATRIX.md` using the procedure in `STAGING-AUTH-EXECUTION-PLAN.md`.
 3. Review the authenticated-executable SECURITY DEFINER functions against their callers, grants, input validation, ownership/scope checks and negative tests. Do not revoke by category alone.
-4. Run and inspect the new CI SECURITY DEFINER ACL/owner-boundary test before relying on its results.
+4. Obtain explicit approval and a backup/rollback plan before applying migration 0026 to hosted Supabase.
 5. Evidence trusted network abuse controls or explicitly document the absence of IP-level protection and its release impact.
 6. Reassess leaked-password protection with the account owner before any plan change.
 7. Keep Vercel SSO protection and the existing prospect demo state unchanged.
