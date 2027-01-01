@@ -238,7 +238,7 @@ $$;
 -- downstream foreign-key errors. Exercise both INSERT and UPDATE paths.
 reset role;
 
-do $
+do $invoice_scope_test$
 declare
   v_institution_id uuid;
   v_main_campus_id uuid;
@@ -283,7 +283,7 @@ begin
     if sqlerrm <> 'invoice_fee_schedule_not_found' then raise; end if;
   end;
 end
-$;
+$invoice_scope_test$;
 
 -- Run the trigger-specific UPDATE assertion as the database test owner.
 -- The accountant role intentionally lacks UPDATE privilege, so exercising the
