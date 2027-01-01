@@ -239,7 +239,7 @@ $$;
 -- trigger under that role would only test the GRANT boundary, not trigger logic.
 reset role;
 
-do $$
+do $
 begin
   begin
     update public.student_fee_invoices
@@ -249,7 +249,16 @@ begin
   exception when check_violation then
     null;
   end;
+
+  begin
+    update public.student_fee_invoices
+    set fee_schedule_id = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb2'
+    where description = 'Valid scoped invoice test';
+    raise exception 'invoice UPDATE accepted a fee schedule outside its declared scope';
+  exception when check_violation then
+    null;
+  end;
 end
-$$;
+$;
 
 rollback;
