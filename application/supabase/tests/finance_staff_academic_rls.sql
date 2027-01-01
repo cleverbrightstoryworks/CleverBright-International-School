@@ -234,6 +234,57 @@ begin
 end
 $$;
 
+-- Migration 0026 also rejects missing linked records before relying on
+-- downstream foreign-key errors. Exercise both INSERT and UPDATE paths.
+reset role;
+
+do $invoice_scope_test$
+declare
+  v_institution_id uuid;
+  v_main_campus_id uuid;
+  v_primary_division_id uuid;
+begin
+  select institution_id into v_institution_id
+  from public.user_profiles
+  where display_name = 'Demo Administrator Profile'
+  limit 1;
+
+  select id into v_main_campus_id from public.campuses
+  where institution_id = v_institution_id and code = 'MAIN';
+  select id into v_primary_division_id from public.divisions
+  where institution_id = v_institution_id and code = 'PRIMARY';
+
+  begin
+    insert into public.student_fee_invoices (
+      institution_id, student_id, fee_schedule_id, campus_id, division_id,
+      description, amount_due, currency_code, due_date
+    ) values (
+      v_institution_id, 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee1', null,
+      v_main_campus_id, v_primary_division_id,
+      'Missing student test', 1000, 'NGN', current_date + 14
+    );
+    raise exception 'invoice accepted a missing student';
+  exception when foreign_key_violation then
+    if sqlerrm <> 'invoice_student_not_found' then raise; end if;
+  end;
+
+  begin
+    insert into public.student_fee_invoices (
+      institution_id, student_id, fee_schedule_id, campus_id, division_id,
+      description, amount_due, currency_code, due_date
+    ) values (
+      v_institution_id, 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1',
+      'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee2',
+      v_main_campus_id, v_primary_division_id,
+      'Missing fee schedule test', 1000, 'NGN', current_date + 14
+    );
+    raise exception 'invoice accepted a missing fee schedule';
+  exception when foreign_key_violation then
+    if sqlerrm <> 'invoice_fee_schedule_not_found' then raise; end if;
+  end;
+end
+$invoice_scope_test$;
+
 -- Run the trigger-specific UPDATE assertion as the database test owner.
 -- The accountant role intentionally lacks UPDATE privilege, so exercising the
 -- trigger under that role would only test the GRANT boundary, not trigger logic.
