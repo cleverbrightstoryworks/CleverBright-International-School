@@ -22,7 +22,7 @@
 
 Authenticated execution is intentional for functions used by RLS policies and authenticated application workflows. The role/scope predicates bind their checks to `auth.uid()`; callers can query only whether their own identity satisfies a requested institution/workspace/role predicate. These functions should remain subject to negative tests for inactive memberships, foreign scope identifiers, expired packages and revoked participants.
 
-Owner RPCs are also callable by authenticated clients because the owner Control Centre uses them. Database-side owner checks must remain the decisive control; hiding the Control Centre route is not sufficient. The SECURITY DEFINER grants and non-owner rejection regression test passed in PR #7 CI run #297. The invoice UPDATE assertion was separated from the accountant permission test: accountant INSERT and finance RLS checks remain under the authenticated accountant role, while the trigger-specific UPDATE assertion runs under the disposable database test owner after `RESET ROLE`. The corrected test passed in PR #7 run #297, including the full application and database jobs. PR #7 remains open and unmerged; its changes are not part of `main` or the hosted development database.
+Owner RPCs are also callable by authenticated clients because the owner Control Centre uses them. Database-side owner checks must remain the decisive control; hiding the Control Centre route is not sufficient. The SECURITY DEFINER grants and non-owner rejection regression test passed in PR #7 CI runs #297 and #304. The invoice UPDATE assertion was separated from the accountant permission test: accountant INSERT and finance RLS checks remain under the authenticated accountant role, while the trigger-specific UPDATE assertion runs under the disposable database test owner after `RESET ROLE`. The corrected test passed in PR #7 run #297 and the rebased suite passed again in run #304, including the full application and database jobs. PR #7 remains open and unmerged; its changes are not part of `main` or the hosted development database.
 
 ## Current advisor findings
 
@@ -44,9 +44,9 @@ The current Supabase security checks report:
 
 ## Latest CI evidence
 
-- PR #7 run #297 passed both jobs: type-check, lint, build, all migrations, demo lifecycle, finance/staff/academic RLS including invoice INSERT/UPDATE scope boundaries, SECURITY DEFINER grants/owner boundaries and profile privacy.
+- PR #7 run #297 passed on its original corrected head; rebased PR #7 run #304 passed both jobs: type-check, lint, build, all migrations, demo lifecycle, finance/staff/academic RLS including invoice INSERT/UPDATE scope boundaries, SECURITY DEFINER grants/owner boundaries, tenant scope and profile privacy.
 - PR #6 run #279 passed both application and database jobs, including authenticated tenant/campus/division RLS regression tests. PR #6 merged into `main` as `0100ad21c35b68eaee481c5e498ee84adeae163a`; its PR-head CI run #279 passed.
-- PR #8 run #301 passed both application and database jobs on the previous documentation head; the current rebased documentation head still requires CI confirmation.
+- PR #8 rebased documentation head run #305 passed both application and database jobs.
 
 ## Required next steps
 
