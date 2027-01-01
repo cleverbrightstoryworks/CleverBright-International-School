@@ -14,6 +14,7 @@ A fictional school website and a protected demonstration of the CleverBright sch
 - [Latest QA checkpoint](./docs/QA-CHECKPOINT-2026-12-31.md)
 - [Authentication and role security review](./docs/AUTH-ROLE-SECURITY-REVIEW.md)
 - [Hosted Auth staging execution plan](./docs/STAGING-AUTH-EXECUTION-PLAN.md)
+- [Workspace workflow authorization matrix](./docs/WORKSPACE-WORKFLOW-AUTHORIZATION-MATRIX.md)
 
 ## What is implemented
 
