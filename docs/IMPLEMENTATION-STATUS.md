@@ -1,6 +1,6 @@
 # CleverBright International School — Current Implementation Status
 
-**Checkpoint:** 2026-12-31  
+**Checkpoint:** 2027-01-01  
 **Verified main commit:** `0100ad21c35b68eaee481c5e498ee84adeae163a`
 
 This describes verified `main`. Changes in open PRs are not treated as merged or deployed functionality.
@@ -8,7 +8,7 @@ This describes verified `main`. Changes in open PRs are not treated as merged or
 ## Repository and deployment
 - PR #1, #3, #4 and #5 are merged into `main`.
 - PR #6 is merged into `main` as `0100ad21c35b68eaee481c5e498ee84adeae163a`; PR-head CI run #279 passed application verification and authenticated tenant/campus/division RLS tests.
-- PR #7 remains open and unmerged. Its rebased head `11cf5fa8cdacac95c930bf47c1bb425ae9e90cfc` passed CI run #304, including finance/staff/academic RLS, invoice INSERT/UPDATE scope boundaries, SECURITY DEFINER owner-boundary tests, tenant scope and profile privacy.
+- PR #7 remains open and unmerged. Its latest head `33a2146ac9a93a846a02d24996ac21d7bfc37bdc` passed CI run #310, including finance/staff/academic RLS, invoice INSERT/UPDATE scope boundaries, SECURITY DEFINER owner-boundary tests, tenant scope and profile privacy.
 - The root static school website is preserved. The Next.js app is under `application/`.
 - Vercel is marked READY, but SSO protects all deployment targets. No public release is authorised.
 
@@ -33,7 +33,7 @@ The authenticated `/portal` institution page remains a membership/workspace shel
 - Current health check completed with no findings. Zero critical findings is not security certification.
 
 ## QA status
-- CI run #279 (PR #6), #304 (rebased PR #7) and #305 (rebased PR #8) passed on their respective heads. PR #6 is merged; PR #7 and PR #8 remain open and unmerged.
+- CI run #279 (PR #6), #310 (latest PR #7 head) and #306 (latest PR #8 head) passed on their respective heads. PR #6 is merged; PR #7 and PR #8 remain open and unmerged.
 - The 36-case hosted Auth/JWT matrix has not been executed. A separate staging project, controlled inboxes and isolated identities are not available.
 - No hosted Auth email/callback/browser test result is claimed.
 - Do not test against or modify the existing Christian Fellowship prospect workspace/package.
