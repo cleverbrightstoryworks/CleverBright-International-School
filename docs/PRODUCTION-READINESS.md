@@ -30,7 +30,7 @@ Limits:
 ## Hosted development database
 
 - Hosted development migration history is applied through source migration 0026 (`validate_student_fee_invoice_scope`). Migration 0026 is applied to the hosted **development** Supabase project only; it has not been applied to a production project.
-- Read-only preflight for migration 0026 found one existing invoice and zero missing-student, student-scope, missing-fee-schedule or fee-schedule-scope mismatches. This is a useful baseline, not authorisation to apply the migration.
+- The pre-application read-only preflight for migration 0026 found one existing invoice and zero missing-student, student-scope, missing-fee-schedule or fee-schedule-scope mismatches. The migration was subsequently applied to hosted development; verification confirmed the function and trigger exist and the existing invoice remains present.
 - 30/30 public tables have RLS enabled. All 10 `control` tables have RLS enabled; no direct SELECT grant to `anon` or `authenticated` was found on those control tables.
 - Current public catalogue: 33 SECURITY DEFINER functions; all 33 have fixed `search_path` and `row_security=off`; one is executable by `anon`, 27 by `authenticated`.
 - Security advisor checks report zero critical findings. Warnings remain for the intentional anonymous enrolment entry point, authenticated-executable SECURITY DEFINER functions and disabled leaked-password protection. Eleven informational RLS-without-policy notices concern ten control tables and `public.demo_enrollment_intents`; RLS remains deny-by-default. See [security review](./AUTH-ROLE-SECURITY-REVIEW.md).
@@ -52,7 +52,7 @@ For the no-cost repository-first approach and an explicit mapping of all 36 case
 
 The [36-case hosted Auth/JWT matrix](./HOSTED-AUTH-TEST-MATRIX.md) is prepared but **not executed**. No separate staging project or development branch is currently listed. Controlled test inboxes and isolated fictional identities are not available. The [staging execution plan](./STAGING-AUTH-EXECUTION-PLAN.md) defines prerequisites and sequence. Do not use the existing Christian Fellowship prospect workspace or saved package for QA.
 
-Main CI run #325 covers application verification and isolated PostgreSQL tests; it does not establish hosted Auth email delivery, real callback behaviour or hosted JWT tenant isolation.
+Main CI run #338 covers application verification and isolated PostgreSQL tests; it does not establish hosted Auth email delivery, real callback behaviour or hosted JWT tenant isolation.
 
 ## Environment and release blockers
 
@@ -68,7 +68,7 @@ Main CI run #325 covers application verification and isolated PostgreSQL tests; 
 | Hosting plan | Vercel team on Hobby | Account-owner approval before commercial use |
 | Domain | No custom domain connected | Defer until approved |
 | Public access | SSO enabled for all targets | Keep enabled until gates pass and release is approved |
-| Hosted migration 0026 | Merged but not applied | Explicit approval, backup/rollback plan and controlled execution |
+| Hosted migration 0026 | Applied to hosted development only | Production migration requires a separate project, approval, backup/rollback plan and controlled execution |
 
 A public release requires isolated staging Auth/JWT and browser negative tests, production DB and environment isolation, verified Auth/email and owner bootstrap, tenant/role/expiry/revocation/session checks, reviewed security warnings and abuse controls, backup/restore and monitoring, and explicit approvals for paid services and public release.
 
