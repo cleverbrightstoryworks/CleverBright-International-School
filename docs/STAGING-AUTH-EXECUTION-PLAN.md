@@ -79,4 +79,7 @@ After execution:
 
 ## 7. Current status
 
+See [Free-First QA Coverage and Execution Plan](./FREE-FIRST-QA-COVERAGE.md) for the no-cost CI-first sequence and case-by-case mapping of the 36 hosted tests.
+
+
 The 36-case matrix is prepared but has not been executed against hosted Auth. Existing GitHub Actions tests run against disposable CI PostgreSQL fixtures; they do not verify hosted email delivery, real callback behaviour or hosted JWT tenant isolation. The development database has been inspected read-only. No staging resources or test identities were created for this plan.
