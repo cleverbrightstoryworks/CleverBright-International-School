@@ -107,3 +107,16 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h localhost -U postgres -d cleverbright_test -v ON_ERROR_STOP=1 -f supabase/tests/tenant_scope_rls.sql
+
+      - name: Test finance, staff, academic RLS and invoice insert/update scope boundaries
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d cleverbright_test -v ON_ERROR_STOP=1 -f supabase/tests/finance_staff_academic_rls.sql
+      - name: Test SECURITY DEFINER grants and owner boundaries
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d cleverbright_test -v ON_ERROR_STOP=1 -f supabase/tests/security_definer_access.sql
+      - name: Test profile directory privacy boundaries
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d cleverbright_test -v ON_ERROR_STOP=1 -f supabase/tests/profile_directory_privacy.sql
