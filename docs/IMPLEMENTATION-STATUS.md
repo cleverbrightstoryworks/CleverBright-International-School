@@ -33,7 +33,7 @@ The authenticated `/portal` institution page remains a membership/workspace shel
 - Current health check completed with no findings. Zero critical findings is not security certification.
 
 ## QA status
-- CI run #279 (PR #6), #310 (latest PR #7 head) and #306 (latest PR #8 head) passed on their respective heads. PR #6 is merged; PR #7 and PR #8 remain open and unmerged.
+- CI run #279 (PR #6), #310 (latest PR #7 head) and #312 (latest PR #8 documentation head) passed on their respective heads. PR #6 is merged; PR #7 and PR #8 remain open and unmerged.
 - The 36-case hosted Auth/JWT matrix has not been executed. A separate staging project, controlled inboxes and isolated identities are not available.
 - No hosted Auth email/callback/browser test result is claimed.
 - Do not test against or modify the existing Christian Fellowship prospect workspace/package.
