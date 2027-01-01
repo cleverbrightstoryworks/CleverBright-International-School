@@ -239,7 +239,7 @@ $$;
 -- trigger under that role would only test the GRANT boundary, not trigger logic.
 reset role;
 
-do $
+do $$
 begin
   begin
     update public.student_fee_invoices
@@ -259,6 +259,6 @@ begin
     null;
   end;
 end
-$;
+$$;
 
 rollback;
