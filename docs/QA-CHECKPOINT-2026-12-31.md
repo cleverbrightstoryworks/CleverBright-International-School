@@ -11,7 +11,7 @@ This checkpoint records source-level review, GitHub Actions evidence and read-on
 | Main branch | PASS | Main is at `0100ad21c35b68eaee481c5e498ee84adeae163a` |
 | Merged documentation and privacy CI | PASS | PR #4 and #5 merged; PR #5 CI passed application and database jobs |
 | Tenant/campus/division RLS CI | PASS — PR only | PR #6 run #279 passed; PR #6 is merged into `main` as `0100ad21c35b68eaee481c5e498ee84adeae163a` |
-| Finance/staff/academic and SECURITY DEFINER CI | PASS — PR only | PR #7 original head run #297 passed both jobs, including invoice INSERT/UPDATE scope and SECURITY DEFINER grant/owner-boundary regression tests; PR #7 is rebased onto current `main` and fresh CI is pending |
+| Finance/staff/academic and SECURITY DEFINER CI | PASS — PR only | PR #7 rebased head run #304 passed both jobs, including invoice INSERT/UPDATE scope and SECURITY DEFINER grant/owner-boundary regression tests; PR #7 remains open and unmerged |
 | Vercel deployment | READY / protected | SSO protection applies to all deployment targets; not a public release |
 | Hosted migrations | PASS | Development migration history through source migration 0025, `scope_subject_permissions`; PR #7 migration 0026 is not applied |
 | Public table RLS | PASS | 30/30 public tables have RLS enabled |
@@ -36,9 +36,9 @@ Each implemented module obtains the signed-in user's demo workspace context befo
 
 ## Invoice scope regression — verified
 
-PR #7 adds trigger-level INSERT and UPDATE assertions to ensure invoice scope matches the linked student's campus/division and any scoped fee schedule. The accountant permission test remains under the authenticated accountant identity. The UPDATE trigger assertion runs under the disposable database test owner after `RESET ROLE`, avoiding the accountant's intentionally absent table-level UPDATE grant and directly exercising the trigger. The corrected original PR #7 head `11c2496d311dc44827bc71e2dc056a0e6fed4980` passed full CI run #297: application type-check, lint and build; all migrations; demo lifecycle; finance/staff/academic RLS and invoice INSERT/UPDATE scope boundaries; SECURITY DEFINER grant/owner checks; and profile privacy. All database fixtures are rolled back. PR #7 remains open and unmerged after rebasing onto current `main`; migration 0026 has not been applied to hosted Supabase, and the rebased head requires fresh CI.
+PR #7 adds trigger-level INSERT and UPDATE assertions to ensure invoice scope matches the linked student's campus/division and any scoped fee schedule. The accountant permission test remains under the authenticated accountant identity. The UPDATE trigger assertion runs under the disposable database test owner after `RESET ROLE`, avoiding the accountant's intentionally absent table-level UPDATE grant and directly exercising the trigger. The corrected original PR #7 head `11c2496d311dc44827bc71e2dc056a0e6fed4980` passed CI run #297. After rebasing onto current `main`, head `11cf5fa8cdacac95c930bf47c1bb425ae9e90cfc` passed fresh CI run #304: application type-check, lint and build; all migrations; demo lifecycle; finance/staff/academic RLS and invoice INSERT/UPDATE scope boundaries; SECURITY DEFINER grant/owner checks; tenant scope and profile privacy. All database fixtures are rolled back. PR #7 remains open and unmerged; migration 0026 has not been applied to hosted Supabase.
 
-## Known incomplete areas
+## Documentation branch verification\n\nPR #8's rebased documentation head `eacba58207d8445830ad5623ec0efc1b95807df5` passed fresh CI run #305, including application verification and database jobs. PR #8 remains open and unmerged.\n\n## Known incomplete areas
 
 - The authenticated `/portal` institution landing page is still a membership/workspace shell.
 - School overview and Communications in the prospect demo are informational previews.
