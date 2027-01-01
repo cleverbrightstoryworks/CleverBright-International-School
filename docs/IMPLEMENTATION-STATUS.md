@@ -44,6 +44,9 @@ The authenticated `/portal` institution page remains a membership/workspace shel
 
 ## QA status
 
+
+For the no-cost repository-first approach and an explicit mapping of all 36 cases to existing CI evidence and remaining hosted-only gaps, see [Free-First QA Coverage and Execution Plan](./FREE-FIRST-QA-COVERAGE.md).
+
 - Latest main CI run #325 passed the application job (date tests, type-check, lint and build) and the database job (migrations, demo lifecycle, profile privacy, tenant scope, finance/staff/academic RLS, invoice INSERT/UPDATE scope and SECURITY DEFINER owner-boundary tests).
 - The 36-case hosted Auth/JWT matrix has **not** been executed. A separate staging project, controlled inboxes and isolated identities are not available.
 - No hosted Auth email/callback/browser test result is claimed.
