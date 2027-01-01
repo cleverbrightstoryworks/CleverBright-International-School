@@ -66,7 +66,7 @@ export async function createDemoPackage(_previousState: DemoProvisionState, form
   });
   if (error) {
     const message = error.message.includes("prospect_already_has_workspace")
-      ? "This prospect already has an active demo workspace. Renewal and revocation controls are still being built."
+      ? "This prospect already has a demo workspace. Manage its existing package below to renew access, change its expiry or revoke access. Revoked packages cannot be reactivated."
       : "The demo workspace could not be created. Confirm the database migrations are applied, then try again.";
     return { status: "error", message };
   }
