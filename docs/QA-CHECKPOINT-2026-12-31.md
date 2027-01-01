@@ -2,24 +2,23 @@
 
 ## Scope and method
 
-This checkpoint records source-level review, GitHub Actions evidence and read-only hosted development database checks. It does not claim that authenticated browser workflows or hosted Auth/JWT tenant isolation have passed. No hosted records, schema, Auth settings or deployment settings were changed during this checkpoint.
+This checkpoint records the merged repository state, GitHub Actions evidence and read-only hosted development database checks. It does not claim that authenticated browser workflows or hosted Auth/JWT tenant isolation have passed. No hosted records, schema, Auth settings or deployment settings were changed during this checkpoint.
 
 ## Results
 
 | Check | Result | Evidence |
 |---|---|---|
-| Main branch | PASS | Main is at `0100ad21c35b68eaee481c5e498ee84adeae163a` |
-| Merged documentation and privacy CI | PASS | PR #4 and #5 merged; PR #5 CI passed application and database jobs |
-| Tenant/campus/division RLS CI | PASS — PR only | PR #6 run #279 passed; PR #6 is merged into `main` as `0100ad21c35b68eaee481c5e498ee84adeae163a` |
-| Finance/staff/academic and SECURITY DEFINER CI | PASS — PR only | Latest PR #7 head run #310 passed both jobs, including invoice INSERT/UPDATE scope and SECURITY DEFINER grant/owner-boundary regression tests; PR #7 remains open and unmerged |
-| Vercel deployment | READY / protected | SSO protection applies to all deployment targets; not a public release |
-| Hosted migrations | PASS | Development migration history through source migration 0025, `scope_subject_permissions`; PR #7 migration 0026 is not applied |
+| Main branch | PASS | Verified main commit `a10d08bd253cad5df2ff1422b98a3b299d589f51` |
+| School repository PRs | PASS — merged | PRs #1, #3–#11 are merged; obsolete PR #2 was closed as superseded |
+| Latest application CI | PASS | Main CI run #325: calendar-date tests, type-check, lint and build |
+| Latest database CI | PASS | Main CI run #325: migrations, demo lifecycle, profile privacy, tenant scope, finance/staff/academic RLS, invoice scope and SECURITY DEFINER owner-boundary tests |
+| Vercel deployment | READY / protected | Latest production-target deployment is READY; SSO protection applies to all deployment targets; project is not marked live |
+| Hosted migrations | PARTIAL | Hosted history through source migration 0025; migration 0026 is merged in GitHub but not applied to hosted Supabase |
+| Migration 0026 data preflight | PASS — read-only | One existing invoice; zero missing-student, student-scope, missing-fee-schedule or fee-schedule-scope mismatches |
 | Public table RLS | PASS | 30/30 public tables have RLS enabled |
-| Control schema access | PASS | All 10 control tables have RLS enabled; read-only privilege review found no direct SELECT privilege for anon/authenticated |
-| SECURITY DEFINER configuration | PASS with warnings | 33 public functions; all have fixed search_path; one anon-executable and 27 authenticated-executable |
-| Critical security findings | PASS | Current Supabase security checks report zero critical findings |
-| Informational RLS notices | REVIEWED | 11 RLS-enabled/no-policy notices; RLS remains deny-by-default, and control tables have no direct client SELECT grant in the privilege review |
-| Health findings | PASS | Current health check completed with no findings |
+| Control schema access | PASS | All 10 control tables have RLS enabled; no direct SELECT grant for anon/authenticated |
+| SECURITY DEFINER configuration | PASS with warnings | 33 public functions; all have fixed search_path and row_security=off; one anon-executable and 27 authenticated-executable |
+| Security advisor | REVIEW | Zero critical findings; 11 informational RLS-without-policy notices; leaked-password protection disabled |
 | Hosted Auth/JWT matrix | BLOCKED / NOT RUN | 36 cases documented; separate staging, controlled inboxes and isolated identities required |
 | Authenticated browser QA | BLOCKED / NOT RUN | No approved staging identity set; Vercel SSO remains enabled |
 
@@ -27,49 +26,44 @@ This checkpoint records source-level review, GitHub Actions evidence and read-on
 
 The prospect demo includes server-backed workflows for:
 - Admissions: create enquiries and update statuses.
-- Students: create records and update enrolment status.
+- Students: create records and update enrolment status; real calendar-date validation is covered by automated tests.
 - Academics: academic years, terms, classes, subjects, class-subject assignments, timetables and teacher assignments.
 - Fees: fee schedules, invoices and manually recorded payment entries/balances. No payment gateway is connected.
 - Staff: staff directory entries and status updates. Account linking and invitation management are not included.
 
 Each implemented module obtains the signed-in user's demo workspace context before loading or mutating workspace records, and server actions apply role checks before writes. This is source review and CI evidence, not a substitute for hosted browser testing using separate identities and cross-tenant negative tests.
 
-## Invoice scope regression — verified
+## Invoice scope regression — merged and CI-verified
 
-PR #7 adds trigger-level INSERT and UPDATE assertions to ensure invoice scope matches the linked student's campus/division and any scoped fee schedule. The accountant permission test remains under the authenticated accountant identity. The UPDATE trigger assertion runs under the disposable database test owner after `RESET ROLE`, avoiding the accountant's intentionally absent table-level UPDATE grant and directly exercising the trigger. The corrected original PR #7 head `11c2496d311dc44827bc71e2dc056a0e6fed4980` passed CI run #297. After rebasing onto current `main`, latest head `33a2146ac9a93a846a02d24996ac21d7bfc37bdc` passed fresh CI run #310: application type-check, lint and build; all migrations; demo lifecycle; finance/staff/academic RLS and invoice INSERT/UPDATE scope boundaries; SECURITY DEFINER grant/owner checks; tenant scope and profile privacy. All database fixtures are rolled back. PR #7 remains open and unmerged; migration 0026 has not been applied to hosted Supabase.
+School PR #7 is merged. Its trigger-level INSERT and UPDATE assertions ensure invoice scope matches the linked student's campus/division and any scoped fee schedule. The accountant permission test remains under the authenticated accountant identity. The UPDATE trigger assertion runs under the disposable database test owner after `RESET ROLE`, avoiding the accountant's intentionally absent table-level UPDATE grant and directly exercising trigger logic. The full rebased PR #7 suite passed CI run #310. The latest main-branch run #325 also passed the database regression suite.
 
-## Documentation branch verification
+The migration is merged in the repository but has not been applied to hosted Supabase. A read-only hosted preflight found one invoice and no current mismatches. Do not treat that preflight as migration approval or proof that the migration has been applied.
 
-PR #8's latest documentation head `d8796f0bf40b3f33ee630bfe8f9ac4228d37569e` passed CI run #312, including application verification and database jobs. PR #8 remains open and unmerged.
+## Hosted security observations
 
-## Known incomplete areas
-
-- The authenticated `/portal` institution landing page is still a membership/workspace shell.
-- School overview and Communications in the prospect demo are informational previews.
-- Attendance, assessment/results, parent/guardian portals, delivered messaging, full reporting and staff account invitations are not complete.
-- Finance is a demonstration ledger only; no external payment processor is integrated.
-
-## Security observations
-
+- 30/30 public tables and all 10 control-schema tables have RLS enabled.
+- No direct SELECT grant to anon/authenticated was found on the control tables.
+- All 33 public SECURITY DEFINER functions have fixed search_path and row_security=off.
 - One anonymous-executable SECURITY DEFINER function is the intended `request_demo_enrollment` entry point. Do not revoke it without replacing the public prospect-enrolment flow.
-- 27 authenticated-executable SECURITY DEFINER functions remain flagged for review. All 33 public SECURITY DEFINER functions have a fixed search_path, but this does not prove every permission path is safe; retain function-by-function review and negative tests.
-- Eleven informational RLS-without-policy notices concern deny-by-default tables; do not add broad policies simply to silence the notices.
+- 27 authenticated-executable SECURITY DEFINER functions remain flagged for function-by-function review. Do not blanket-revoke helpers used by RLS or authenticated workflows.
+- Eleven informational RLS-without-policy notices concern deny-by-default tables; do not add broad policies merely to silence the notices.
 - Leaked-password protection remains disabled.
 - No IP-level rate limiting has been verified for prospect enrolment.
 - Zero critical advisor findings is not a security certification.
 
-## Data protection during QA
+## Staging and data protection
 
-The existing Christian Fellowship prospect workspace, access package and participant state must not be used as test fixtures or modified for QA. Future tests must use fictional data in a separately approved staging environment. Do not store passwords, access codes, session cookies, tokens or raw secrets in evidence.
+The 36-case hosted Auth/JWT matrix remains prepared but unexecuted. No Supabase staging project or development branch is currently listed, and no controlled test identities or inboxes have been created. The existing Christian Fellowship prospect workspace, access package and participant state must not be used as test fixtures or modified for QA. Future tests must use fictional data in a separately approved staging environment. Do not store passwords, access codes, session cookies, tokens or raw secrets in evidence.
 
 ## Next QA stage
 
-1. Obtain account-owner approval for a separate staging project and any associated cost.
-2. Provision controlled fictional identities and test inboxes only after approval.
-3. Execute all 36 hosted Auth/JWT cases using [the staging execution plan](./STAGING-AUTH-EXECUTION-PLAN.md).
-4. Run browser-level positive and negative workflows for owner controls and each implemented module.
-5. Fix defects on dedicated branches, rerun CI and obtain explicit approval before merging or releasing.
+1. Obtain account-owner approval for a separate staging project, region, cost and controlled test inboxes/identities.
+2. Provision fictional identities and fixtures only after approval.
+3. Execute all 36 hosted Auth/JWT cases using the staging execution plan.
+4. Obtain explicit approval before applying migration 0026 to hosted Supabase; take and verify an appropriate backup/rollback plan first.
+5. Run browser-level positive and negative workflows for owner controls and each implemented module.
+6. Fix defects on dedicated branches, rerun CI and update this checkpoint with evidence.
 
 ## Release decision
 
-**Not approved for public release or real school data.** Keep SSO protection enabled. Do not create paid infrastructure, change billing, connect a domain, disable SSO or publish publicly without explicit approval.
+**Not approved for public release or real school data.** Keep SSO protection enabled. Do not create paid infrastructure, change billing, connect a domain, apply hosted migrations, disable SSO or publish publicly without the required explicit approval.
