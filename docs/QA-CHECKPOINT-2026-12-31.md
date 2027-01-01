@@ -36,9 +36,13 @@ Each implemented module obtains the signed-in user's demo workspace context befo
 
 ## Invoice scope regression — verified
 
-PR #7 adds trigger-level INSERT and UPDATE assertions to ensure invoice scope matches the linked student's campus/division and any scoped fee schedule. The accountant permission test remains under the authenticated accountant identity. The UPDATE trigger assertion runs under the disposable database test owner after `RESET ROLE`, avoiding the accountant's intentionally absent table-level UPDATE grant and directly exercising the trigger. The corrected original PR #7 head `11c2496d311dc44827bc71e2dc056a0e6fed4980` passed CI run #297. After rebasing onto current `main`, head `33a2146ac9a93a846a02d24996ac21d7bfc37bdc` passed fresh CI run #310: application type-check, lint and build; all migrations; demo lifecycle; finance/staff/academic RLS and invoice INSERT/UPDATE scope boundaries; SECURITY DEFINER grant/owner checks; tenant scope and profile privacy. All database fixtures are rolled back. PR #7 remains open and unmerged; migration 0026 has not been applied to hosted Supabase.
+PR #7 adds trigger-level INSERT and UPDATE assertions to ensure invoice scope matches the linked student's campus/division and any scoped fee schedule. The accountant permission test remains under the authenticated accountant identity. The UPDATE trigger assertion runs under the disposable database test owner after `RESET ROLE`, avoiding the accountant's intentionally absent table-level UPDATE grant and directly exercising the trigger. The corrected original PR #7 head `11c2496d311dc44827bc71e2dc056a0e6fed4980` passed CI run #297. After rebasing onto current `main`, latest head `33a2146ac9a93a846a02d24996ac21d7bfc37bdc` passed fresh CI run #310: application type-check, lint and build; all migrations; demo lifecycle; finance/staff/academic RLS and invoice INSERT/UPDATE scope boundaries; SECURITY DEFINER grant/owner checks; tenant scope and profile privacy. All database fixtures are rolled back. PR #7 remains open and unmerged; migration 0026 has not been applied to hosted Supabase.
 
-## Documentation branch verification\n\nPR #8's latest documentation head `1fb8c9aa6203ee0591ddd97ab42f51146c6f8a43` passed CI run #306, including application verification and database jobs. PR #8 remains open and unmerged.\n\n## Known incomplete areas
+## Documentation branch verification
+
+PR #8's latest documentation head `d8796f0bf40b3f33ee630bfe8f9ac4228d37569e` passed CI run #312, including application verification and database jobs. PR #8 remains open and unmerged.
+
+## Known incomplete areas
 
 - The authenticated `/portal` institution landing page is still a membership/workspace shell.
 - School overview and Communications in the prospect demo are informational previews.
