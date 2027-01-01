@@ -21,7 +21,7 @@ This directory contains the server-capable Next.js application. The existing roo
 
 ## Apply the database migrations
 
-In the Supabase dashboard, open **SQL Editor** and run the SQL migration files in `supabase/migrations/` in numeric order, from `0001` through `0014`. Run each file once, in order. Do not skip migrations.
+In the Supabase dashboard, open **SQL Editor** and run the SQL migration files in `supabase/migrations/` in numeric order, from `0001` through `0026`. Run each file once, in order. Do not skip migrations.
 
 The migrations create the school tenant structure, secure prospect demo access, verified enrolment, owner management, session telemetry, admissions enquiries, student records, academic classes, subjects, curriculum assignments, teacher records, weekly timetables, fee schedules, student invoices and a manually recorded payment ledger.
 
