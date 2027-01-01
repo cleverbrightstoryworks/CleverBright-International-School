@@ -7,8 +7,8 @@
 ## Repository, CI and deployment
 - PR #1, #3, #4 and #5 are merged into `main`.
 - PR #6 (main-branch CI trigger and authenticated tenant RLS tests) is merged into `main` as `0100ad21c35b68eaee481c5e498ee84adeae163a`; PR CI run #279 passed.
-- PR #7 (invoice scope integrity and finance/staff/academic RLS tests) remains open and unmerged. Its original head passed CI run #297, including invoice INSERT/UPDATE scope assertions and SECURITY DEFINER owner-boundary tests; fresh CI is pending after rebasing onto current `main`.
-- PR #8 documentation checks passed in run #301 on the previous head; the rebased documentation PR remains open and requires fresh CI.
+- PR #7 (invoice scope integrity and finance/staff/academic RLS tests) remains open and unmerged. Its rebased head passed CI run #304, including invoice INSERT/UPDATE scope assertions and SECURITY DEFINER owner-boundary tests.
+- PR #8's rebased documentation head passed CI run #305; the PR remains open and unmerged.
 - PR #6 is now part of `main`. PR #7 remains a proposal, not part of `main` or the hosted development database.
 - Vercel deployment is marked READY, but SSO protects all deployment targets. READY is not a public release.
 - Preview configuration uses the development Supabase project. No separate production Supabase project or production environment variables exist.
@@ -41,7 +41,7 @@ Limits:
 ## Hosted Auth and tenant-isolation QA
 The [36-case hosted Auth/JWT matrix](./HOSTED-AUTH-TEST-MATRIX.md) is prepared but **not executed**. A separate staging project, controlled test inboxes and isolated fictional identities are not yet available. The [staging execution plan](./STAGING-AUTH-EXECUTION-PLAN.md) defines prerequisites and sequence. Do not use the existing Christian Fellowship prospect workspace or saved package for QA.
 
-CI runs #279 and #297 cover isolated PostgreSQL tests; they do not establish hosted Auth email delivery, real callback behaviour or hosted JWT tenant isolation.
+CI runs #279, #304 and #305 cover application verification and isolated PostgreSQL tests; they do not establish hosted Auth email delivery, real callback behaviour or hosted JWT tenant isolation.
 
 ## Environment and release blockers
 | Area | Current state | Required before release |
