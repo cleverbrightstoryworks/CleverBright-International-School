@@ -1,81 +1,63 @@
 # CleverBright International School — Production Readiness
 
 **Checkpoint:** 2026-12-31  
+**Verified main commit:** `0100ad21c35b68eaee481c5e498ee84adeae163a`  
 **Decision:** Preparation only. Not approved for public release or real school data.
 
-## 1. Verified deployment and CI
+## Repository, CI and deployment
+- PR #1, #3, #4 and #5 are merged into `main`.
+- PR #6 (main-branch CI trigger and authenticated tenant RLS tests) is merged into `main` as `0100ad21c35b68eaee481c5e498ee84adeae163a`; PR CI run #279 passed.
+- PR #7 (invoice scope integrity and finance/staff/academic RLS tests) remains open and unmerged. Its original head passed CI run #297, including invoice INSERT/UPDATE scope assertions and SECURITY DEFINER owner-boundary tests; fresh CI is pending after rebasing onto current `main`.
+- PR #8 documentation checks passed in run #301 on the previous head; the rebased documentation PR remains open and requires fresh CI.
+- PR #6 is now part of `main`. PR #7 remains a proposal, not part of `main` or the hosted development database.
+- Vercel deployment is marked READY, but SSO protects all deployment targets. READY is not a public release.
+- Preview configuration uses the development Supabase project. No separate production Supabase project or production environment variables exist.
 
-- Repository: `cleverbrightstoryworks/CleverBright-International-School`.
-- Default branch commit: `d7c8d77c0267c8519d4e25b35ebee3073ed0d97f`.
-- CI run #273 passed both `verify` (TypeScript, lint and Next.js production build) and `database` (ordered migrations and isolated PostgreSQL integration tests) on the PR #3 head. The application source in that run is the source merged to `main`.
-- Vercel deployment for the current `main` commit is marked `READY`.
-- Vercel Authentication (SSO) protection is enabled for **all** deployment targets. The READY deployment is protected and is not a public release.
-- The project is still using the development Supabase project for preview configuration. No separate production Supabase project or production environment variables exist.
+## Implemented product scope
+The private prospect demonstration contains database-backed workflows for admissions enquiries, student records, academic years/terms/classes/subjects/class-subject assignments/timetables/teacher assignments, fee schedules/invoices/manual payment records, and staff directory records/status.
 
-## 2. Implemented product scope
-
-The prospect demonstration contains working database-backed workflows for admissions enquiries, student records, academic years/terms/classes/subjects/class-subject assignments/timetables/teacher assignments, fee schedules/invoices/manual payment records, and staff directory records/status.
-
-Important limits:
+Limits:
 - The authenticated `/portal` institution landing page is a membership/workspace shell, not the complete operational school portal.
 - School overview and Communications in the prospect workspace are informational previews.
 - Attendance, assessments/results, parent/guardian portals, delivered messaging, full reporting and staff account invitations are not complete.
 - Finance supports manually recording demonstration payments; there is no payment gateway or actual payment processing.
-- All demonstration records must remain fictional. Do not use this system for real student or school finance data.
+- Demonstration records must remain fictional. Do not use this system for real school data.
 
-## 3. Hosted development database
+## Hosted development database
+- Hosted migration history is recorded through source migration 0025 (`scope_subject_permissions`). Migration 0026 from PR #7 is not applied.
+- 30/30 public tables have RLS enabled. All 10 `control` tables have RLS enabled; the read-only privilege review found no direct SELECT grant for `anon` or `authenticated` on those tables.
+- Current public catalogue: 33 SECURITY DEFINER functions; all 33 have fixed `search_path`; one is executable by `anon`, 27 by `authenticated`.
+- Security checks report zero critical findings. Warnings remain for the intentional anonymous enrolment entry point, authenticated-executable SECURITY DEFINER functions and disabled leaked-password protection. Eleven informational RLS-without-policy notices are deny-by-default tables. See [security review](./AUTH-ROLE-SECURITY-REVIEW.md).
+- Current health check completed with no findings. These development checks are not production certification or proof of hosted Auth/JWT tenant isolation.
 
-- Supabase development project is active.
-- Migration history is recorded through migration 0025 (`scope_subject_permissions`). All source migrations 0001–0025 are applied to this development project.
-- 30/30 public tables have RLS enabled.
-- All 10 tables in the `control` schema have RLS enabled. A read-only privilege check found no direct SELECT grant for `anon` or `authenticated` on those tables.
-- Current catalogue query: 33 public SECURITY DEFINER functions; 0 without a fixed `search_path`; 1 executable by `anon`; 27 executable by `authenticated`.
-- Current Supabase security advisor: zero critical findings. Warnings remain for the intentional anonymous enrolment entry point, authenticated-executable SECURITY DEFINER functions and disabled leaked-password protection. The current health check returned no warning findings.
-- These are development-project checks, not production certification or proof of hosted Auth/JWT tenant isolation.
+## Auth, role and abuse controls
+- `request_demo_enrollment` is the one anonymous-executable SECURITY DEFINER entry point, required for code-gated prospect enrolment before sign-in. It validates inputs and hashes, locks package/workspace rows, checks lifecycle and activation limits, and limits pending requests to three per normalized email/package within 15 minutes. No IP-level rate limiting has been verified.
+- Completion requires an authenticated, email-verified identity and a one-time intent expiring after 15 minutes.
+- Package role is database-bound; client-supplied role cannot elevate access.
+- Review the 27 authenticated-executable SECURITY DEFINER functions individually; do not blanket-revoke helpers used by RLS or authenticated workflows.
+- Leaked-password protection is disabled. Any paid plan change requires account-owner approval.
+- No custom Vercel firewall/IP-rate-limit configuration has been verified.
 
-## 4. Security and abuse-control notes
+## Hosted Auth and tenant-isolation QA
+The [36-case hosted Auth/JWT matrix](./HOSTED-AUTH-TEST-MATRIX.md) is prepared but **not executed**. A separate staging project, controlled test inboxes and isolated fictional identities are not yet available. The [staging execution plan](./STAGING-AUTH-EXECUTION-PLAN.md) defines prerequisites and sequence. Do not use the existing Christian Fellowship prospect workspace or saved package for QA.
 
-- `request_demo_enrollment` is the one anonymous-executable SECURITY DEFINER entry point. It is required for code-gated prospect enrolment before sign-in. Its database logic validates inputs and hashes, locks package/workspace rows, checks active windows and activation limits, and applies a per-normalized-email/package pending-request limit. No IP-level rate limiting has been verified.
-- The 27 authenticated-executable SECURITY DEFINER functions include identity, role/scope, session and owner-management functions. Their execution grants must be assessed function by function; do not blanket-revoke helpers used by RLS or authenticated workflows.
-- All 33 SECURITY DEFINER functions in the current public catalogue have a fixed `search_path`. Continue manual review and negative tests for non-owner, cross-workspace, campus/division and expired/revoked access.
-- Leaked-password protection is disabled. Confirm plan eligibility and obtain account-owner approval before any paid plan change.
-- The project has no verified custom Vercel firewall/IP-rate-limit configuration. Treat trusted edge/provider abuse controls as a launch dependency.
-- Repeat the security review after production migrations are applied.
+CI runs #279 and #297 cover isolated PostgreSQL tests; they do not establish hosted Auth email delivery, real callback behaviour or hosted JWT tenant isolation.
 
-## 5. Hosted Auth and tenant-isolation QA
-
-The [36-case hosted Auth/JWT matrix](./HOSTED-AUTH-TEST-MATRIX.md) is a prepared plan, **not an executed test report**. It covers email verification/callbacks, owner boundaries, role binding, workspace/institution/campus/division isolation, profile/role privacy, finance permissions, package expiry/revocation, session ownership and abuse controls.
-
-The matrix has not been executed because there is no separate staging project with controlled test inboxes and isolated fictional identities. Do not use the existing Christian Fellowship prospect workspace or its saved package for QA. A separate staging environment must be approved and prepared before these tests are run.
-
-## 6. Environment and operational blockers
-
+## Environment and release blockers
 | Area | Current state | Required before release |
 |---|---|---|
-| Production database | No separate production Supabase project | Account-owner approval and separate project |
-| Production environment variables | None configured | Configure only against the approved production project |
-| Preview configuration | Development Supabase URL/public key; `NEXT_PUBLIC_SITE_URL` not configured | Set preview origin and Auth redirect allowlist |
-| Auth and email | Hosted Auth/JWT/browser flow not fully tested | Verify email delivery, confirmation, callback, sign-in, recovery and session refresh |
-| Owner bootstrap | Production owner not provisioned | Secure, verified owner bootstrap and recovery |
+| Staging database | Not created | Owner approval for organisation, region and cost |
+| Production database | No separate production project | Account-owner approval and separate project |
+| Production environment variables | None configured | Configure only against approved production project |
+| Auth/email | Hosted Auth/JWT/browser flow not fully tested | Verify email, callbacks, sign-in, recovery and refresh |
+| Owner bootstrap | Production owner not provisioned | Secure verified owner bootstrap and recovery |
 | Backups | No production restore rehearsal | Confirm retention and test restoration |
-| Abuse controls | Per-email/package enrolment throttling; no IP control verified | Validate trusted edge/provider-level controls |
-| Hosting plan | Vercel team is on Hobby | Account owner to approve an appropriate commercial plan before commercial use |
+| Abuse controls | Per-email/package limit; no IP control verified | Validate trusted edge/provider controls |
+| Hosting plan | Vercel team on Hobby | Account-owner approval before commercial use |
 | Domain | No custom domain connected | Defer until approved |
-| Public access | SSO protection enabled for all targets | Keep enabled until all gates pass and explicit release approval is given |
+| Public access | SSO enabled for all targets | Keep enabled until gates pass and release is approved |
 
-## 7. Release gates
+A public release requires isolated staging Auth/JWT and browser negative tests, production DB and environment isolation, verified Auth/email and owner bootstrap, tenant/role/expiry/revocation/session checks, reviewed security warnings and abuse controls, backup/restore and monitoring, and explicit approvals for paid services and public release.
 
-A public release requires all of the following:
-- Separate production database, ordered migrations and verified schema/grants/RLS.
-- Production/preview environment isolation and exact Auth redirect configuration.
-- Verified email delivery, owner bootstrap and account recovery.
-- Hosted Auth/JWT and negative tenant-isolation tests passing.
-- All owner, role, workspace, institution, campus/division, expiry, revocation and session-ownership checks passing.
-- Remaining security warnings reviewed and documented; abuse controls validated.
-- Backup/restore, monitoring, incident response and data-handling procedures documented.
-- Account-owner approval for any paid hosting, database or domain changes.
-- Explicit product-owner approval to remove deployment protection and publish.
-
-## 8. Approval boundary
-
-This checkpoint does not authorise purchases, plan upgrades, billing changes, domain purchases, production project creation, disabling SSO or public release. Keep the existing development project and protected deployment intact while documentation, source QA and test preparation continue.
+## Approval boundary
+This checkpoint does not authorise purchases, plan upgrades, billing changes, domain purchases, staging/production project creation, disabling SSO or public release. Keep the existing development project and protected deployment intact.

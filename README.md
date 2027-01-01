@@ -12,6 +12,8 @@ A fictional school website and a protected demonstration of the CleverBright sch
 - [Current implementation status](./docs/IMPLEMENTATION-STATUS.md)
 - [Production readiness](./docs/PRODUCTION-READINESS.md)
 - [Latest QA checkpoint](./docs/QA-CHECKPOINT-2026-12-31.md)
+- [Authentication and role security review](./docs/AUTH-ROLE-SECURITY-REVIEW.md)
+- [Hosted Auth staging execution plan](./docs/STAGING-AUTH-EXECUTION-PLAN.md)
 
 ## What is implemented
 
@@ -40,4 +42,4 @@ All demonstration people, records and figures must be fictional. Do not enter re
 
 The Vercel deployment is protected by Vercel Authentication (SSO) for all deployment targets. A deployment marked READY is not the same as a public release. The development Supabase project is not approved for real school data. There is no separate production Supabase project or production environment configuration yet.
 
-Do not treat this demonstration as production-ready or use it to manage a real school. See the current [QA checkpoint](./docs/QA-CHECKPOINT-2026-12-31.md) and [production readiness gates](./docs/PRODUCTION-READINESS.md).
+Do not treat this demonstration as production-ready or use it to manage a real school. See the [QA checkpoint](./docs/QA-CHECKPOINT-2026-12-31.md), [security review](./docs/AUTH-ROLE-SECURITY-REVIEW.md), [staging execution plan](./docs/STAGING-AUTH-EXECUTION-PLAN.md) and [production readiness gates](./docs/PRODUCTION-READINESS.md).
