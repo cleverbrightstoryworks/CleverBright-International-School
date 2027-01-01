@@ -30,6 +30,8 @@ jobs:
           node-version: 24
       - name: Install dependencies
         run: npm install
+      - name: Test student enrollment calendar-date validation
+        run: node --experimental-strip-types --test scripts/student-enrollment-date.test.mjs
       - name: Type-check
         run: npm run typecheck
       - name: Lint
