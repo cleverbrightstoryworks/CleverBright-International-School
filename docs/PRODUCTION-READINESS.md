@@ -47,6 +47,9 @@ Limits:
 
 ## Hosted Auth and tenant-isolation QA
 
+
+For the no-cost repository-first approach and an explicit mapping of all 36 cases to existing CI evidence and remaining hosted-only gaps, see [Free-First QA Coverage and Execution Plan](./FREE-FIRST-QA-COVERAGE.md).
+
 The [36-case hosted Auth/JWT matrix](./HOSTED-AUTH-TEST-MATRIX.md) is prepared but **not executed**. No separate staging project or development branch is currently listed. Controlled test inboxes and isolated fictional identities are not available. The [staging execution plan](./STAGING-AUTH-EXECUTION-PLAN.md) defines prerequisites and sequence. Do not use the existing Christian Fellowship prospect workspace or saved package for QA.
 
 Main CI run #325 covers application verification and isolated PostgreSQL tests; it does not establish hosted Auth email delivery, real callback behaviour or hosted JWT tenant isolation.
