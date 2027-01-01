@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { isValidEnrollmentDate } from "@/lib/student-enrollment-date";
 
 type DemoContext = {
   institution_id: string;
@@ -42,7 +43,7 @@ export async function createStudent(formData: FormData) {
 
   if (!workspaceId || firstName.length < 1 || firstName.length > 80 ||
       lastName.length < 1 || lastName.length > 80 || notes.length > 2000 ||
-      !/^\d{4}-\d{2}-\d{2}$/.test(enrollmentDate)) {
+      !isValidEnrollmentDate(enrollmentDate)) {
     redirect(studentPath(workspaceId, "?error=invalid_input"));
   }
 
